@@ -48,7 +48,7 @@ export default function ThankYouPage() {
       <section className="bg-black px-5 py-36 text-center text-white md:py-48">
         <Reveal>
           <p className="headline mx-auto max-w-4xl text-4xl md:text-7xl">
-            Thank you, <span className="text-brand-amber">Ashutosh.</span>
+            Thank you, <span className="text-brand-orange">Ashutosh.</span>
             <br />
             Thank you for everything.
           </p>
