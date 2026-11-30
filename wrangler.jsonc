@@ -1,0 +1,9 @@
+{
+  // Tells Cloudflare to serve the static files that `npm run build` puts in ./out
+  "name": "trata-website",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
