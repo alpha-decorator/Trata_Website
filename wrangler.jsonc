@@ -1,7 +1,16 @@
 {
-  // Tells Cloudflare to serve the static files that `npm run build` puts in ./out
+  // Cloudflare deploy config for the TRATA site.
+  // The site is a static export: `npm run build` writes plain HTML/CSS/JS into ./out,
+  // and Cloudflare serves that folder as-is. No server code, no Next.js adapter.
   "name": "trata-website",
   "compatibility_date": "2026-11-30",
+
+  // Build before every `wrangler deploy`, so the deploy works even if the
+  // dashboard "Build command" field is left empty.
+  "build": {
+    "command": "npm run build"
+  },
+
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page"
