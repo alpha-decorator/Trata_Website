@@ -467,38 +467,101 @@ body {
   to { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
 }
 
-/* the Home opening: the page shows through the word TRATA on a black screen.
-   Phones and tablets (the default here): the word holds, eases forward a little, and the black
-   dissolves away. Laptops and wider: the word grows until it is the page. */
+/* the Home opening: a plain screen, the word TRATA appears in it as a window onto the page.
+   The screen is the opposite of the page so the page stands out through the letters:
+   black over the light site, white over the dark site.
+   Phones and tablets (the default here): the word is cut out with an SVG mask, eases forward, and
+   the screen dissolves.
+   Laptops and wider: the word is blended with the page instead (multiply, or screen in dark mode,
+   so the letters are clear glass). Blending and a plain transform both run on the graphics chip,
+   which keeps the long zoom fluid. Pure black and white only: any other shade lets the page ghost
+   through the blend. */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  animation: intro-out 1.1s cubic-bezier(0.4, 0, 0.2, 1) 1.5s forwards;
+  --intro-screen: #000000;
+  --intro-glass: #ffffff;
+  animation: intro-out 1.05s cubic-bezier(0.45, 0, 0.25, 1) 1.15s forwards;
 }
+[data-mode="dark"] .intro {
+  --intro-screen: #ffffff;
+  --intro-glass: #000000;
+}
+.intro-cut { display: block; }
+.intro-fill { fill: var(--intro-screen); }
+.intro-blend { display: none; }
 .intro-word {
   font-family: var(--font-body), system-ui, sans-serif;
   font-weight: 700;
   font-size: min(23vw, 38vh);
+  line-height: 1;
   letter-spacing: -0.03em;
+}
+.intro-hole {
   transform-box: fill-box;
-  transform-origin: 50% 64%;
-  animation: intro-ease 2.6s cubic-bezier(0.2, 0.6, 0.2, 1) forwards;
+  transform-origin: 50% 60%;
+  /* the letters open gently, and ease forward */
+  animation: intro-open 0.55s cubic-bezier(0.4, 0, 0.2, 1) both, intro-ease 2.3s cubic-bezier(0.25, 0.6, 0.25, 1) both;
+}
+@keyframes intro-open {
+  from { fill-opacity: 0; }
+  to { fill-opacity: 1; }
+}
+@keyframes intro-emerge {
+  from { color: var(--intro-screen); }
+  to { color: var(--intro-glass); }
 }
 @keyframes intro-ease {
-  from { transform: scale(0.94); }
-  to { transform: scale(1.12); }
+  from { transform: scale(0.95); }
+  to { transform: scale(1.14); }
 }
+/* each step multiplies the size by the same amount, so the zoom feels even instead of lurching;
+   the steps are closer together at both ends, which eases it in and out */
 @keyframes intro-zoom {
-  to { transform: scale(260); }
+  0% { transform: scale(1); }
+  10% { transform: scale(1.12); }
+  20% { transform: scale(1.56); }
+  30% { transform: scale(2.72); }
+  40% { transform: scale(5.9); }
+  50% { transform: scale(16.1); }
+  60% { transform: scale(43.9); }
+  70% { transform: scale(95.6); }
+  80% { transform: scale(166.7); }
+  90% { transform: scale(232.6); }
+  100% { transform: scale(260); }
 }
 @keyframes intro-out {
   to { opacity: 0; visibility: hidden; }
 }
 @media (min-width: 1024px) {
-  .intro { animation: intro-out 0.85s cubic-bezier(0.4, 0, 0.2, 1) 2.3s forwards; }
-  .intro-word { animation: intro-zoom 2.8s cubic-bezier(0.7, 0, 0.86, 0.14) 0.8s forwards; }
+  .intro {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--intro-screen);
+    mix-blend-mode: multiply;
+    animation: intro-out 0.9s cubic-bezier(0.45, 0, 0.25, 1) 1.6s forwards;
+  }
+  [data-mode="dark"] .intro { mix-blend-mode: screen; }
+  .intro-cut { display: none; }
+  .intro-blend {
+    display: block;
+    color: var(--intro-glass);
+    transform-origin: 50% 62%;
+    will-change: transform;
+    backface-visibility: hidden;
+    animation: intro-emerge 0.55s cubic-bezier(0.4, 0, 0.2, 1) both, intro-zoom 2.3s linear 0.55s both;
+  }
+}
+/* while the opening plays, the header waits, then fades in (pure CSS, so it can never get stuck) */
+@keyframes header-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-intro="done"]) header { animation: header-in 0.7s ease 1.25s both; }
 }
 html[data-intro="done"] .intro { display: none; }
 @media (prefers-reduced-motion: reduce) {
