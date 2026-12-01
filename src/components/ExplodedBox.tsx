@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Flip3D } from "./fx";
 import { useState } from "react";
 
 // The exploded TRATA box from the deck, cut out of its background, with numbered layers
@@ -26,6 +27,7 @@ export default function ExplodedBox() {
     <div className="grid items-center gap-8 md:grid-cols-[1fr_1.1fr]">
       <div className="relative mx-auto w-full max-w-[420px]">
         <div aria-hidden className="absolute inset-[15%] rounded-full bg-brand-orange/10 blur-3xl" />
+        <Flip3D>
         <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
           <Image src="/detect/trata-box-exploded.png" alt="Exploded view of the TRATA box: six layers from motion sensing at the top to the power system at the bottom" fill sizes="420px" className="object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]" />
           {LAYERS.map((l) => (
@@ -45,6 +47,7 @@ export default function ExplodedBox() {
             </button>
           ))}
         </div>
+        </Flip3D>
         <p className="mt-2 text-center font-mono text-[11px] text-sub/60">Exploded view · concept render</p>
       </div>
 

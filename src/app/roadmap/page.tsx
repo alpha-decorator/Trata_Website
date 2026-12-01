@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import { Jelly, ParticleText, RoadCar } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import { expansion, interviewTargets, mustLearn, roadmap } from "@/data/site";
 
@@ -41,7 +42,7 @@ export default function RoadmapPage() {
               <dt className="text-fg/50">Current phase</dt>
               <dd className="mt-1 flex items-baseline gap-3">
                 <span className="tabular text-4xl font-semibold">
-                  <span className="text-gradient-orange">0{CURRENT + 1}</span>
+                  <ParticleText text={`0${CURRENT + 1}`} color="#f39200" className="text-gradient-orange" />
                   <span className="text-fg/25">/06</span>
                 </span>
                 <span className="text-lg font-semibold">{roadmap[CURRENT].name}</span>
@@ -76,18 +77,26 @@ export default function RoadmapPage() {
               className="absolute left-0 top-[22px] hidden h-[3px] rounded bg-gradient-to-r from-white via-brand-amber to-brand-orange lg:block"
               style={{ width: `calc((100% + 1rem) * ${CURRENT} / ${roadmap.length} + 24px)` }}
             />
+            {/* a small car drives the rail from the start and parks just before the current phase */}
+            {/* the current node is centred at (100% + 1rem) * CURRENT / n + 22px; the road ends 62px before that */}
+            <span aria-hidden className="absolute left-[50px] top-[5px] z-10 hidden h-[18px] lg:block" style={{ width: `calc((100% + 1rem) * ${CURRENT} / ${roadmap.length} - 90px)` }}>
+              <RoadCar className="absolute inset-0" />
+            </span>
             {roadmap.map((r, i) => (
               <Reveal as="li" key={r.n} delay={i * 0.06} className="relative">
                 <Node status={r.status} n={r.n} />
+                {/* on a phone the rail is a list, so the car is simply parked at the current phase */}
+                {r.status === "now" && <RoadCar drive={false} className="absolute left-[58px] top-[14px] lg:hidden" />}
                 <article
                   className={`relative mt-5 h-[calc(100%-4.25rem)] rounded-2xl border p-5 transition-colors ${"link" in r ? "hover:border-brand-amber/60" : ""} ${
                     r.status === "now"
-                      ? "border-brand-orange/60 bg-brand-orange/[0.08]"
+                      ? "relative border-brand-orange/60 bg-brand-orange/[0.08]"
                       : r.status === "done"
                         ? "border-fg/15 bg-fg/[0.05]"
                         : "border-fg/10 bg-fg/[0.02]"
                   }`}
                 >
+                  {r.status === "now" && <span aria-hidden className="fx-beam" />}
                   <p
                     className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${
                       r.status === "now" ? "text-accent" : r.status === "done" ? "text-[#1f8a5c] dark:text-[#7ee2b8]" : "text-fg/40"
@@ -107,9 +116,9 @@ export default function RoadmapPage() {
                   {"link" in r && (
                     <Link
                       href={r.link.href}
-                      className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-sub after:absolute after:inset-0 after:content-[''] hover:underline"
+                      className="mt-4 inline-flex items-center gap-1 text-[15px] text-link after:absolute after:inset-0 after:content-[''] hover:underline"
                     >
-                      {r.link.label} →
+                      {r.link.label} ›
                     </Link>
                   )}
                 </article>
@@ -130,17 +139,19 @@ export default function RoadmapPage() {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {/* discovery track */}
-            <Reveal className="hairline rounded-3xl p-8">
+            <Reveal className="hairline rounded-3xl p-6">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-semibold">Customer discovery</h3>
                 <span className="rounded-full bg-brand-orange px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-black">Now</span>
               </div>
               <p className="mt-2 text-sm text-fg/55">Round one interview targets</p>
-              <dl className="mt-6 grid grid-cols-3 gap-3">
+              <dl className="mt-6 grid gap-2 sm:grid-cols-3 sm:gap-3">
                 {interviewTargets.map((t) => (
-                  <div key={t.who} className="rounded-2xl bg-fg/[0.04] p-4">
-                    <dd className="tabular text-2xl font-semibold">{t.range}</dd>
-                    <dt className="mt-1 text-xs leading-snug text-fg/55">{t.who}</dt>
+                  <div key={t.who} className="flex items-baseline gap-4 rounded-2xl bg-fg/[0.04] p-4 sm:block">
+                    <dd className="tabular w-16 shrink-0 text-2xl font-semibold sm:w-auto">
+                      <ParticleText text={t.range} color="var(--fx-ink)" />
+                    </dd>
+                    <dt className="text-[13px] leading-snug text-fg/55 sm:mt-1 sm:text-xs">{t.who}</dt>
                   </div>
                 ))}
               </dl>
@@ -150,13 +161,13 @@ export default function RoadmapPage() {
                   <li key={m} className="rounded-full border border-fg/15 px-3 py-1.5 text-sm">{m}</li>
                 ))}
               </ul>
-              <Link href="/discovery/" className="mt-8 inline-block text-sm font-medium text-sub hover:underline">
-                How we run discovery →
+              <Link href="/discovery/" className="mt-8 inline-block text-[17px] text-link hover:underline">
+                How we run discovery ›
               </Link>
             </Reveal>
 
             {/* prototype track */}
-            <Reveal delay={0.1} className="hairline rounded-3xl p-8">
+            <Reveal delay={0.1} className="hairline rounded-3xl p-6">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-semibold">Prototype groundwork · Detect</h3>
                 <span className="rounded-full border border-fg/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg/70">In progress</span>
@@ -174,8 +185,8 @@ export default function RoadmapPage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/detect/" className="mt-8 inline-block text-sm font-medium text-sub hover:underline">
-                Inside detection →
+              <Link href="/detect/" className="mt-8 inline-block text-[17px] text-link hover:underline">
+                Inside detection ›
               </Link>
             </Reveal>
           </div>
@@ -186,7 +197,7 @@ export default function RoadmapPage() {
       <section className="px-5 py-24">
         <div className="mx-auto max-w-6xl">
           <SectionHeader eyebrow="Future expansion · beyond the road" title="One core, many emergencies." />
-          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Jelly className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Reveal className="flex flex-col justify-between rounded-3xl bg-brand-orange p-7 text-black md:row-span-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em]">TRATA core</p>
@@ -205,7 +216,7 @@ export default function RoadmapPage() {
                 <p className="mt-1 text-sm text-fg/60">{e.d}</p>
               </Reveal>
             ))}
-          </div>
+          </Jelly>
           <p className="mt-8 text-sm text-fg/45">Future directions from our expansion plan. Not current scope.</p>
         </div>
       </section>

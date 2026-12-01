@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Reveal from "@/components/Reveal";
+import { AgentBuild } from "@/components/fx";
 import Image from "next/image";
 import CircuitBoard from "@/components/CircuitBoard";
 import SensorCar from "@/components/SensorCar";
@@ -53,23 +53,23 @@ export default function DetectPage() {
         <div className="mx-auto max-w-6xl px-5">
         {/* 01 SENSING */}
         <Section eyebrow="01 · Sensing" title="Where the sensing lives." lede="Distributed sensor nodes at the vehicle's pain points, all wired to one central control unit.">
-          <Reveal>
+          <AgentBuild>
             <SensorCar />
-          </Reveal>
+          </AgentBuild>
 
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {sensing.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.08} className="bp-card rounded-xl p-6">
+              <AgentBuild key={s.title} delay={i * 0.08} className="bp-card rounded-xl p-5">
                 <p className="text-xs font-semibold tracking-[0.12em] text-sub">0{i + 1}</p>
                 <h3 className="mt-3 text-xl font-semibold text-fg">{s.title}</h3>
                 <p className="mt-2 text-fg/70">{s.body}</p>
-              </Reveal>
+              </AgentBuild>
             ))}
           </div>
 
           {/* vehicle-specific placement */}
-          <Reveal className="mt-4">
-            <div className="bp-card rounded-xl p-6">
+          <AgentBuild className="mt-4">
+            <div className="bp-card rounded-xl p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="eyebrow text-sub">Vehicle-specific sensor placement</p>
                 <p className="text-xs text-sub/70">Modular architecture, calibrated per vehicle type</p>
@@ -86,19 +86,18 @@ export default function DetectPage() {
                 ))}
               </ul>
             </div>
-          </Reveal>
+          </AgentBuild>
         </Section>
 
         {/* 02 V1 ALERT PATH */}
         <Section eyebrow="02 · The V1 box" title="One box, phone-first alert." lede="Built in layers. Keeps logging even after power loss.">
-          <Reveal className="mb-12">
+          <AgentBuild className="mb-12">
             <ExplodedBox />
-          </Reveal>
+          </AgentBuild>
           <p className="mb-4 eyebrow text-sub">Alert path</p>
-          <Reveal>
-            <ol className="grid gap-3 md:grid-cols-5">
+          <ol className="grid gap-3 md:grid-cols-5">
               {alertPath.map((a, i) => (
-                <li key={a.node} className="relative">
+                <AgentBuild as="li" key={a.node} delay={i * 0.16} className="relative">
                   <div className={`bp-card h-full rounded-xl p-5 ${i === 0 ? "border-brand-orange/70" : ""}`}>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sub">Hop {i + 1}</p>
                     <p className={`mt-2 font-semibold ${i === 0 ? "text-accent" : "text-fg"}`}>{a.node}</p>
@@ -109,12 +108,11 @@ export default function DetectPage() {
                       <path d="M0 8 H12" stroke="var(--orange)" strokeWidth="2" className="trace-flow" />
                     </svg>
                   )}
-                </li>
+                </AgentBuild>
               ))}
             </ol>
-          </Reveal>
           <div className="mt-6 grid gap-4 md:grid-cols-[2fr_1fr]">
-            <Reveal className="bp-card rounded-xl p-5">
+            <AgentBuild className="bp-card rounded-xl p-5">
               <p className="eyebrow text-sub">Next, after V1</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {afterV1.map((x) => (
@@ -123,25 +121,25 @@ export default function DetectPage() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
-            <Reveal delay={0.1} className="rounded-xl border border-dashed border-sub/30 p-5">
+            </AgentBuild>
+            <AgentBuild delay={0.1} className="rounded-xl border border-dashed border-sub/30 p-5">
               <p className="eyebrow text-sub">Satellite · future study</p>
               <p className="mt-2 text-sm text-fg/70">India availability, provider, antenna, cost. Not committed.</p>
-            </Reveal>
+            </AgentBuild>
           </div>
         </Section>
 
         {/* 03 TRATA INTELLIGENCE */}
         <Section eyebrow="03 · AI / ML" title="TRATA Intelligence." lede="Sensors, software and AI / machine learning, built as one system. Our core IP.">
-          <Reveal>
+          <AgentBuild>
             <IntelligenceCore />
-          </Reveal>
+          </AgentBuild>
         </Section>
 
         {/* 04 TESTS + BUILD ORDER */}
         <Section eyebrow="04 · Validation" title="How we will prove it.">
           <div className="grid gap-4 md:grid-cols-2">
-            <Reveal className="bp-card rounded-xl p-6">
+            <AgentBuild className="bp-card rounded-xl p-5">
               <p className="eyebrow text-sub">Prototype tests</p>
               <ul className="mt-4 space-y-3 text-[15px]">
                 {prototypeTests.map((t) => (
@@ -150,8 +148,8 @@ export default function DetectPage() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
-            <Reveal delay={0.1} className="bp-card rounded-xl p-6">
+            </AgentBuild>
+            <AgentBuild delay={0.1} className="bp-card rounded-xl p-5">
               <p className="eyebrow text-sub">Build order</p>
               <ol className="mt-4 space-y-4">
                 {buildSteps.map((b, i) => (
@@ -167,7 +165,7 @@ export default function DetectPage() {
                   </li>
                 ))}
               </ol>
-            </Reveal>
+            </AgentBuild>
           </div>
         </Section>
 

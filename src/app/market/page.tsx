@@ -1,4 +1,5 @@
 import Reveal from "@/components/Reveal";
+import { Cylinder, ParticleText } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import { competitors, market, stillToProve, usp } from "@/data/site";
 
@@ -28,7 +29,7 @@ export default function MarketPage() {
       <div className="mx-auto max-w-6xl px-5">
 
         {/* TAM / SAM / SOM as proportional bars */}
-        <section className="hairline-light rounded-[28px] p-6 md:p-10">
+        <section className="hairline-light rounded-[28px] p-6 md:p-8">
           <h2 className="eyebrow text-accent">New vehicles sold per year, crore</h2>
           <ul className="mt-8 space-y-10">
             {tiers.map((t, i) => {
@@ -38,7 +39,9 @@ export default function MarketPage() {
                   <div className="grid gap-4 md:grid-cols-[14rem_1fr] md:items-center">
                     <div>
                       <p className="text-xs font-semibold tracking-[0.12em] text-fg/55">{t.key}</p>
-                      <p className="headline tabular mt-1 text-4xl">{t.display}</p>
+                      <p className="headline tabular mt-1 text-4xl">
+                        <ParticleText text={t.display} color="var(--fx-ink)" />
+                      </p>
                       <p className="text-sm text-fg/55">{t.unit}</p>
                     </div>
                     <div>
@@ -66,28 +69,38 @@ export default function MarketPage() {
           <Reveal>
             <p className="eyebrow text-accent">Why bikes first</p>
             <h2 className="headline mt-4 text-4xl md:text-6xl">
-              <span className="tabular">4.7 : 1</span>
+              <span className="tabular">
+                <ParticleText text="4.7 : 1" color="var(--fx-ink)" />
+              </span>
             </h2>
             <p className="mt-3 text-lg text-fg/70">two-wheelers to cars sold in FY2025–26.</p>
-            <p className="mt-8 headline tabular text-4xl md:text-5xl"><span className="text-gradient-orange-deep">44.8%</span></p>
+            <p className="mt-8 headline tabular text-4xl md:text-5xl"><ParticleText text="44.8%" color="#f39200" className="text-gradient-orange-deep" /></p>
             <p className="mt-2 text-lg text-fg/70">of road deaths in 2023 were two-wheeler riders.</p>
           </Reveal>
           <Reveal delay={0.1}>
             <figure>
               <div className="flex h-24 w-full gap-[2px] overflow-hidden rounded-xl" role="img" aria-label={`Two-wheelers ${inr(market.twoWheelers)}, cars ${inr(market.cars)}`}>
-                <div className="flex items-end bg-fg p-3 text-fg" style={{ width: `${bikeShare}%` }} title={`Two-wheelers: ${inr(market.twoWheelers)}`}>
-                  <span className="text-sm">
+                <div className="flex items-end bg-fg p-3 text-page" style={{ width: `${bikeShare}%` }} title={`Two-wheelers: ${inr(market.twoWheelers)}`}>
+                  <span className="hidden text-sm sm:block">
                     <span className="block font-semibold">Two-wheelers</span>
                     <span className="tabular">{inr(market.twoWheelers)}</span>
                   </span>
                 </div>
                 <div className="flex items-end bg-brand-orange p-3 text-black" style={{ width: `${100 - bikeShare}%` }} title={`Cars: ${inr(market.cars)}`}>
-                  <span className="text-sm">
+                  <span className="hidden text-sm sm:block">
                     <span className="block font-semibold">Cars</span>
                     <span className="tabular">{inr(market.cars)}</span>
                   </span>
                 </div>
               </div>
+              <ul aria-hidden className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm sm:hidden">
+                <li className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-fg" /> Two-wheelers <span className="tabular text-fg/60">{inr(market.twoWheelers)}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-brand-orange" /> Cars <span className="tabular text-fg/60">{inr(market.cars)}</span>
+                </li>
+              </ul>
               <figcaption className="mt-3 text-xs text-fg/55">
                 SIAM FY2025–26 domestic sales: two-wheelers vs passenger vehicles (siam.in). 44.8%: MoRTH 2023, via PTI (theweek.in).
               </figcaption>
@@ -102,7 +115,18 @@ export default function MarketPage() {
             title="Each covers part of the chain."
             lede="TRATA aims to connect detection, parallel response and handover."
           />
-          <div className="hairline-light mt-10 overflow-x-auto rounded-[24px]">
+          <ul className="mt-10 space-y-3 md:hidden">
+            {competitors.map((c) => (
+              <li key={c.name} className="hairline-light rounded-2xl p-5">
+                <p className="font-semibold">{c.name}</p>
+                <p className="text-xs text-fg/55">{c.kind}</p>
+                <p className="mt-3 text-sm text-fg/80">{c.does}</p>
+                <p className="mt-1 text-[11px] text-fg/55">{c.ref}</p>
+                <p className="mt-3 border-l-2 border-brand-orange pl-3 text-sm">{c.gap}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="hairline-light mt-10 hidden overflow-x-auto rounded-[24px] md:block">
             <table className="w-full min-w-[760px] border-collapse text-left text-sm">
               <thead className="bg-fg/[0.03] text-xs uppercase tracking-[0.1em] text-fg/55">
                 <tr>
@@ -139,7 +163,19 @@ export default function MarketPage() {
             title="Why TRATA is different."
             lede="Bikes first. Sensors at the pain points. Help in parallel."
           />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {/* wide screens: the five points ride a cylinder that can be dragged and thrown */}
+          <Cylinder
+            className="mt-12 hidden lg:block"
+            items={usp.map((u, i) => (
+              <div key={u.t} className="hairline-light flex h-full flex-col rounded-[28px] p-8">
+                <p className="text-xs font-semibold tracking-[0.12em] text-accent">0{i + 1}</p>
+                <p className="mt-4 text-2xl font-semibold leading-tight tracking-tight">{u.t}</p>
+                <p className="mt-3 text-[15px] leading-relaxed text-fg/70">{u.d}</p>
+              </div>
+            ))}
+          />
+          <p aria-hidden className="mt-4 hidden text-center text-xs text-fg/40 lg:block">Drag to spin</p>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:sr-only">
             {usp.map((u, i) => (
               <Reveal as="li" key={u.t} delay={i * 0.06} className="hairline-light rounded-2xl p-6">
                 <p className="text-xs font-semibold tracking-[0.12em] text-accent">0{i + 1}</p>

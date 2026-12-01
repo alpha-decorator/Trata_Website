@@ -42,11 +42,11 @@ export default function SensorCar() {
 
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[1.7fr_1fr]">
-      <div className="screen relative overflow-hidden rounded-[28px]">
+      <div className="relative overflow-hidden rounded-[28px] border border-fg/10 bg-surface/50 backdrop-blur-md">
         {/* soft blue floor glow so the car sits in the page */}
-        <div aria-hidden className="absolute inset-x-[10%] bottom-[8%] h-1/3 rounded-[50%] bg-[#1d4fa3]/25 blur-3xl" />
+        <div aria-hidden className="absolute inset-x-[10%] bottom-[8%] h-1/3 rounded-[50%] bg-[#1d4fa3]/15 blur-3xl dark:bg-[#1d4fa3]/25" />
         <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
-          <Image src="/detect/sensor-car.png" alt="Concept render of a car with TRATA sensor nodes at the front, sides and rear, wired to a central control unit" fill sizes="(min-width: 1024px) 700px, 100vw" className="object-contain" priority />
+          <Image src="/detect/sensor-car.png" alt="Concept render of a car with TRATA sensor nodes at the front, sides and rear, wired to a central control unit" fill sizes="(min-width: 1024px) 700px, 100vw" className="ink-on-light object-contain" priority />
 
           {/* data flowing from every node into the central unit */}
           <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
@@ -77,14 +77,14 @@ export default function SensorCar() {
                 onFocus={() => pick(n.id)}
                 aria-label={n.name}
                 aria-pressed={on}
-                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 style={{ left: pct(n.x, W), top: pct(n.y, H) }}
               >
                 <span className={`relative grid place-items-center rounded-full ${big ? "h-9 w-9" : "h-7 w-7"}`}>
                   <span className={`absolute inset-0 rounded-full ${on ? "animate-ping bg-brand-orange/60" : ""}`} />
                   <span
                     className={`relative rounded-full border-2 transition-all ${
-                      on ? "border-white bg-brand-orange" : "border-brand-orange bg-page/70"
+                      on ? "border-surface bg-brand-orange" : "border-brand-orange bg-surface/80"
                     } ${big ? "h-5 w-5" : "h-3.5 w-3.5"}`}
                   />
                 </span>

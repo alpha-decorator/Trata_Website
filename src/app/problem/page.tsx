@@ -1,4 +1,5 @@
 import Reveal from "@/components/Reveal";
+import { Flythrough, ParticleText, ScrollWords } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import { gaps, headlineStats, statsSource } from "@/data/site";
 
@@ -23,7 +24,7 @@ export default function ProblemPage() {
             {headlineStats.map((s, i) => (
               <Reveal key={s.label} delay={i * 0.08} className="border-b border-fg/[0.07] p-8 last:border-b-0 md:border-b-0 md:p-10">
                 <dd className="headline tabular text-5xl md:text-6xl">
-                  <span className={i === 2 ? "text-gradient-orange-deep" : ""}>{s.value}</span>
+                  <ParticleText text={s.value} color={i === 2 ? "#f39200" : "var(--fx-ink)"} className={i === 2 ? "text-gradient-orange-deep" : ""} />
                 </dd>
                 <dt className="mt-3 text-[15px] text-fg/60">{s.label}</dt>
               </Reveal>
@@ -46,10 +47,25 @@ export default function ProblemPage() {
       </section>
 
       {/* the gaps */}
-      <section className="px-5 pb-24 pt-10">
+      {/* wide screens: scrolling flies the camera through the seven gaps, one at a time */}
+      <Flythrough
+        className="hidden lg:block"
+        items={gaps.map((g) => (
+          <div key={g.n} className="hairline-light rounded-[28px] p-10 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)]!">
+            <p className="text-sm font-semibold tracking-[0.12em] text-brand-red">GAP {g.n}</p>
+            <h3 className="headline mt-4 text-4xl">{g.title}</h3>
+            <p className="mt-4 text-lg leading-relaxed text-fg/65">{g.body}</p>
+          </div>
+        ))}
+      />
+      <p className="mx-auto hidden max-w-6xl px-5 pb-24 text-[15px] text-fg/55 lg:block">
+        The seven gaps come from our discovery plan. Each is still to be validated in interviews.
+      </p>
+
+      <section className="px-5 pb-24 pt-10 lg:sr-only">
         <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {gaps.map((g, i) => (
-            <Reveal key={g.n} delay={(i % 3) * 0.06} className="hairline-light rounded-2xl p-6">
+            <Reveal key={g.n} delay={(i % 3) * 0.06} className="hairline-light rounded-2xl p-5">
               <p className="text-xs font-semibold tracking-[0.12em] text-brand-red">GAP {g.n}</p>
               <h3 className="mt-3 text-lg font-semibold tracking-tight">{g.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-fg/65">{g.body}</p>
@@ -65,7 +81,7 @@ export default function ProblemPage() {
       <section className="border-y border-fg/[0.07] px-5 py-24">
         <Reveal className="mx-auto max-w-4xl text-center">
           <span aria-hidden className="text-gradient-orange-deep text-7xl font-bold leading-none">“</span>
-          <p className="headline -mt-4 text-3xl md:text-5xl">The minutes between the crash and the first call are minutes nobody is counting.</p>
+          <ScrollWords className="headline -mt-4 text-3xl md:text-5xl" text="The minutes between the crash and the first call are minutes nobody is counting." />
           <p className="eyebrow mt-8 text-fg/45">Why TRATA exists</p>
         </Reveal>
       </section>

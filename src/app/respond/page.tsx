@@ -1,4 +1,5 @@
 import Reveal from "@/components/Reveal";
+import { Flip3D } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import ResponderMap from "@/components/ResponderMap";
 import ParallelDemo from "@/components/ParallelDemo";
@@ -63,7 +64,9 @@ export default function RespondPage() {
           </div>
 
           <Reveal delay={0.15}>
-            <PhoneLink />
+            <Flip3D amount={0.45}>
+              <PhoneLink />
+            </Flip3D>
           </Reveal>
         </div>
       </section>

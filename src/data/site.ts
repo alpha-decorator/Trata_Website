@@ -6,6 +6,24 @@
 
 export const FIELDNOTES_URL = "https://fieldnotes-swart.vercel.app";
 
+// Recognition, as confirmed by the founders (1 Dec 2026). Add the organiser, rank or prize
+// only once the founders confirm the wording.
+export const recognition: { icon: "incubator" | "award"; tag: string; title: string; detail: string; note?: string }[] = [
+  {
+    icon: "incubator",
+    tag: "Pre-incubated",
+    title: "Nirmaan, IIT Madras",
+    detail: "September 2026 cohort",
+    note: "Nirmaan is IIT Madras's pre-incubator for student-led ventures, offering mentorship, training and workspace.",
+  },
+  {
+    icon: "award",
+    tag: "Winner",
+    title: "UpScale 2027",
+    detail: "IIT Madras",
+  },
+];
+
 export const pages = [
   { href: "/how-it-works/", label: "How it works" },
   { href: "/problem/", label: "Problem" },
@@ -14,7 +32,7 @@ export const pages = [
   { href: "/market/", label: "Market" },
   { href: "/roadmap/", label: "Roadmap" },
   { href: "/discovery/", label: "Discovery", header: false },
-  { href: "/team/", label: "Team" },
+  { href: "/team/", label: "About" },
 ] as const;
 
 export const headlineStats = [

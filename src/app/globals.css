@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-/* Apple-style neutrals + TRATA brand colours */
+/* Apple-style neutrals + TRATA brand colours.
+   The look follows apple.com's language: white and #f5f5f7 surfaces, near-black ink, flat rounded
+   tiles, blue pill buttons and blue "Learn more ›" links. Orange stays as TRATA's accent. */
 :root {
   --paper: #fbfbfd; /* page */
   --mist: #f5f5f7; /* grey tiles */
@@ -22,61 +24,72 @@
 :root,
 .screen {
   color-scheme: dark;
-  --page: #08090c;
+  --page: #000000;
   --fg: #f5f5f7;
   --accent: #f39200;
   --sub: #ffc861;
-  --surface: #14161b;
-  --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
-  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --grad-fade: 62%;
+  --surface: #161617;
+  --card-bg: var(--surface);
+  --card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --grad-fade: 78%;
   --grad-accent: linear-gradient(90deg, #ffc861 0%, #f39200 55%, #e5412d 100%);
   --shadow-cta: 0 8px 30px -8px rgba(255, 255, 255, 0.35);
+  --blue: #2997ff; /* links on dark */
+  --ok: #7ee2b8; /* "fine / linked" green */
+  --bad: #ff8a7a;
+  --nav: rgba(29, 29, 31, 0.78); /* the header is a shade apart from the page */
+  --nav-solid: #1d1d1f;
+  --cta: #0071e3; /* the blue pill button */
+  --cta-hover: #0077ed;
 }
 :root[data-mode="light"] {
   color-scheme: light;
-  --page: #f7f7f4;
-  --fg: #111318;
+  --page: #ffffff;
+  --fg: #1d1d1f;
   --accent: #b86500;
   --sub: #b86500;
-  --surface: #ffffff;
-  --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.74));
-  --card-shadow: 0 0 0 1px rgba(17, 19, 24, 0.07), 0 1px 2px rgba(17, 19, 24, 0.04), 0 24px 48px -28px rgba(17, 19, 24, 0.25);
-  --grad-fade: 82%;
+  --surface: #f5f5f7;
+  --card-bg: var(--surface);
+  --card-shadow: none;
+  --grad-fade: 100%;
   --grad-accent: linear-gradient(90deg, #f39200 0%, #e5412d 100%);
-  --shadow-cta: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+  --shadow-cta: none;
+  --blue: #0066cc;
+  --ok: #168a5b;
+  --bad: #d23c28;
+  --nav: rgba(232, 232, 237, 0.8);
+  --nav-solid: #e8e8ed;
 }
 
 /* each page: dark first, then its light counterpart */
-.tone-home { --page: #08090c; --fg: #f5f5f7; }
-[data-mode="light"] .tone-home { --page: #f7f7f4; --fg: #111318; }
+.tone-home { --page: #000000; --fg: #f5f5f7; --surface: #161617; }
+[data-mode="light"] .tone-home { --page: #ffffff; --fg: #1d1d1f; --surface: #f5f5f7; }
 
-.tone-walk { --page: #07080b; --fg: #f3f5f9; }
-[data-mode="light"] .tone-walk { --page: #f3f5f8; --fg: #0f1420; }
+.tone-walk { --page: #000000; --fg: #f5f5f7; --surface: #161617; }
+[data-mode="light"] .tone-walk { --page: #ffffff; --fg: #1d1d1f; --surface: #f5f5f7; }
 
-.tone-problem { --page: #100e0b; --fg: #f3ede2; --surface: #1a1712; }
-[data-mode="light"] .tone-problem { --page: #f4f0e8; --fg: #1b1a17; --surface: #fff; }
+.tone-problem { --page: #0b0b0c; --fg: #f5f5f7; --surface: #1c1c1e; }
+[data-mode="light"] .tone-problem { --page: #f5f5f7; --fg: #1d1d1f; --surface: #fff; }
 
-.tone-detect { --page: #050b17; --fg: #dbe7ff; --sub: #8fb4ff; --surface: #0a1426; }
-[data-mode="light"] .tone-detect { --page: #eef3fb; --fg: #0b1a33; --sub: #2a5db0; --surface: #fff; }
-.tone-detect .screen { --page: #061229; --fg: #dbe7ff; --sub: #8fb4ff; --surface: #0a1426; }
+.tone-detect { --page: #0b0b0c; --fg: #f5f5f7; --sub: #8fb4ff; --surface: #1c1c1e; }
+[data-mode="light"] .tone-detect { --page: #f5f5f7; --fg: #1d1d1f; --sub: #2a5db0; --surface: #fff; }
 
-.tone-respond { --page: #0f0b06; --fg: #f6e9d6; --sub: #ffc861; --surface: #19130b; }
-[data-mode="light"] .tone-respond { --page: #fff4e3; --fg: #3a2304; --sub: #b86500; --surface: #fff; }
-.tone-care { --page: #1c1309; --fg: #fbeedb; }
-[data-mode="light"] .tone-care { --page: #f7e4c6; --fg: #3a2304; }
+.tone-respond { --page: #0b0b0c; --fg: #f5f5f7; --sub: #ffc861; --surface: #1c1c1e; }
+[data-mode="light"] .tone-respond { --page: #f5f5f7; --fg: #1d1d1f; --sub: #b86500; --surface: #fff; }
+.tone-care { --page: #000000; --fg: #f5f5f7; --surface: #161617; }
+[data-mode="light"] .tone-care { --page: #ffffff; --fg: #1d1d1f; --surface: #f5f5f7; }
 
-.tone-market { --page: #090b10; --fg: #eef2f8; --sub: #8fb4ff; --surface: #11141b; }
-[data-mode="light"] .tone-market { --page: #f7f8fb; --fg: #0b2a55; --sub: #0b2a55; --surface: #fff; }
+.tone-market { --page: #000000; --fg: #f5f5f7; --sub: #8fb4ff; --surface: #161617; }
+[data-mode="light"] .tone-market { --page: #ffffff; --fg: #1d1d1f; --sub: #0b2a55; --surface: #f5f5f7; }
 
-.tone-roadmap { --page: #060a14; --fg: #f2f5fb; --sub: #ffc861; --surface: #0c1222; }
-[data-mode="light"] .tone-roadmap { --page: #eef2f9; --fg: #0b1d3d; --sub: #b86500; --surface: #fff; }
+.tone-roadmap { --page: #0b0b0c; --fg: #f5f5f7; --sub: #ffc861; --surface: #1c1c1e; }
+[data-mode="light"] .tone-roadmap { --page: #f5f5f7; --fg: #1d1d1f; --sub: #b86500; --surface: #fff; }
 
-.tone-discovery { --page: #0e0d0a; --fg: #f1ece1; --surface: #18160f; }
-[data-mode="light"] .tone-discovery { --page: #fbf8f1; --fg: #1f2733; --surface: #fff; }
+.tone-discovery { --page: #0b0b0c; --fg: #f5f5f7; --surface: #1c1c1e; }
+[data-mode="light"] .tone-discovery { --page: #f5f5f7; --fg: #1d1d1f; --surface: #fff; }
 
-.tone-team { --page: #0b0b0d; --fg: #f5f5f7; --surface: #151518; }
-[data-mode="light"] .tone-team { --page: #f8f7f4; --fg: #1d1d1f; --surface: #fff; }
+.tone-team { --page: #000000; --fg: #f5f5f7; --surface: #161617; }
+[data-mode="light"] .tone-team { --page: #ffffff; --fg: #1d1d1f; --surface: #f5f5f7; }
 
 .tone,
 .screen {
@@ -102,6 +115,8 @@
   --color-line: var(--line);
   --color-navy: var(--navy);
   --color-link: var(--blue);
+  --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
   --color-brand-orange: var(--orange);
   --color-orange-deep: var(--orange-deep);
   --color-brand-amber: var(--amber);
@@ -115,13 +130,31 @@
 html {
   background: var(--page);
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
+
+/* headlines break into even lines; paragraphs avoid a lonely last word */
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd, figcaption { text-wrap: pretty; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
 
 body {
   background: var(--page);
   color: var(--fg);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   letter-spacing: -0.011em;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  /* tilted and flying elements must never give a phone or tablet a sideways scroll */
+  overflow-x: clip;
 }
 
 ::selection {
@@ -131,9 +164,9 @@ body {
 
 /* big Apple-style headline */
 .headline {
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.06;
 }
 
 /* "Learn more ›" text link */
@@ -278,6 +311,57 @@ body {
   .radar, .trace-flow, .caret, .ping { animation: none; }
 }
 
+/* ---------- animated scenes (walkthrough, hero console) ----------
+   They follow the mode: a white-and-grey tile on light pages, a navy screen in dark mode.
+   Inside, use var(--fg) / var(--page) / var(--surface) / var(--ok) / var(--bad), never fixed white. */
+.scene {
+  --page: #161617;
+  --fg: #f5f5f7;
+  --surface: #232326;
+  --sub: #ffc861;
+  background-color: var(--page);
+  color: var(--fg);
+}
+[data-mode="light"] .scene {
+  --page: #f5f5f7;
+  --fg: #1d1d1f;
+  --surface: #ffffff;
+  --sub: #b86500;
+}
+
+/* a beam of light that travels round a card's edge */
+@property --beam-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes beam { to { --beam-a: 360deg; } }
+.fx-beam {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(from var(--beam-a), transparent 0 68%, #f39200 84%, #ffc861 93%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: beam 5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .fx-beam { animation: none; } }
+
+/* ---------- section effects (see components/fx.tsx) ---------- */
+:root, .screen { --fx-ink: #f5f5f7; }
+:root[data-mode="light"] { --fx-ink: #1d1d1f; }
+/* the layer the fluid cursor lets through, anywhere on the page: kept faint on purpose */
+.fx-reveal-layer {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--orange) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--orange) 13%, transparent) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(255, 200, 97, 0.1), rgba(243, 146, 0, 0.07));
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+}
+
 /* ---------- premium utilities ---------- */
 .text-gradient {
   background: linear-gradient(180deg, var(--fg) 0%, color-mix(in oklab, var(--fg) var(--grad-fade), transparent) 100%);
@@ -304,8 +388,14 @@ body {
 .hairline,
 .hairline-light {
   position: relative;
-  background: var(--card-bg);
+  background: var(--surface);
   box-shadow: var(--card-shadow);
+}
+/* on light pages a card is a flat tile, as on apple.com: no border, no shadow */
+[data-mode="light"] .hairline,
+[data-mode="light"] .hairline-light {
+  background: var(--surface);
+  box-shadow: none;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin-slow { animation: spin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
@@ -329,6 +419,7 @@ body {
 /* a dark screen that is also a card keeps its own solid background */
 .screen.hairline {
   background: var(--card-bg), var(--page);
+  box-shadow: var(--card-shadow);
 }
 .screen.bp-card {
   background: var(--surface);

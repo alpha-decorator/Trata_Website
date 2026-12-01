@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ClipReveal, Tilt } from "@/components/fx";
+import ParticleImage from "@/components/ParticleImage";
 import Reveal from "@/components/Reveal";
 import { NextPanel, PageHero } from "@/components/ui";
 import HowItWorks from "@/components/HowItWorks";
@@ -39,13 +41,16 @@ export default function HowItWorksPage() {
         title="From impact to aid,"
         accent="in seven steps."
         lede="Watch a crash being detected, the location link going out first, help moving in parallel and the cab handing over to the ambulance. Pause it, step through it, or change the vehicle and where it gets hit."
+        aside={
+          <ParticleImage src="/detect/sensor-car.png" width={1220} height={690} alt="Concept render of a car with TRATA sensor points" />
+        }
       />
 
       <section className="px-3 pb-20 sm:px-5">
         <div className="mx-auto max-w-6xl">
-          <Reveal>
+          <ClipReveal className="max-sm:-mx-2.5">
             <HowItWorks />
-          </Reveal>
+          </ClipReveal>
         </div>
       </section>
 
@@ -53,14 +58,16 @@ export default function HowItWorksPage() {
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">
           {chapters.map((c, i) => (
             <Reveal key={c.n} delay={i * 0.08}>
-              <Link href={c.href} className="hairline group flex h-full flex-col rounded-3xl p-8 transition-all hover:-translate-y-0.5">
+              <Tilt className="h-full">
+              <Link href={c.href} className="hairline group flex h-full flex-col rounded-3xl p-6">
                 <span className="text-xs font-semibold tracking-[0.12em] text-accent">{c.n}</span>
                 <h2 className="mt-4 text-2xl font-semibold tracking-tight">{c.t}</h2>
                 <p className="mt-3 flex-1 text-fg/60">{c.d}</p>
-                <span className="mt-6 text-sm font-medium text-sub">
-                  {c.cta} <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+                <span className="mt-6 text-[17px] text-link">
+                  {c.cta} <span className="inline-block transition-transform group-hover:translate-x-1">›</span>
                 </span>
               </Link>
+              </Tilt>
             </Reveal>
           ))}
         </div>

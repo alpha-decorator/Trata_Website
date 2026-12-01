@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useCompact } from "./useCompact";
 
 /*
   Respond, in four clicks:
@@ -31,13 +32,12 @@ const STEPS = [
   },
 ];
 
-const HUB = { x: 340, y: 210 };
-const CRASH = { x: 90, y: 210 };
-const CARD_X = 610;
+// Two layouts of the same diagram: a wide one, and a portrait one for phones
+// (crash and TRATA on top, the three people stacked below), so the text stays readable.
+const WIDE = { w: 1020, h: 420, hub: { x: 340, y: 210 }, crash: { x: 90, y: 210 }, cardX: 610, amb: 72, cab: 210, fam: 348, noteY: 318, bulge: 50 };
+const TALL = { w: 420, h: 556, hub: { x: 280, y: 84 }, crash: { x: 62, y: 84 }, cardX: 112, amb: 244, cab: 374, fam: 504, noteY: 186, bulge: 30 };
+type Layout = typeof WIDE;
 const CARD_W = 270;
-const AMB_Y = 72;
-const CAB_Y = 210;
-const FAM_Y = 348;
 
 const ORANGE = "#f39200";
 const GREEN = "#2e8c5a";
@@ -45,10 +45,10 @@ const RED = "#c2412d";
 const INK = "var(--fg)";
 
 type Who = "amb" | "cab" | "fam";
-const PEOPLE: { id: Who; label: string; y: number }[] = [
-  { id: "amb", label: "Ambulance", y: AMB_Y },
-  { id: "cab", label: "Nearest cab driver", y: CAB_Y },
-  { id: "fam", label: "Family member", y: FAM_Y },
+const PEOPLE: { id: Who; label: string }[] = [
+  { id: "amb", label: "Ambulance" },
+  { id: "cab", label: "Nearest cab driver" },
+  { id: "fam", label: "Family member" },
 ];
 
 // what each card says at each step (index = step)
@@ -63,18 +63,30 @@ const TRAVEL: Partial<Record<Who, number>> = { amb: 0.6, cab: 1 };
 export default function ParallelDemo() {
   const [step, setStep] = useState(0);
   const last = STEPS.length - 1;
+  const compact = useCompact();
+  const L: Layout = compact ? TALL : WIDE;
+  const HUB = L.hub;
+  const CRASH = L.crash;
+  const CARD_X = L.cardX;
+  const AMB_Y = L.amb;
+  const CAB_Y = L.cab;
+  // the link from TRATA to a card: sideways on a wide screen, down the left side on a phone
+  const curve = (y: number) =>
+    compact
+      ? `M${HUB.x - 36} ${HUB.y + 32} C ${HUB.x - 150} ${HUB.y + 110}, 10 ${y}, ${CARD_X - 4} ${y}`
+      : `M${HUB.x + 48} ${HUB.y} C ${HUB.x + 150} ${HUB.y}, ${CARD_X - 120} ${y}, ${CARD_X - 4} ${y}`;
 
   return (
     <div className="overflow-hidden rounded-[32px] bg-surface ring-1 ring-fg/10">
       {/* step pills */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-fg/10 p-4 md:px-8">
+      <div className="grid grid-cols-2 items-center gap-2 border-b border-fg/10 p-4 sm:flex sm:flex-wrap md:px-8">
         {STEPS.map((s, i) => (
           <button
             key={s.short}
             type="button"
             onClick={() => setStep(i)}
             aria-current={i === step ? "step" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+            className={`rounded-full px-4 py-2.5 text-sm font-medium transition-colors sm:py-2 ${
               i === step ? "bg-fg text-page" : "bg-page text-fg/70 hover:text-fg"
             }`}
           >
@@ -84,14 +96,14 @@ export default function ParallelDemo() {
         <button
           type="button"
           onClick={() => setStep(step === last ? 0 : step + 1)}
-          className="ml-auto rounded-full bg-brand-orange px-5 py-2 text-sm font-semibold text-black hover:bg-brand-amber"
+          className="col-span-2 rounded-full bg-cta px-5 py-2.5 text-sm text-white transition-colors hover:bg-cta-hover sm:ml-auto sm:py-2"
         >
           {step === last ? "↺ Start again" : "Next →"}
         </button>
       </div>
 
       <div className="grid items-center gap-6 p-4 md:grid-cols-[1fr_300px] md:p-8">
-        <svg viewBox="0 0 1020 420" className="h-auto w-full" role="img" aria-label={STEPS[step].title}>
+        <svg viewBox={`0 0 ${L.w} ${L.h}`} className="h-auto w-full" role="img" aria-label={STEPS[step].title}>
           {/* crash */}
           <g transform={`translate(${CRASH.x} ${CRASH.y})`} opacity={step === 3 ? 0.45 : 1}>
             <motion.circle r="34" fill="#e5412d" initial={false} animate={{ opacity: [0.25, 0.05, 0.25] }} transition={{ duration: 1.6, repeat: Infinity }} />
@@ -111,10 +123,10 @@ export default function ParallelDemo() {
           {/* the live location link to all three; the cab's closes at handover */}
           {PEOPLE.map((q) => {
             const closed = q.id === "cab" && step === 3;
-            return <Line key={q.id} d={curve(q.y)} on={step >= 1} color={closed ? RED : GREEN} dashed faded={closed} delay={q.id === "cab" ? 0.5 : 0.1} />;
+            return <Line key={q.id} d={curve(L[q.id])} on={step >= 1} color={closed ? RED : GREEN} dashed faded={closed} delay={q.id === "cab" ? 0.5 : 0.1} />;
           })}
           {step === 1 && (
-            <motion.text key="first" x={HUB.x} y={318} textAnchor="middle" fontSize="13" fontWeight="600" fill={GREEN} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
+            <motion.text key="first" x={HUB.x} y={L.noteY} textAnchor="middle" fontSize="13" fontWeight="600" fill={GREEN} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
               location link, first
             </motion.text>
           )}
@@ -139,7 +151,7 @@ export default function ParallelDemo() {
             const stroke = closed ? "color-mix(in oklab, var(--fg) 20%, transparent)" : !active ? "color-mix(in oklab, var(--fg) 13%, transparent)" : step === 2 ? ORANGE : GREEN;
             const travel = step === 2 ? TRAVEL[q.id] : undefined;
             return (
-              <g key={q.id} transform={`translate(${CARD_X} ${q.y})`}>
+              <g key={q.id} transform={`translate(${CARD_X} ${L[q.id]})`}>
                 <motion.g initial={false} animate={{ opacity: !active ? 0.35 : closed ? 0.55 : 1 }}>
                   <rect x="0" y="-38" width={CARD_W} height="76" rx="18" fill="var(--surface)" stroke={stroke} strokeWidth="2" />
                   <g transform="translate(40 0)">
@@ -176,7 +188,7 @@ export default function ParallelDemo() {
 
           {/* step 3: both set off together */}
           {step === 2 && (
-            <motion.text key="par" x={HUB.x} y={318} textAnchor="middle" fontSize="13" fontWeight="600" fill={ORANGE} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.text key="par" x={HUB.x} y={L.noteY} textAnchor="middle" fontSize="13" fontWeight="600" fill={ORANGE} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               both set off together
             </motion.text>
           )}
@@ -185,7 +197,7 @@ export default function ParallelDemo() {
           {step === 3 && (
             <g>
               <motion.path
-                d={`M${CARD_X + CARD_W + 2} ${CAB_Y - 10} C ${CARD_X + CARD_W + 52} ${CAB_Y - 30}, ${CARD_X + CARD_W + 52} ${AMB_Y + 30}, ${CARD_X + CARD_W + 6} ${AMB_Y + 12}`}
+                d={`M${CARD_X + CARD_W + 2} ${CAB_Y - 10} C ${CARD_X + CARD_W + L.bulge + 2} ${CAB_Y - 30}, ${CARD_X + CARD_W + L.bulge + 2} ${AMB_Y + 30}, ${CARD_X + CARD_W + 6} ${AMB_Y + 12}`}
                 fill="none"
                 stroke={GREEN}
                 strokeWidth="3"
@@ -196,18 +208,24 @@ export default function ParallelDemo() {
                 transition={{ duration: 0.8, delay: 0.2 }}
               />
               <motion.text
-                x={CARD_X + CARD_W + 44}
+                x={compact ? CARD_X + CARD_W - 14 : CARD_X + CARD_W + 52}
                 y={(AMB_Y + CAB_Y) / 2 + 4}
-                fontSize="12"
+                fontSize={compact ? 13 : 12}
                 fontWeight="600"
                 fill={GREEN}
-                textAnchor="start"
+                textAnchor={compact ? "end" : "start"}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
               >
-                <tspan x={CARD_X + CARD_W + 52} dy="-8">victim</tspan>
-                <tspan x={CARD_X + CARD_W + 52} dy="16">handed over</tspan>
+                {compact ? (
+                  "victim handed over"
+                ) : (
+                  <>
+                    <tspan x={CARD_X + CARD_W + 52} dy="-8">victim</tspan>
+                    <tspan x={CARD_X + CARD_W + 52} dy="16">handed over</tspan>
+                  </>
+                )}
               </motion.text>
             </g>
           )}
@@ -230,8 +248,6 @@ export default function ParallelDemo() {
     </div>
   );
 }
-
-const curve = (y: number) => `M${HUB.x + 48} ${HUB.y} C ${HUB.x + 150} ${HUB.y}, ${CARD_X - 120} ${y}, ${CARD_X - 4} ${y}`;
 
 function Line({ d, on, color, delay = 0, dashed = false, faded = false }: { d: string; on: boolean; color: string; delay?: number; dashed?: boolean; faded?: boolean }) {
   return (

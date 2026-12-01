@@ -1,4 +1,5 @@
 import Reveal from "@/components/Reveal";
+import { Jelly, ParticleText, Tilt } from "@/components/fx";
 import { Button, NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import { FIELDNOTES_URL, fieldnotesFeatures, interviewTargets, mustLearn, openQuestions } from "@/data/site";
 
@@ -30,7 +31,9 @@ export default function DiscoveryPage() {
           <ul className="hairline-light divide-y divide-fg/[0.06] rounded-3xl">
             {interviewTargets.map((t, i) => (
               <Reveal as="li" key={t.who} delay={i * 0.08} className="grid items-center gap-3 p-6 sm:grid-cols-[7rem_1fr_auto]">
-                <span className="headline tabular text-4xl">{t.range}</span>
+                <span className="headline tabular text-4xl">
+                  <ParticleText text={t.range} color="var(--fx-ink)" />
+                </span>
                 <span className="text-[15px] text-fg/75">{t.who}</span>
                 <Tally count={t.tally} />
               </Reveal>
@@ -76,19 +79,23 @@ export default function DiscoveryPage() {
             title="Questions on the wall."
             lede="What the engineering work can't answer on its own. Each one goes into the interviews."
           />
+          <Jelly>
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {openQuestions.map((q, i) => (
               <Reveal
                 as="li"
                 key={q}
                 delay={(i % 3) * 0.08}
-                className={`${stickies[i]} ${tilts[i]} rounded-sm p-6 text-[#1f2733] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.35)] transition-transform hover:rotate-0`}
               >
-                <span className="text-xs font-semibold tracking-[0.12em] opacity-50">Q{i + 1}</span>
-                <p className="mt-2 font-hand text-[1.7rem] leading-8">{q}</p>
+                {/* a sticky note you can nudge: it leans to the cursor and wobbles when pressed */}
+                <Tilt className={`${stickies[i]} ${tilts[i]} h-full cursor-pointer rounded-sm p-6 text-[#1f2733] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.35)]`}>
+                  <span className="text-xs font-semibold tracking-[0.12em] opacity-50">Q{i + 1}</span>
+                  <p className="mt-2 font-hand text-[1.7rem] leading-8">{q}</p>
+                </Tilt>
               </Reveal>
             ))}
           </ul>
+          </Jelly>
         </div>
       </section>
 

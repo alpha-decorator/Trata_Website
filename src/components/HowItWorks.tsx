@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { along, pathD, phase, useStepClock, type Pt } from "./useStepClock";
+import { useCompact } from "./useCompact";
 
 /*
   How TRATA works, in six steps. One clock drives the whole scene (see useStepClock),
@@ -61,7 +62,7 @@ const STEPS = [
 
 // ---------- scene geometry (viewBox 1000 x 600) ----------
 const C: Pt = { x: 400, y: 360 }; // crash spot
-const PHONE: Pt = { x: 452, y: 298 };
+const PHONE: Pt = { x: C.x - 62, y: C.y + 34 }; // beside the victim after the crash
 const TOWER: Pt = { x: 150, y: 118 };
 const BACKEND: Pt = { x: 480, y: 86 };
 const HOSP: Pt = { x: 890, y: 112 };
@@ -118,6 +119,10 @@ const CAB_ROUTE: Pt[] = [CAB_ACCEPT, { x: CAB_ACCEPT.x, y: C.y + 40 }, { x: C.x 
 const CAB_AT_VICTIM = 0.444; // fraction of CAB_ROUTE where the victim is
 const VICTIM: Pt = { x: C.x - 30, y: C.y + 30 };
 
+// phone framing: a portrait window onto the 1000 x 600 scene
+const CAM_W = 460;
+const CAM_H = 580;
+
 const SEVERITY: Record<Impact, string> = { front: "serious", side: "serious", rear: "moderate" };
 
 export default function HowItWorks() {
@@ -126,6 +131,7 @@ export default function HowItWorks() {
   const { step, p, playing, toggle, go, pauseAt } = clk;
   const [vehicle, setVehicle] = useState<Vehicle>("bike");
   const [impact, setImpact] = useState<Impact>("front");
+  const compact = useCompact();
   const last = STEPS.length - 1;
 
   // ?step=N opens the walkthrough paused at step N (1-7)
@@ -139,17 +145,17 @@ export default function HowItWorks() {
   const s = STEPS[step];
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-[28px] border border-white/10 bg-[#0b1220] text-white shadow-[0_40px_120px_-40px_rgba(243,146,0,0.35)]">
+    <div ref={ref} className="overflow-hidden rounded-[28px] scene border border-fg/10 dark:shadow-[0_40px_120px_-50px_rgba(243,146,0,0.2)]">
       {/* step tabs */}
-      <div className="grid grid-cols-7 gap-1 border-b border-white/10 px-3 py-3 sm:px-5">
+      <div className="grid grid-cols-7 gap-1 border-b border-fg/10 px-3 py-3 sm:px-5">
         {STEPS.map((st, i) => (
           <button
             key={st.title}
             type="button"
             onClick={() => go(i)}
             aria-current={i === step ? "step" : undefined}
-            className={`relative h-8 overflow-hidden whitespace-nowrap rounded-full px-2 text-xs font-medium transition-colors ${
-              i === step ? "bg-white/10 text-white" : i < step ? "text-white/70 hover:text-white" : "text-white/40 hover:text-white/70"
+            className={`relative h-10 overflow-hidden whitespace-nowrap rounded-full px-2 text-sm font-medium transition-colors sm:h-8 sm:text-xs ${
+              i === step ? "bg-fg/10 text-fg" : i < step ? "text-fg/70 hover:text-fg" : "text-fg/40 hover:text-fg/70"
             }`}
           >
             {i === step && <span className="absolute inset-y-0 left-0 bg-brand-orange/30" style={{ width: `${p * 100}%` }} />}
@@ -163,8 +169,8 @@ export default function HowItWorks() {
 
       <div className="grid lg:grid-cols-[1fr_330px]">
         {/* SCENE with the pause button up front */}
-        <div className="relative flex flex-col justify-center border-b border-white/10 pt-14 lg:border-b-0 lg:border-r lg:pt-0">
-          <Scene step={step} p={p} clock={clk.clock} vehicle={vehicle} impact={impact} />
+        <div className="relative flex flex-col justify-center border-b border-fg/10 pt-14 lg:border-b-0 lg:border-r lg:pt-0">
+          <Scene step={step} p={p} clock={clk.clock} vehicle={vehicle} impact={impact} compact={compact} />
 
           <div className="absolute left-3 top-3 flex items-center gap-2 sm:left-4 sm:top-4">
             <button
@@ -176,31 +182,31 @@ export default function HowItWorks() {
               {playing ? <PauseIcon /> : <PlayIcon />}
               {playing ? "Pause" : clk.ended ? "Replay" : "Play"}
             </button>
-            <span className="hidden rounded-full bg-black/60 px-3 py-1.5 text-xs text-white/80 backdrop-blur sm:inline">
+            <span className="hidden rounded-full bg-page/85 px-3 py-1.5 text-xs text-fg/80 backdrop-blur sm:inline">
               Step {step + 1} of {STEPS.length} · {s.title}
             </span>
           </div>
           {!playing && !clk.ended && (
-            <span className="absolute right-3 top-3 rounded-full bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-white/70 backdrop-blur sm:right-4 sm:top-4">
+            <span className="absolute right-3 top-3 rounded-full bg-fg/10 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-fg/70 backdrop-blur sm:right-4 sm:top-4">
               Paused
             </span>
           )}
           {/* progress through the current step */}
-          <div className="absolute inset-x-0 bottom-0 h-1 bg-white/5">
+          <div className="absolute inset-x-0 bottom-0 h-1 bg-fg/5">
             <div className="h-full bg-brand-orange" style={{ width: `${p * 100}%` }} />
           </div>
         </div>
 
         {/* PANEL */}
         <div className="flex flex-col p-6">
-          <p className="eyebrow text-brand-orange">
+          <p className="eyebrow text-accent">
             {step + 1} / {STEPS.length} · {s.tag}
           </p>
           <h3 className="mt-2 text-2xl font-semibold tracking-tight">{s.title}</h3>
-          <p className="mt-3 text-[15px] leading-relaxed text-white/70">{s.body}</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-fg/70">{s.body}</p>
 
-          <div className="mt-5 rounded-2xl border border-white/10 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50">Try it</p>
+          <div className="mt-5 rounded-2xl border border-fg/10 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg/50">Try it</p>
             <Toggle label="Vehicle" value={vehicle} options={[["bike", "Bike"], ["car", "Car"]]} onChange={(v) => setVehicle(v as Vehicle)} />
             <Toggle
               label="Hit at"
@@ -212,11 +218,11 @@ export default function HowItWorks() {
 
           <IncidentRecord step={step} vehicle={vehicle} impact={impact} />
 
-          <div className="mt-auto flex items-center gap-2 pt-6">
+          <div className="order-first mb-5 flex items-center gap-2 lg:order-none lg:mb-0 lg:mt-auto lg:pt-6">
             <CtrlButton onClick={() => go(step - 1)} disabled={step === 0} label="Previous step">
               ←
             </CtrlButton>
-            <span className="flex-1 text-center text-xs text-white/50">
+            <span className="flex-1 text-center text-xs text-fg/50">
               Step {step + 1} of {STEPS.length}
             </span>
             <CtrlButton onClick={() => go(step + 1)} disabled={step === last} label="Next step">
@@ -226,7 +232,7 @@ export default function HowItWorks() {
         </div>
       </div>
 
-      <p className="border-t border-white/10 px-6 py-3 text-[11px] text-white/40">
+      <p className="border-t border-fg/10 px-6 py-3 text-[11px] text-fg/40">
         Concept walkthrough. Detection is what we build next; the responder network and the shared link are future
         concepts, to be built with partners, opt-in consent and verified drivers.
       </p>
@@ -251,8 +257,8 @@ const PlayIcon = () => (
 function Toggle({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
   return (
     <div className="mt-3 flex items-center justify-between gap-3">
-      <span className="text-sm text-white/60">{label}</span>
-      <div className="flex rounded-full bg-white/5 p-1" role="radiogroup" aria-label={label}>
+      <span className="text-sm text-fg/60">{label}</span>
+      <div className="flex rounded-full bg-fg/5 p-1" role="radiogroup" aria-label={label}>
         {options.map(([v, l]) => (
           <button
             key={v}
@@ -260,7 +266,7 @@ function Toggle({ label, value, options, onChange }: { label: string; value: str
             role="radio"
             aria-checked={value === v}
             onClick={() => onChange(v)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${value === v ? "bg-white text-black" : "text-white/60 hover:text-white"}`}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${value === v ? "bg-fg text-page" : "text-fg/60 hover:text-fg"}`}
           >
             {l}
           </button>
@@ -277,7 +283,7 @@ function CtrlButton({ onClick, disabled, label, children }: { onClick: () => voi
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white/80 transition-colors hover:bg-white/10 disabled:opacity-30"
+      className="grid h-11 w-11 place-items-center rounded-full border border-fg/15 text-fg/80 transition-colors hover:bg-fg/10 disabled:opacity-30"
     >
       {children}
     </button>
@@ -300,14 +306,14 @@ function IncidentRecord({ step, vehicle, impact }: { step: number; vehicle: Vehi
     ["hospital", "record received", 6],
   ];
   return (
-    <div className="mt-4 rounded-2xl bg-black/40 p-4 font-mono text-[11.5px] leading-5">
-      <p className="mb-1 text-white/40">incident_record</p>
+    <div className="mt-4 rounded-2xl bg-fg/[0.06] p-4 font-mono text-[11.5px] leading-5">
+      <p className="mb-1 text-fg/40">incident_record</p>
       {rows
         .filter(([, , at]) => step >= at)
         .map(([k, v, at]) => (
           <p key={k} className="flex gap-2">
-            <span className="w-20 shrink-0 text-white/40">{k}</span>
-            <span className={at === step && step > 0 ? "text-brand-orange" : "text-white/80"}>{v}</span>
+            <span className="w-20 shrink-0 text-fg/40">{k}</span>
+            <span className={at === step && step > 0 ? "text-accent" : "text-fg/80"}>{v}</span>
           </p>
         ))}
     </div>
@@ -316,7 +322,7 @@ function IncidentRecord({ step, vehicle, impact }: { step: number; vehicle: Vehi
 
 // ---------------- the scene: a pure function of (step, p, clock) ----------------
 
-function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; clock: number; vehicle: Vehicle; impact: Impact }) {
+function Scene({ step, p, clock, vehicle, impact, compact }: { step: number; p: number; clock: number; vehicle: Vehicle; impact: Impact; compact: boolean }) {
   // progress of step k: finished steps are 1, future steps 0
   const P = (k: number) => (k < step ? 1 : k > step ? 0 : p);
   const loop = (period: number, offset = 0) => ((clock + offset) % period) / period;
@@ -363,35 +369,63 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
   const victim = inCab ? { x: cab.x, y: cab.y - 20 } : VICTIM;
   const showVictim = crashed && !handover;
 
+  // the phone stays with the victim: on the ride, thrown clear in the crash,
+  // then in the cab, then in the ambulance all the way to the hospital
+  const mix = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const thrown = phase(P(1), 0, 0.12);
+  const pocketed = phase(P(5), 0, 0.1);
+  const passed = phase(P(5), 0.55, 0.62);
+  const phonePos = mix(
+    mix(mix({ x: veh.x - 4, y: veh.y - 30 }, PHONE, thrown), { x: cab.x + 15, y: cab.y - 22 }, pocketed),
+    { x: amb.x + 33, y: amb.y - 14 },
+    passed,
+  );
+  const phoneScale = 0.6 + 0.4 * thrown * (1 - pocketed);
+  const phoneLabel = thrown * (1 - pocketed) * (compact ? 1 - phase(P(4), 0, 0.1) : 1);
+
   // hospital
   const hosp = phase(P(6), 0, 0.15);
   const hospLit = step === 6 && p > 0.15;
 
-  const dim = "rgba(255,255,255,0.7)";
+  const dim = "color-mix(in srgb, var(--fg) 70%, transparent)";
+
+  // On a phone the whole street is too small to read, so a camera frames the part of the
+  // scene where the step is happening and pans with it. It shows nearly the full height.
+  const k = compact ? 1.15 : 1; // text scale
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  let cx = Math.max(CAM_W / 2, Math.min(430, veh.x + 80)); // follow the ride
+  cx = lerp(cx, 330, phase(P(2), 0, 0.15)); // phone, tower and TRATA
+  cx = lerp(cx, 300, phase(P(3), 0, 0.1)); // the link reaches the family
+  cx = lerp(cx, 430, phase(P(3), 0.16, 0.3)); // the hexagon search
+  cx = lerp(cx, 640, phase(P(4), 0, 0.12)); // the ambulance sets off
+  cx = lerp(cx, 545, phase(P(4), 0.2, 0.6)); // the cab reaches the victim
+  cx = lerp(cx, 560, phase(P(5), 0.1, 0.5)); // handover
+  cx = lerp(cx, 765, phase(P(6), 0.15, 0.85)); // to the hospital
+  const viewBox = compact ? `${(cx - CAM_W / 2).toFixed(1)} ${(600 - CAM_H) / 2} ${CAM_W} ${CAM_H}` : "0 0 1000 600";
 
   return (
-    <svg viewBox="0 0 1000 600" className="block h-auto w-full" role="img" aria-label={`Step ${step + 1}: ${STEPS[step].title}`}>
+    <svg viewBox={viewBox} className="block h-auto w-full" role="img" aria-label={`Step ${step + 1}: ${STEPS[step].title}`}>
       <defs>
         <radialGradient id="hiw-glow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#f39200" stopOpacity="0.35" />
           <stop offset="100%" stopColor="#f39200" stopOpacity="0" />
         </radialGradient>
         <pattern id="hiw-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,0.04)" />
+          <path d="M40 0H0V40" fill="none" stroke="color-mix(in srgb, var(--fg) 4%, transparent)" />
         </pattern>
       </defs>
       <rect width="1000" height="600" fill="url(#hiw-grid)" />
 
       {/* streets */}
-      <g stroke="rgba(255,255,255,0.06)" strokeWidth="10" strokeLinecap="round">
+      <g stroke="color-mix(in srgb, var(--fg) 6%, transparent)" strokeWidth="10" strokeLinecap="round">
         <line x1="0" y1="170" x2="1000" y2="170" />
         <line x1="0" y1="510" x2="1000" y2="510" />
         <line x1="260" y1="0" x2="260" y2="600" />
         <line x1="860" y1="170" x2="860" y2="600" />
       </g>
-      <line x1="0" y1={C.y} x2="1000" y2={C.y} stroke="rgba(255,255,255,0.12)" strokeWidth="44" />
-      <line x1="0" y1={C.y} x2="1000" y2={C.y} stroke="rgba(255,255,255,0.25)" strokeWidth="2" strokeDasharray="16 16" />
-      <line x1="700" y1="0" x2="700" y2="600" stroke="rgba(255,255,255,0.1)" strokeWidth="30" />
+      <line x1="0" y1={C.y} x2="1000" y2={C.y} stroke="color-mix(in srgb, var(--fg) 12%, transparent)" strokeWidth="44" />
+      <line x1="0" y1={C.y} x2="1000" y2={C.y} stroke="color-mix(in srgb, var(--fg) 25%, transparent)" strokeWidth="2" strokeDasharray="16 16" />
+      <line x1="700" y1="0" x2="700" y2="600" stroke="color-mix(in srgb, var(--fg) 10%, transparent)" strokeWidth="30" />
 
       {/* hexagon search around the crash */}
       {RING1.map((h, i) => (
@@ -401,7 +435,7 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
         <polygon key={`r2-${i}`} points={hexPts(h)} fill="rgba(243,146,0,0.05)" stroke="#f39200" strokeOpacity="0.55" strokeWidth="1.2" opacity={ring2} />
       ))}
       {step === 3 && ring1 > 0.5 && (
-        <text x={C.x} y={C.y + 2 * HEX * SQ3 + 34} textAnchor="middle" fontSize="12" fill="#ffc861">
+        <text x={C.x} y={C.y + 2 * HEX * SQ3 + 34} textAnchor="middle" fontSize={12 * k} fill="var(--sub)">
           {accepted ? "Nearest cab driver accepted" : ring2 > 0.2 ? "Declined? Widen to the next ring" : "Searching nearest cab drivers"}
         </text>
       )}
@@ -409,13 +443,13 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
       {/* hospital */}
       <g transform={`translate(${HOSP.x} ${HOSP.y})`}>
         {hospLit && <circle r="62" fill="url(#hiw-glow)" />}
-        <rect x="-38" y="-30" width="76" height="60" rx="8" fill="#101a2e" stroke={hospLit ? "#f39200" : "rgba(255,255,255,0.35)"} strokeWidth="2" />
+        <rect x="-38" y="-30" width="76" height="60" rx="8" fill="var(--surface)" stroke={hospLit ? "#f39200" : "color-mix(in srgb, var(--fg) 35%, transparent)"} strokeWidth="2" />
         <path d="M-9 0h18M0 -9v18" stroke="#e5412d" strokeWidth="5" strokeLinecap="round" />
-        <text y="-40" textAnchor="middle" fontSize="13" fill={dim}>
+        <text y="-40" textAnchor="middle" fontSize={13 * k} fill={dim}>
           Hospital
         </text>
         {hospLit && (
-          <text x="-18" y="50" fontSize="12" fill="#f39200" opacity={phase(P(6), 0.15, 0.3)}>
+          <text y="-58" textAnchor="middle" fontSize={12 * k} fill="#f39200" opacity={phase(P(6), 0.15, 0.3)}>
             Record received
           </text>
         )}
@@ -431,7 +465,7 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
             const f = loop(1800, o);
             return <circle key={o} cy="-36" r={10 + f * 40} fill="none" stroke="#f39200" strokeWidth="1.5" opacity={1 - f} />;
           })}
-        <text y="52" textAnchor="middle" fontSize="13" fill={dim}>
+        <text y="52" textAnchor="middle" fontSize={13 * k} fill={dim}>
           Cell tower
         </text>
       </g>
@@ -441,19 +475,19 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
         {backendLit && <circle r="70" fill="url(#hiw-glow)" />}
         <path
           d="M-46 14 a22 22 0 0 1 4 -40 a28 28 0 0 1 52 -6 a22 22 0 0 1 36 22 a18 18 0 0 1 -6 24 z"
-          fill="#101a2e"
-          stroke={backendLit ? "#f39200" : "rgba(255,255,255,0.35)"}
+          fill="var(--surface)"
+          stroke={backendLit ? "#f39200" : "color-mix(in srgb, var(--fg) 35%, transparent)"}
           strokeWidth="2"
         />
-        <text y="2" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff" letterSpacing="1">
+        <text y="2" textAnchor="middle" fontSize={12 * k} fontWeight="700" fill="var(--fg)" letterSpacing="1">
           TRATA
         </text>
-        <text y="34" textAnchor="middle" fontSize="12" fill={dim}>
+        <text y="34" textAnchor="middle" fontSize={12 * k} fill={dim}>
           {step === 2 && p > 0.85 ? "Incident opened" : step >= 3 ? "Live location link" : "Backend"}
         </text>
       </g>
       {step === 4 && (
-        <text x={BACKEND.x + 70} y={BACKEND.y + 56} fontSize="12" fill="#ffc861" opacity={phase(p, 0, 0.1)}>
+        <text x={compact ? cx : BACKEND.x + 70} y={compact ? 580 : BACKEND.y + 56} textAnchor={compact ? "middle" : "start"} fontSize={12 * k} fill="var(--sub)" opacity={phase(p, 0, 0.1)}>
           same location · both set off together
         </text>
       )}
@@ -466,34 +500,25 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
       </g>
       {packetOn && <circle cx={packet.x} cy={packet.y} r="6" fill="#f39200" style={{ filter: "drop-shadow(0 0 6px #f39200)" }} />}
 
-      {/* phone */}
-      <g opacity={crashed ? 1 : 0.35}>
-        <rect x={PHONE.x - 10} y={PHONE.y - 17} width="20" height="34" rx="4" fill="#101a2e" stroke={dim} strokeWidth="2" />
-        <circle cx={PHONE.x} cy={PHONE.y + 11} r="2" fill={dim} />
-        <text x={PHONE.x + 18} y={PHONE.y - 4} fontSize="12" fill="rgba(255,255,255,0.6)">
-          Phone · BLE
-        </text>
-      </g>
-
       {/* the live location link: family + ambulance first, the cab driver once accepted */}
       <g fill="none">
-        <Draw d={pathD([{ x: BACKEND.x - 30, y: BACKEND.y + 18 }, { x: FAMILY.x + 14, y: FAMILY.y - 22 }])} f={linkAF} color="#7ee2b8" />
-        <Draw d={pathD([{ x: BACKEND.x + 40, y: BACKEND.y + 14 }, { x: amb.x, y: amb.y - 18 }])} f={linkAF} color="#7ee2b8" />
+        <Draw d={pathD([{ x: BACKEND.x - 30, y: BACKEND.y + 18 }, { x: FAMILY.x + 14, y: FAMILY.y - 22 }])} f={linkAF} color="var(--ok)" />
+        <Draw d={pathD([{ x: BACKEND.x + 40, y: BACKEND.y + 14 }, { x: amb.x, y: amb.y - 18 }])} f={linkAF} color="var(--ok)" />
         <g opacity={1 - cabLinkGone}>
-          <Draw d={pathD([{ x: BACKEND.x, y: BACKEND.y + 22 }, { x: cab.x, y: cab.y - 16 }])} f={linkC} color="#7ee2b8" />
+          <Draw d={pathD([{ x: BACKEND.x, y: BACKEND.y + 22 }, { x: cab.x, y: cab.y - 16 }])} f={linkC} color="var(--ok)" />
         </g>
         {step === 6 && <Draw d={`M${BACKEND.x + 46} ${BACKEND.y - 6} Q 700 30 ${HOSP.x - 40} ${HOSP.y - 6}`} f={hosp} color="#f39200" width={3} />}
       </g>
 
       {/* family member */}
-      <g transform={`translate(${FAMILY.x} ${FAMILY.y})`} opacity={0.3 + 0.7 * linkAF}>
-        <circle r="22" fill="#101a2e" stroke={linkAF > 0.9 ? "#7ee2b8" : "rgba(255,255,255,0.3)"} strokeWidth="2" />
-        <circle cy="-6" r="6.5" fill={linkAF > 0.9 ? "#7ee2b8" : "rgba(255,255,255,0.5)"} />
-        <path d="M-11 13 a11 10 0 0 1 22 0" fill={linkAF > 0.9 ? "#7ee2b8" : "rgba(255,255,255,0.5)"} />
-        <text y="40" textAnchor="middle" fontSize="12" fill="rgba(255,255,255,0.7)">
+      <g transform={`translate(${FAMILY.x} ${FAMILY.y})`} opacity={compact ? linkAF : 0.3 + 0.7 * linkAF}>
+        <circle r="22" fill="var(--surface)" stroke={linkAF > 0.9 ? "var(--ok)" : "color-mix(in srgb, var(--fg) 30%, transparent)"} strokeWidth="2" />
+        <circle cy="-6" r="6.5" fill={linkAF > 0.9 ? "var(--ok)" : "color-mix(in srgb, var(--fg) 50%, transparent)"} />
+        <path d="M-11 13 a11 10 0 0 1 22 0" fill={linkAF > 0.9 ? "var(--ok)" : "color-mix(in srgb, var(--fg) 50%, transparent)"} />
+        <text y="40" textAnchor="middle" fontSize={12 * k} fill="color-mix(in srgb, var(--fg) 70%, transparent)">
           Family member
         </text>
-        {linkABadge > 0 && <LinkBadge x={18} y={-22} o={linkABadge} label={step >= 4 ? "following live" : "link received"} />}
+        {linkABadge > 0 && <LinkBadge k={k} x={compact ? -40 : 18} y={compact ? 48 : -22} o={linkABadge} label={step >= 4 ? "following live" : "link received"} />}
       </g>
 
       {/* crash glow + shock rings */}
@@ -520,22 +545,22 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
           ["Severity", SEVERITY[impact]],
           ["Impact", impact],
           ["Victim state", "probable"],
-        ].map(([k, v], i) => (
-          <g key={k} transform={`translate(${C.x - 210 + i * 108} ${C.y - 158})`} opacity={phase(p, 0.2, 0.4)}>
-            <rect width="100" height="44" rx="8" fill="#101a2e" stroke="rgba(243,146,0,0.6)" />
-            <text x="10" y="17" fontSize="10" fill="rgba(255,255,255,0.5)">
-              {k}
+        ].map(([q, v], i) => (
+          <g key={q} transform={compact ? `translate(${C.x - 104 + (i % 2) * 108} ${C.y - 210 + Math.floor(i / 2) * 52})` : `translate(${C.x - 210 + i * 108} ${C.y - 158})`} opacity={phase(p, 0.2, 0.4)}>
+            <rect width="100" height="44" rx="8" fill="var(--surface)" stroke="rgba(243,146,0,0.6)" />
+            <text x="10" y="17" fontSize={10 * k} fill="color-mix(in srgb, var(--fg) 50%, transparent)">
+              {q}
             </text>
-            <text x="10" y="34" fontSize="13" fontWeight="600" fill="#f39200">
+            <text x="10" y="34" fontSize={13 * k} fontWeight="600" fill="#f39200">
               {v}
             </text>
           </g>
         ))}
 
       {/* cab drivers */}
-      <Cab pos={CAB_IDLE} pinged={acceptPinged && step === 3} mark={null} pulse={loop(900)} faded={step > 3} />
-      <Cab pos={CAB_DECLINE} pinged={declinePinged && !declined && step === 3} mark={declined && step === 3 ? "no" : null} pulse={loop(900)} faded={step > 3} />
-      <Cab
+      <Cab k={k} pos={CAB_IDLE} pinged={acceptPinged && step === 3} mark={null} pulse={loop(900)} faded={step > 3} />
+      <Cab k={k} pos={CAB_DECLINE} pinged={declinePinged && !declined && step === 3} mark={declined && step === 3 ? "no" : null} pulse={loop(900)} faded={step > 3} />
+      <Cab k={k}
         pos={cab}
         pinged={acceptPinged && !accepted}
         mark={accepted && step === 3 ? "yes" : null}
@@ -543,26 +568,40 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
         label={accepted ? "Cab driver" : "Cab"}
         faded={cabDone}
       />
-      {linkCBadge > 0 && !cabDone && <LinkBadge x={cab.x - 50} y={cab.y + 34} o={linkCBadge} label="link received" />}
-      {cabDone && <LinkBadge x={cab.x - 90} y={cab.y + 34} o={step === 5 ? phase(p, 0.62, 0.72) : 1} label="link closed · location removed" tone="red" />}
+      {linkCBadge > 0 && !cabDone && <LinkBadge k={k} x={cab.x - 50} y={cab.y + 34} o={linkCBadge} label="link received" />}
+      {cabDone && <LinkBadge k={k} x={cab.x - 90} y={cab.y + 34} o={step === 5 ? phase(p, 0.62, 0.72) : 1} label="link closed · location removed" tone="red" />}
 
       {/* the victim */}
       {showVictim && (
         <g transform={`translate(${victim.x} ${victim.y})`}>
           <circle r="7" fill="#e5412d" stroke="#fff" strokeWidth="2" />
           {!inCab && (
-            <text y="22" textAnchor="middle" fontSize="10" fill="rgba(255,255,255,0.6)">
+            <text y="22" textAnchor="middle" fontSize={10 * k} fill="color-mix(in srgb, var(--fg) 60%, transparent)">
               Victim
             </text>
           )}
         </g>
       )}
 
+      {/* the phone: always with the victim */}
+      <g transform={`translate(${phonePos.x} ${phonePos.y})`}>
+        <g transform={`scale(${phoneScale})`}>
+          <rect x="-10" y="-17" width="20" height="34" rx="4" fill="var(--surface)" stroke={step === 2 ? "#f39200" : dim} strokeWidth="2" />
+          <rect x="-6.5" y="-12" width="13" height="19" rx="1.5" fill={step === 2 ? "rgba(243,146,0,0.35)" : "color-mix(in srgb, var(--fg) 12%, transparent)"} />
+          <circle cy="11.5" r="1.8" fill={dim} />
+        </g>
+        {phoneLabel > 0 && (
+          <text x="-16" y="4" textAnchor="end" fontSize={12 * k} fill="color-mix(in srgb, var(--fg) 60%, transparent)" opacity={phoneLabel}>
+            Phone · BLE
+          </text>
+        )}
+      </g>
+
       {/* the handover moment */}
       {step === 5 && p > 0.55 && p < 0.9 && (
         <g transform={`translate(${(cab.x + amb.x) / 2} ${(cab.y + amb.y) / 2})`}>
-          <circle r={14 + loop(900) * 22} fill="none" stroke="#7ee2b8" strokeWidth="2" opacity={1 - loop(900)} />
-          <text y="-46" textAnchor="middle" fontSize="12" fontWeight="600" fill="#7ee2b8">
+          <circle r={14 + loop(900) * 22} fill="none" stroke="var(--ok)" strokeWidth="2" opacity={1 - loop(900)} />
+          <text y="-46" textAnchor="middle" fontSize={12 * k} fontWeight="600" fill="var(--ok)">
             Victim handed over
           </text>
         </g>
@@ -570,19 +609,19 @@ function Scene({ step, p, clock, vehicle, impact }: { step: number; p: number; c
 
       {/* ambulance */}
       <g transform={`translate(${amb.x} ${amb.y})`}>
-        <rect x="-22" y="-14" width="44" height="28" rx="6" fill="#fff" />
+        <rect x="-22" y="-14" width="44" height="28" rx="6" fill="#fff" stroke="color-mix(in srgb, var(--fg) 22%, transparent)" strokeWidth="1.5" />
         <path d="M-6 0h12M0 -6v12" stroke="#e5412d" strokeWidth="3.5" strokeLinecap="round" />
         {step >= 4 && <rect x="-8" y="-20" width="16" height="5" rx="2" fill={ambMoving && loop(600) < 0.5 ? "#e5412d" : "#3b82f6"} />}
         {handover && <circle cx="18" cy="-12" r="6" fill="#e5412d" stroke="#fff" strokeWidth="1.5" />}
-        <text y="30" textAnchor="middle" fontSize="11" fill="rgba(255,255,255,0.75)">
+        <text y="30" textAnchor="middle" fontSize={11 * k} fill="color-mix(in srgb, var(--fg) 75%, transparent)">
           Ambulance
         </text>
         {handover && (
-          <text x="28" y="-12" fontSize="11" fontWeight="600" fill="#ff8a7a">
+          <text x="44" y="-10" fontSize={11 * k} fontWeight="600" fill="var(--bad)">
             victim on board
           </text>
         )}
-        {linkABadge > 0 && <LinkBadge x={-132} y={-10} o={linkABadge} label="link received" />}
+        {linkABadge > 0 && <LinkBadge k={k} x={-132} y={-10} o={linkABadge} label="link received" />}
       </g>
     </svg>
   );
@@ -595,35 +634,35 @@ function Draw({ d, f, dash, color = "#f39200", width = 2 }: { d: string; f: numb
   return <path d={d} pathLength={1} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeDasharray="1 1" strokeDashoffset={1 - f} opacity={0.9} />;
 }
 
-function LinkBadge({ x, y, o, label, tone = "green" }: { x: number; y: number; o: number; label: string; tone?: "green" | "red" }) {
-  const w = label.length * 6.2 + 26;
-  const c = tone === "red" ? "#ff8a7a" : "#7ee2b8";
+function LinkBadge({ x, y, o, label, tone = "green", k = 1 }: { x: number; y: number; o: number; label: string; tone?: "green" | "red"; k?: number }) {
+  const w = label.length * 6.2 * k + 26;
+  const c = tone === "red" ? "var(--bad)" : "var(--ok)";
   return (
     <g transform={`translate(${x} ${y})`} opacity={o}>
-      <rect width={w} height="20" rx="10" fill={tone === "red" ? "#2a1210" : "#0f2a22"} stroke={c} />
+      <rect width={w} height="20" rx="10" fill={`color-mix(in srgb, ${c} 14%, var(--surface))`} stroke={c} />
       <path d="M9 10 l3 -3 a2.5 2.5 0 0 1 3.5 3.5 l-3 3 M14 10 l-3 3 a2.5 2.5 0 0 1 -3.5 -3.5 l3 -3" stroke={c} strokeWidth="1.5" fill="none" />
       {tone === "red" && <path d="M7 15 L17 5" stroke={c} strokeWidth="1.5" />}
-      <text x="22" y="14" fontSize="11" fill={c}>
+      <text x="22" y="14" fontSize={11 * k} fill={c}>
         {label}
       </text>
     </g>
   );
 }
 
-function Cab({ pos, pinged, mark, pulse, faded = false, label = "Cab" }: { pos: Pt; pinged: boolean; mark: "yes" | "no" | null; pulse: number; faded?: boolean; label?: string }) {
+function Cab({ pos, pinged, mark, pulse, faded = false, label = "Cab", k = 1 }: { pos: Pt; pinged: boolean; mark: "yes" | "no" | null; pulse: number; faded?: boolean; label?: string; k?: number }) {
   return (
     <g transform={`translate(${pos.x} ${pos.y})`} opacity={faded ? 0.35 : 1}>
-      {pinged && <circle r={12 + pulse * 18} fill="none" stroke="#ffc861" strokeWidth="1.5" opacity={1 - pulse} />}
-      <rect x="-15" y="-10" width="30" height="20" rx="5" fill="#ffc861" stroke="#0b1220" strokeWidth="1.5" />
+      {pinged && <circle r={12 + pulse * 18} fill="none" stroke="var(--sub)" strokeWidth="1.5" opacity={1 - pulse} />}
+      <rect x="-15" y="-10" width="30" height="20" rx="5" fill="#ffc861" stroke="#161617" strokeWidth="1.5" />
       <rect x="-8" y="-6" width="16" height="12" rx="2" fill="#0b1220" opacity="0.6" />
-      <text y="26" textAnchor="middle" fontSize="10" fill="rgba(255,255,255,0.65)">
+      <text y={24 + 2 * k} textAnchor="middle" fontSize={10 * k} fill="color-mix(in srgb, var(--fg) 65%, transparent)">
         {label}
       </text>
       {mark && (
         <g transform="translate(16 -16)">
-          <circle r="10" fill={mark === "yes" ? "#7ee2b8" : "#e5412d"} />
+          <circle r="10" fill={mark === "yes" ? "var(--ok)" : "#e5412d"} />
           {mark === "yes" ? (
-            <path d="M-4.5 0 l3 3.5 l6 -7" stroke="#0b1220" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            <path d="M-4.5 0 l3 3.5 l6 -7" stroke="#161617" strokeWidth="2.5" fill="none" strokeLinecap="round" />
           ) : (
             <path d="M-4 -4 l8 8 M4 -4 l-8 8" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
           )}
@@ -636,38 +675,81 @@ function Cab({ pos, pinged, mark, pulse, faded = false, label = "Cab" }: { pos: 
 // top-down bike or car with its pain-point sensors; the hit one pulses red after the crash
 function VehicleIcon({ vehicle, impact, crashed, pulse }: { vehicle: Vehicle; impact: Impact; crashed: boolean; pulse: number }) {
   const car = vehicle === "car";
-  const w = car ? 64 : 50;
-  const h = car ? 32 : 14;
+  const w = car ? 68 : 56;
+  const h = car ? 32 : 20;
   const points: Record<Impact | "side2", Pt> = {
     front: { x: w / 2, y: 0 },
     rear: { x: -w / 2, y: 0 },
     side: { x: 0, y: -h / 2 - 2 },
     side2: { x: 0, y: h / 2 + 2 },
   };
+  const body = "#e8edf6";
+  const shade = "#c3cde0";
+  const dark = "#0b1220";
+  const tyre = "#1c2538";
   return (
     <g>
       {car ? (
         <>
-          <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="9" fill="#e8edf6" />
-          <rect x={6} y={-h / 2 + 5} width="14" height={h - 10} rx="3" fill="#0b1220" opacity="0.7" />
-          <rect x={-22} y={-h / 2 + 5} width="12" height={h - 10} rx="3" fill="#0b1220" opacity="0.7" />
+          {/* tyres peeking out under the body */}
+          {[-21, 19].map((x) =>
+            [-18, 13].map((y) => <rect key={`${x}${y}`} x={x - 6} y={y} width="12" height="5" rx="2" fill={tyre} stroke="color-mix(in srgb, var(--fg) 25%, transparent)" strokeWidth="0.75" />),
+          )}
+          {/* body with a tapered nose */}
+          <path d="M-34 -10 Q-34 -16 -26 -16 L18 -16 Q33 -15 34 -6 L34 6 Q33 15 18 16 L-26 16 Q-34 16 -34 10 Z" fill={body} stroke={dark} strokeWidth="1" />
+          {/* wing mirrors */}
+          <rect x="9" y="-19" width="5" height="3.5" rx="1.5" fill={body} />
+          <rect x="9" y="15.5" width="5" height="3.5" rx="1.5" fill={body} />
+          {/* bonnet creases */}
+          <path d="M19 -9 Q28 -7 30 -3 M19 9 Q28 7 30 3" fill="none" stroke={shade} strokeWidth="1.2" strokeLinecap="round" />
+          {/* glass: windscreen, side windows and rear window in one shape, roof on top */}
+          <path d="M-23 -11 Q-24 0 -23 11 Q-4 13.5 12 12.5 Q18 0 12 -12.5 Q-4 -13.5 -23 -11 Z" fill={dark} opacity="0.82" />
+          <rect x="-15" y="-10" width="20" height="20" rx="4" fill={shade} />
+          <path d="M5 -9 L11 -11.5 M5 9 L11 11.5 M-15 -9 L-22 -10.5 M-15 9 L-22 10.5" stroke={body} strokeWidth="1.2" />
+          {/* lights */}
+          <rect x="30.5" y="-12" width="3" height="5" rx="1.5" fill="#ffd98a" />
+          <rect x="30.5" y="7" width="3" height="5" rx="1.5" fill="#ffd98a" />
+          <rect x="-34.5" y="-12" width="2.5" height="6" rx="1" fill="#e5412d" />
+          <rect x="-34.5" y="6" width="2.5" height="6" rx="1" fill="#e5412d" />
+          {/* the TRATA box */}
+          <rect x="-10" y="-5" width="10" height="10" rx="2" fill="#f39200" stroke={dark} strokeWidth="1" />
         </>
       ) : (
         <>
-          <rect x={-w / 2} y={-3} width={w} height="6" rx="3" fill="#e8edf6" />
-          <circle cx={w / 2 - 6} r="7" fill="#0b1220" stroke="#e8edf6" strokeWidth="3" />
-          <circle cx={-w / 2 + 6} r="7" fill="#0b1220" stroke="#e8edf6" strokeWidth="3" />
-          <circle r="7" fill="#e8edf6" />
+          {/* tyres */}
+          <rect x="-28" y="-3.5" width="17" height="7" rx="3.5" fill={tyre} stroke={body} strokeWidth="1.5" />
+          <rect x="12" y="-3" width="16" height="6" rx="3" fill={tyre} stroke={body} strokeWidth="1.5" />
+          {/* rear mudguard and tail lamp */}
+          <rect x="-24" y="-2" width="9" height="4" rx="2" fill={shade} />
+          <rect x="-26.5" y="-1.5" width="2" height="3" rx="1" fill="#e5412d" />
+          {/* frame, seat and tank */}
+          <path d="M-17 -3.5 Q-8 -6.5 4 -6 Q12 -5 15 -2 L15 2 Q12 5 4 6 Q-8 6.5 -17 3.5 Z" fill={body} stroke={dark} strokeWidth="1" />
+          <rect x="-15" y="-3.5" width="13" height="7" rx="3" fill={dark} opacity="0.8" />
+          <ellipse cx="5" cy="0" rx="6" ry="4.2" fill={shade} />
+          {/* fork, handlebar, grips and headlamp */}
+          <path d="M11 0 H16" stroke={body} strokeWidth="3" strokeLinecap="round" />
+          <path d="M11 -10 Q14 0 11 10" fill="none" stroke={body} strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M11 -10 v2 M11 10 v-2" stroke={tyre} strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="16.5" r="2.2" fill="#ffd98a" />
+          {/* the rider, until the crash throws them clear */}
+          {!crashed && (
+            <>
+              <path d="M-3 -6 L10 -9 M-3 6 L10 9" stroke="#53627f" strokeWidth="3" strokeLinecap="round" />
+              <ellipse cx="-4" cy="0" rx="4.5" ry="7.5" fill="#53627f" stroke={dark} strokeWidth="1" />
+              <circle cx="-1" r="4.6" fill="#e5412d" stroke="#fff" strokeWidth="1.5" />
+            </>
+          )}
+          {/* the TRATA box, on the tail */}
+          <rect x="-16" y="-4" width="8" height="8" rx="2" fill="#f39200" stroke={dark} strokeWidth="1" />
         </>
       )}
-      <rect x="-5" y="-5" width="10" height="10" rx="2" fill="#f39200" />
       {(Object.keys(points) as (Impact | "side2")[]).map((k) => {
         const q = points[k];
         const hit = crashed && k === impact;
         return (
           <g key={k}>
             {hit && <circle cx={q.x} cy={q.y} r={8 + pulse * 8} fill="#e5412d" opacity={0.8 - pulse * 0.6} />}
-            <circle cx={q.x} cy={q.y} r="4" fill={hit ? "#fff" : "#7ee2b8"} stroke="#0b1220" strokeWidth="1.5" />
+            <circle cx={q.x} cy={q.y} r="4" fill={hit ? "#fff" : "#7ee2b8"} stroke="#161617" strokeWidth="1.5" />
           </g>
         );
       })}

@@ -28,17 +28,17 @@ export default function HeroConsole() {
   return (
     <div className="relative">
       {/* glow behind the card */}
-      <div aria-hidden className="absolute -inset-8 rounded-[48px] bg-brand-orange/15 blur-3xl" />
-      <div className="screen hairline relative overflow-hidden rounded-[28px] backdrop-blur-xl">
+      <div aria-hidden className="absolute -inset-8 hidden rounded-[48px] bg-brand-orange/[0.07] blur-3xl dark:block" />
+      <div className="scene relative overflow-hidden rounded-[28px] dark:ring-1 dark:ring-fg/10">
         {/* window bar */}
-        <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-fg/[0.07] px-5 py-3.5">
           <div className="flex items-center gap-2.5">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-orange opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-orange" />
             </span>
-            <span className="text-[13px] font-medium text-white/85">Incident</span>
-            <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/45">Concept</span>
+            <span className="text-[13px] font-medium text-fg/85">Incident</span>
+            <span className="rounded-full bg-fg/[0.06] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-fg/45">Concept</span>
           </div>
           <svg viewBox="0 0 120 24" className="h-5 w-24" aria-hidden>
             <path className="draw" pathLength={1} d="M0 14 H46 L52 14 L56 6 L61 22 L67 1 L73 18 L78 14 H120" fill="none" stroke="var(--orange)" strokeWidth="1.6" strokeLinejoin="round" />
@@ -46,7 +46,7 @@ export default function HeroConsole() {
         </div>
 
         {/* mini map */}
-        <div className="relative border-b border-white/[0.07]">
+        <div className="relative border-b border-fg/[0.07]">
           <svg viewBox="0 0 400 190" className="block h-auto w-full" aria-hidden>
             <defs>
               <radialGradient id="hc-glow" cx="50%" cy="50%" r="50%">
@@ -55,7 +55,7 @@ export default function HeroConsole() {
               </radialGradient>
             </defs>
             {/* streets */}
-            <g stroke="rgba(255,255,255,0.06)" strokeWidth="8" strokeLinecap="round">
+            <g stroke="color-mix(in srgb, var(--fg) 6%, transparent)" strokeWidth="8" strokeLinecap="round">
               <line x1="0" y1="96" x2="400" y2="96" />
               <line x1="70" y1="0" x2="70" y2="190" />
               <line x1="330" y1="0" x2="330" y2="190" />
@@ -70,14 +70,14 @@ export default function HeroConsole() {
             </g>
             <circle cx={C.x} cy={C.y} r="60" fill="url(#hc-glow)" />
             {/* links */}
-            <g fill="none" stroke="#7ee2b8" strokeWidth="1.5" strokeDasharray="3 5" opacity="0.8">
+            <g fill="none" stroke="var(--ok)" strokeWidth="1.5" strokeDasharray="3 5" opacity="0.8">
               <path d={`M${C.x} ${C.y} Q 290 60 330 40`} className="trace-flow" />
               <path d={`M${C.x} ${C.y} Q 130 150 70 150`} className="trace-flow" />
               <path d={`M${C.x} ${C.y} L 262 128`} className="trace-flow" />
             </g>
             {/* ambulance */}
             <g transform="translate(330 40)">
-              <rect x="-13" y="-9" width="26" height="18" rx="4" fill="#fff" />
+              <rect x="-13" y="-9" width="26" height="18" rx="4" fill="#fff" stroke="color-mix(in srgb, var(--fg) 22%, transparent)" />
               <path d="M-4 0h8M0 -4v8" stroke="#e5412d" strokeWidth="2.4" strokeLinecap="round" />
             </g>
             {/* cab */}
@@ -86,7 +86,7 @@ export default function HeroConsole() {
               <rect x="-5" y="-4" width="10" height="8" rx="1.5" fill="#0b0d12" opacity="0.55" />
             </g>
             {/* family */}
-            <g transform="translate(70 150)" fill="#7ee2b8">
+            <g transform="translate(70 150)" fill="var(--ok)">
               <circle cy="-4" r="4" />
               <path d="M-7 8 a7 6 0 0 1 14 0 z" />
             </g>
@@ -104,12 +104,12 @@ export default function HeroConsole() {
               initial={{ opacity: 0, x: 8 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.5 + i * 0.25, duration: 0.5, ease: "easeOut" }}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${r.done ? "" : "bg-white/[0.04]"}`}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${r.done ? "" : "bg-fg/[0.04]"}`}
             >
               {r.done ? (
-                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7ee2b8]/15">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--ok)]/15">
                   <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden>
-                    <path d="M2.5 6.2 L5 8.5 L9.5 3.5" fill="none" stroke="#7ee2b8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2.5 6.2 L5 8.5 L9.5 3.5" fill="none" stroke="var(--ok)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
               ) : (
@@ -119,10 +119,10 @@ export default function HeroConsole() {
                 </span>
               )}
               <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-medium text-white/90">{r.t}</span>
-                <span className="block truncate text-xs text-white/45">{r.d}</span>
+                <span className="block text-[13.5px] font-medium text-fg/90">{r.t}</span>
+                <span className="block truncate text-xs text-fg/45">{r.d}</span>
               </span>
-              <span className={`text-[11px] font-medium ${r.done ? "text-white/35" : "text-brand-orange"}`}>{r.done ? "Done" : "Live"}</span>
+              <span className={`text-[11px] font-medium ${r.done ? "text-fg/35" : "text-brand-orange"}`}>{r.done ? "Done" : "Live"}</span>
             </motion.li>
           ))}
         </ol>
