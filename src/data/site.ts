@@ -4,7 +4,7 @@
 // design — node wiring, bus layout, fusion method, thresholds or model internals —
 // until the provisional application is filed. Keep it at pitch-deck level.
 
-export const FIELDNOTES_URL = "https://fieldnotes-swart.vercel.app";
+export const FIELDNOTES_URL = "https://fieldnote-eosin-tau.vercel.app";
 
 // Recognition, as confirmed by the founders (1 Dec 2026). Add the organiser, rank or prize
 // only once the founders confirm the wording.
@@ -185,7 +185,7 @@ export const openQuestions = [
 ];
 
 export const fieldnotesFeatures = [
-  { t: "Dashboard", d: "Sentiment split, trend over time and the expert delta at a glance." },
+  { t: "Dashboard", d: "Overall sentiment, the expert delta and a map of where customers are." },
   { t: "Topics", d: "What people keep coming back to, pulled out of every interview." },
   { t: "Reports", d: "One PDF report per customer group, ready to share with the team." },
   { t: "Two languages", d: "English and Hindi, for interviews, transcripts and the interface." },

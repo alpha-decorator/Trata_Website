@@ -33,7 +33,7 @@ export const team = [
     role: "Founder",
     first: "Faizal",
     photo: "/team/faizal.png",
-    studies: ["BS Electronics", "Research intern"],
+    studies: ["BS Electronics"],
   },
   {
     name: "Aryan",

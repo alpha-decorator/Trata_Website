@@ -18,7 +18,8 @@ import { useCompact } from "./useCompact";
 /*
   Section effects. Each one is used in one place, so every section moves in its own way:
     FluidCursor   every page       a soft liquid blob follows the cursor over the whole page (mounted in the layout)
-    ParticleText  Home numbers     the number assembles from particles, and scatters under the cursor
+    Roll3D        accident figures each character stands up in 3D while the figure counts up; afterwards it only turns under the cursor or finger
+    ParticleText  other figures    comes into focus from a soft blur and counts up; one light sweep on hover or tap
     ClipReveal    walkthrough      the screen opens from a clipped window as it scrolls into view
     Tilt          link cards       the card leans toward the cursor and bounces when clicked
     Flip3D        Detect box       the product turns in 3D with the scroll and the cursor
@@ -98,126 +99,25 @@ export function CursorReveal({ children, size = 230 }: { children: ReactNode; si
   );
 }
 
-// ---------- particle text ----------
+// ---------- quiet numbers ----------
 
-type Particle = { x: number; y: number; vx: number; vy: number; tx: number; ty: number };
-
-// With `count`, the figure first counts up from 1 as plain text, then the particles lock it in.
-export function ParticleText({ text, color, className = "", count = false }: { text: string; color: string; className?: string; count?: boolean }) {
-  const wrap = useRef<HTMLSpanElement>(null);
+// A figure comes into focus out of a soft blur; with `count` it also counts up from 1.
+// Under the cursor, or on a tap, one light sweep passes across it. Nothing breaks apart.
+export function ParticleText({ text, className = "", count = false }: { text: string; color?: string; className?: string; count?: boolean }) {
   const real = useRef<HTMLSpanElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const el = wrap.current;
     const tx = real.current;
-    const cv = canvas.current;
-    const ctx = cv?.getContext("2d");
-    if (!el || !tx || !cv || !ctx) return;
+    if (!tx) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const PAD = 28;
-    const GAP = 3;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    let parts: Particle[] = [];
-    let ink = color;
-    let raf = 0;
-    let running = false;
-    const mouse = { x: 0, y: 0, on: false };
-
-    // sample the real text, letter by letter at its true position, into target points
-    // spread: how far the dots start from their places (0 = already in place)
-    const build = (spread: number) => {
-      const box = tx.getBoundingClientRect();
-      const w = Math.ceil(box.width) + PAD * 2;
-      const h = Math.ceil(box.height) + PAD * 2;
-      cv.width = w * dpr;
-      cv.height = h * dpr;
-      cv.style.width = `${w}px`;
-      cv.style.height = `${h}px`;
-      const off = document.createElement("canvas");
-      off.width = w;
-      off.height = h;
-      const o = off.getContext("2d", { willReadFrequently: true });
-      const node = tx.firstChild;
-      if (!o || !node) return;
-      const cs = getComputedStyle(tx);
-      // a canvas cannot read CSS variables, so resolve "var(--name)" here (it also follows the mode switch)
-      const v = /^var\((--[\w-]+)\)$/.exec(color);
-      ink = v ? cs.getPropertyValue(v[1]).trim() || "#1d1d1f" : color;
-      o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      o.textBaseline = "alphabetic";
-      const m = o.measureText(text);
-      const baseline = PAD + (box.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
-      const range = document.createRange();
-      for (let i = 0; i < text.length; i++) {
-        range.setStart(node, i);
-        range.setEnd(node, i + 1);
-        o.fillText(text[i], range.getBoundingClientRect().left - box.left + PAD, baseline);
-      }
-      const data = o.getImageData(0, 0, w, h).data;
-      const next: Particle[] = [];
-      for (let y = 0; y < h; y += GAP)
-        for (let x = 0; x < w; x += GAP)
-          if (data[(y * w + x) * 4 + 3] > 120) {
-            const a = Math.random() * Math.PI * 2;
-            const d = (40 + Math.random() * 160) * spread;
-            next.push({ tx: x, ty: y, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.6, vx: 0, vy: 0 });
-          }
-      parts = next;
-    };
-
-    const show = (particles: boolean) => {
-      cv.style.opacity = particles ? "1" : "0";
-      tx.style.opacity = particles ? "0" : "1";
-    };
-
-    const frame = () => {
-      let rest = true;
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = ink;
-      const s = (GAP - 0.7) * dpr;
-      for (const q of parts) {
-        if (mouse.on) {
-          const dx = q.x - mouse.x;
-          const dy = q.y - mouse.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < 3600) {
-            const d = Math.sqrt(d2) || 1;
-            const f = ((60 - d) / 60) * 3.2;
-            q.vx += (dx / d) * f;
-            q.vy += (dy / d) * f;
-          }
-        }
-        q.vx = (q.vx + (q.tx - q.x) * 0.055) * 0.84;
-        q.vy = (q.vy + (q.ty - q.y) * 0.055) * 0.84;
-        q.x += q.vx;
-        q.y += q.vy;
-        if (Math.abs(q.tx - q.x) > 0.4 || Math.abs(q.ty - q.y) > 0.4) rest = false;
-        ctx.fillRect(q.x * dpr, q.y * dpr, s, s);
-      }
-      if (rest && !mouse.on) {
-        running = false;
-        show(false); // hand over to the crisp real text
-        return;
-      }
-      raf = requestAnimationFrame(frame);
-    };
-    const start = (spread: number) => {
-      build(spread);
-      show(true);
-      if (!running) {
-        running = true;
-        raf = requestAnimationFrame(frame);
-      }
-    };
-
-    // the count-up: from 1 to the figure, keeping its decimals or its Indian digit grouping
     const num = count ? /\d[\d,]*(?:\.\d+)?/.exec(text) : null;
     let counting = false;
-    let countRaf = 0;
-    const countUp = (done: () => void) => {
-      if (!num) return done();
+    let seen = false;
+    let raf = 0;
+
+    const countUp = () => {
+      if (!num) return;
       const grouped = num[0].includes(",");
       const target = Number(num[0].replace(/,/g, ""));
       const decimals = (num[0].split(".")[1] || "").length;
@@ -226,82 +126,195 @@ export function ParticleText({ text, color, className = "", count = false }: { t
       const from = Math.min(1, target);
       const fmt = (v: number) => (grouped ? Math.round(v).toLocaleString("en-IN") : v.toFixed(decimals));
       counting = true;
-      tx.style.opacity = "1";
       const t0 = performance.now();
       const step = (now: number) => {
         const f = Math.min(1, (now - t0) / 1600);
         const eased = 1 - Math.pow(1 - f, 4);
         tx.textContent = f < 1 ? before + fmt(from + (target - from) * eased) + after : text;
-        if (f < 1) countRaf = requestAnimationFrame(step);
-        else {
-          counting = false;
-          done();
-        }
+        if (f < 1) raf = requestAnimationFrame(step);
+        else counting = false;
       };
-      countRaf = requestAnimationFrame(step);
+      raf = requestAnimationFrame(step);
     };
 
-    // once, when the number scrolls into view: count up (if asked), then assemble from particles
+    // start out of focus, holding the first value of the count
     tx.style.opacity = "0";
+    tx.style.filter = "blur(10px)";
+    tx.style.transform = "translateY(0.14em)";
     if (num) tx.textContent = text.slice(0, num.index) + (Number(num[0].replace(/,/g, "")) < 1 ? "0" : "1") + text.slice(num.index + num[0].length);
-    let seen = false;
+
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting || seen) return;
         seen = true;
         io.disconnect();
-        document.fonts.ready.then(() => countUp(() => start(num ? 0.3 : 1)));
+        tx.style.transition = "opacity 0.9s ease, filter 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1)";
+        tx.style.opacity = "1";
+        tx.style.filter = "blur(0px)";
+        tx.style.transform = "none";
+        countUp();
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(tx);
+
+    const sheen = () => {
+      if (!seen || counting) return;
+      tx.classList.remove("fx-sheen");
+      void tx.offsetWidth; // restart the sweep
+      tx.classList.add("fx-sheen");
+    };
+    const enter = (e: PointerEvent) => {
+      if (isMouse(e)) sheen();
+    };
+    const down = (e: PointerEvent) => {
+      if (!isMouse(e)) sheen();
+    };
+    tx.addEventListener("pointerenter", enter);
+    tx.addEventListener("pointerdown", down);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      tx.removeEventListener("pointerenter", enter);
+      tx.removeEventListener("pointerdown", down);
+      tx.classList.remove("fx-sheen");
+      tx.style.opacity = "";
+      tx.style.filter = "";
+      tx.style.transform = "";
+      tx.style.transition = "";
+      tx.textContent = text;
+    };
+  }, [text, count]);
+
+  return (
+    <span ref={real} className={`inline-block ${className}`}>
+      {text}
+    </span>
+  );
+}
+
+// ---------- 3D numbers (the accident figures) ----------
+
+// The figure stands up out of the page, one character after the other, while it counts up from 1.
+// After that the number never changes again: under the cursor or a finger it only turns in 3D,
+// and gains a solid edge on the side turned away, like a block of type.
+export function Roll3D({ text, color = "var(--fg)", className = "" }: { text: string; color?: string; className?: string }) {
+  const wrap = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const body = el.querySelector<HTMLElement>("[data-body]");
+    const slots = [...el.querySelectorAll<HTMLElement>("[data-ch]")];
+    const num = /\d[\d,]*(?:\.\d+)?/.exec(text);
+    if (!body || !slots.length || !num) return;
+
+    const grouped = num[0].includes(",");
+    const target = Number(num[0].replace(/,/g, ""));
+    const decimals = (num[0].split(".")[1] || "").length;
+    const before = text.slice(0, num.index);
+    const after = text.slice(num.index + num[0].length);
+    const fmt = (v: number) => (grouped ? Math.round(v).toLocaleString("en-IN") : v.toFixed(decimals));
+    // write a value into the fixed slots, right-aligned, so nothing shifts while it counts
+    const write = (v: number | null) => {
+      const s = v === null ? text : before + fmt(v).padStart(num[0].length, " ") + after;
+      slots.forEach((d, i) => {
+        if (d.textContent !== s[i]) d.textContent = s[i];
+      });
+    };
+
+    let seen = false;
+    let settled = false;
+    let raf = 0;
+    const anims: Animation[] = [];
+    write(Math.min(1, target));
+    body.style.opacity = "0";
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting || seen) return;
+        seen = true;
+        io.disconnect();
+        body.style.opacity = "1";
+        slots.forEach((d, i) => {
+          anims.push(
+            d.animate(
+              [
+                { opacity: 0, transform: "rotateX(-92deg) translateY(0.35em) translateZ(-60px)" },
+                { opacity: 1, transform: "rotateX(14deg) translateY(0) translateZ(8px)", offset: 0.62 },
+                { opacity: 1, transform: "none" },
+              ],
+              { duration: 950, delay: i * 75, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "backwards" },
+            ),
+          );
+        });
+        const t0 = performance.now();
+        const total = 1500 + slots.length * 75;
+        const step = (now: number) => {
+          const f = Math.min(1, (now - t0) / total);
+          if (f < 1) {
+            write(Math.min(1, target) + (target - Math.min(1, target)) * (1 - Math.pow(1 - f, 4)));
+            raf = requestAnimationFrame(step);
+          } else {
+            write(null);
+            settled = true;
+          }
+        };
+        raf = requestAnimationFrame(step);
       },
       { threshold: 0.6 },
     );
     io.observe(el);
 
-    // under a mouse, the number breaks apart around the cursor
-    const move = (e: PointerEvent) => {
-      if (!seen || counting) return;
-      const b = cv.getBoundingClientRect();
-      mouse.x = e.clientX - b.left;
-      mouse.y = e.clientY - b.top;
-      if (!mouse.on) {
-        mouse.on = true;
-        start(0);
-      }
+    // turning in 3D: the figure itself stays as it is
+    let rest = 0;
+    const turn = (e: PointerEvent) => {
+      if (!settled) return;
+      const b = el.getBoundingClientRect();
+      const px = Math.max(-0.5, Math.min(0.5, (e.clientX - b.left) / b.width - 0.5));
+      const py = Math.max(-0.5, Math.min(0.5, (e.clientY - b.top) / b.height - 0.5));
+      body.style.transition = "transform 0.2s ease-out, text-shadow 0.2s ease-out";
+      body.style.transform = `rotateY(${px * 34}deg) rotateX(${-py * 26}deg) translateZ(14px)`;
+      const edge = [1, 2, 3, 4, 5, 6].map((k) => `${(-px * k * 1.5).toFixed(2)}px ${(-py * k * 1.5 + k * 0.35).toFixed(2)}px 0 color-mix(in srgb, currentColor 34%, var(--page))`);
+      body.style.textShadow = `${edge.join(", ")}, ${(-px * 22).toFixed(1)}px ${(14 - py * 14).toFixed(1)}px 22px color-mix(in srgb, currentColor 16%, transparent)`;
+      clearTimeout(rest);
+      if (!isMouse(e)) rest = window.setTimeout(level, 900);
     };
-    const leave = () => {
-      mouse.on = false;
+    const level = () => {
+      body.style.transition = "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.8s ease";
+      body.style.transform = "none";
+      body.style.textShadow = "0 0 0 transparent";
     };
-    // a finger: a tap or a drag scatters the number, and it reforms shortly after the finger lifts
-    let release = 0;
-    const touch = (e: PointerEvent) => {
-      if (isMouse(e)) return;
-      move(e);
-      clearTimeout(release);
-      release = window.setTimeout(leave, 650);
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerdown", touch);
-    el.addEventListener("pointermove", touch);
-    el.addEventListener("pointerleave", leave);
+    el.addEventListener("pointermove", turn);
+    el.addEventListener("pointerdown", turn);
+    el.addEventListener("pointerleave", level);
+    el.addEventListener("pointercancel", level);
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
-      cancelAnimationFrame(countRaf);
-      clearTimeout(release);
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerdown", touch);
-      el.removeEventListener("pointermove", touch);
-      el.removeEventListener("pointerleave", leave);
-      tx.style.opacity = "";
-      tx.textContent = text;
+      clearTimeout(rest);
+      anims.forEach((a) => a.cancel());
+      el.removeEventListener("pointermove", turn);
+      el.removeEventListener("pointerdown", turn);
+      el.removeEventListener("pointerleave", level);
+      el.removeEventListener("pointercancel", level);
+      body.style.cssText = "";
+      body.style.color = color;
+      write(null);
     };
-  }, [text, color, count]);
+  }, [text, color]);
 
   return (
-    <span ref={wrap} className="relative inline-block">
-      <span ref={real} className={`transition-opacity duration-300 ${className}`}>
-        {text}
+    <span ref={wrap} className={`inline-block ${className}`} style={{ perspective: "560px" }}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden data-body className="inline-block whitespace-nowrap will-change-transform" style={{ color, transformStyle: "preserve-3d" }}>
+        {[...text].map((c, i) => (
+          <span key={i} data-ch className="inline-block" style={{ transformOrigin: "50% 100%" }}>
+            {c}
+          </span>
+        ))}
       </span>
-      <canvas ref={canvas} aria-hidden className="pointer-events-none absolute -left-7 -top-7 opacity-0 transition-opacity duration-300" />
     </span>
   );
 }

@@ -1,3 +1,4 @@
+import FieldnotesShots from "@/components/FieldnotesShots";
 import Reveal from "@/components/Reveal";
 import { Jelly, ParticleText, Tilt } from "@/components/fx";
 import { Button, NextPanel, PageHero, SectionHeader } from "@/components/ui";
@@ -112,9 +113,10 @@ export default function DiscoveryPage() {
                   <i className="h-3 w-3 rounded-full bg-[#28c840]" />
                 </span>
                 <span className="flex-1 truncate rounded-md bg-surface px-3 py-1 text-center text-xs text-fg/50 ring-1 ring-fg/[0.06]">
-                  fieldnotes-swart.vercel.app
+                  fieldnote-eosin-tau.vercel.app
                 </span>
               </div>
+              <FieldnotesShots />
               <div className="grid gap-10 p-8 md:p-12 lg:grid-cols-[1fr_1.3fr]">
                 <div>
                   <p className="text-lg leading-relaxed text-fg/70">
@@ -124,7 +126,7 @@ export default function DiscoveryPage() {
                   <div className="mt-8">
                     <Button href={FIELDNOTES_URL} label="Open Fieldnotes ↗" external />
                   </div>
-                  <p className="mt-4 text-xs text-fg/50">Sign-in required. Early data is test data showing the tool, not findings.</p>
+                  <p className="mt-4 text-xs text-fg/50">Sign-in required. The screens above show the tool with example customers, not findings.</p>
                 </div>
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {fieldnotesFeatures.map((f) => (

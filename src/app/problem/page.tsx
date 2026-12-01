@@ -1,5 +1,5 @@
 import Reveal from "@/components/Reveal";
-import { Flythrough, ParticleText, ScrollWords } from "@/components/fx";
+import { Flythrough, Roll3D, ScrollWords } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import { gaps, headlineStats, statsSource } from "@/data/site";
 
@@ -24,7 +24,7 @@ export default function ProblemPage() {
             {headlineStats.map((s, i) => (
               <Reveal key={s.label} delay={i * 0.08} className="border-b border-fg/[0.07] p-8 last:border-b-0 md:border-b-0 md:p-10">
                 <dd className="headline tabular text-5xl md:text-6xl">
-                  <ParticleText count text={s.value} color={i === 2 ? "#f39200" : "var(--fx-ink)"} className={i === 2 ? "text-gradient-orange-deep" : ""} />
+                  <Roll3D text={s.value} color={i === 2 ? "var(--accent)" : "var(--fg)"} />
                 </dd>
                 <dt className="mt-3 text-[15px] text-fg/60">{s.label}</dt>
               </Reveal>

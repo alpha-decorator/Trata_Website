@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageTrail from "@/components/PageTrail";
 import type { ReactNode } from "react";
 import Reveal from "./Reveal";
 import { BlurWords, Genie } from "./fx";
@@ -148,6 +149,7 @@ export function NextPanel({
             <Button {...primary} />
             {secondary && <Button variant="secondary" {...secondary} />}
           </div>
+          <PageTrail />
         </div>
       </Genie>
     </section>

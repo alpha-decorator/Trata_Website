@@ -3,7 +3,7 @@ import Reveal from "@/components/Reveal";
 import HowItWorks from "@/components/HowItWorks";
 import HeroConsole from "@/components/HeroConsole";
 import Recognition from "@/components/Recognition";
-import { ClipReveal, Hyperspace, ParticleText, Tilt } from "@/components/fx";
+import { ClipReveal, Hyperspace, Roll3D, Tilt } from "@/components/fx";
 import { FIELDNOTES_URL, headlineStats, stages, statsSource } from "@/data/site";
 
 // Home: formal and calm. Near-black, one warm accent, a product-style console in the hero.
@@ -114,7 +114,7 @@ export default function Home() {
                 <Reveal key={s.label} delay={i * 0.08} className="grid items-baseline gap-2 py-7 sm:grid-cols-[1fr_1.2fr] sm:gap-8">
                   <dt className="sr-only">{s.label}</dt>
                   <dd className="headline tabular text-5xl md:text-6xl">
-                    <ParticleText count text={s.value} color={i === 2 ? "#f39200" : "var(--fx-ink)"} className={i === 2 ? "text-gradient-orange" : "text-gradient"} />
+                    <Roll3D text={s.value} color={i === 2 ? "var(--accent)" : "var(--fg)"} />
                   </dd>
                   <dd className="text-fg/55">{s.label}</dd>
                 </Reveal>
