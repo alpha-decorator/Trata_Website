@@ -1,3 +1,4 @@
+import MarketStack from "@/components/MarketStack";
 import Reveal from "@/components/Reveal";
 import { Cylinder, ParticleText } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
@@ -29,9 +30,10 @@ export default function MarketPage() {
       <div className="mx-auto max-w-6xl px-5">
 
         {/* TAM / SAM / SOM as proportional bars */}
-        <section className="hairline-light rounded-[28px] p-6 md:p-8">
+        <section className="hairline-light rounded-3xl p-6 md:p-8">
           <h2 className="eyebrow text-accent">New vehicles sold per year, crore</h2>
-          <ul className="mt-8 space-y-10">
+          <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_340px] lg:items-center">
+          <ul className="order-2 space-y-10 lg:order-1">
             {tiers.map((t, i) => {
               const pct = (t.value / market.tam.value) * 100;
               return (
@@ -61,6 +63,16 @@ export default function MarketPage() {
               );
             })}
           </ul>
+          <div className="order-1 lg:order-2">
+            <MarketStack
+              plates={[
+                { key: "TAM", value: market.tam.value, note: "every new vehicle" },
+                { key: "SAM", value: market.sam.value, note: "bikes and cars" },
+                { key: "SOM", value: market.som.value, note: "0.1% of SAM, to be set" },
+              ]}
+            />
+          </div>
+          </div>
           <p className="mt-8 text-xs text-fg/55">Source: {market.source}</p>
         </section>
 
@@ -167,7 +179,7 @@ export default function MarketPage() {
           <Cylinder
             className="mt-10 sm:mt-12"
             items={usp.map((u, i) => (
-              <div key={u.t} className="hairline-light flex h-full flex-col rounded-[24px] p-6 sm:rounded-[28px] sm:p-8">
+              <div key={u.t} className="hairline-light flex h-full flex-col rounded-[24px] p-6 sm:rounded-3xl sm:p-8">
                 <p className="text-xs font-semibold tracking-[0.12em] text-accent">0{i + 1}</p>
                 <p className="mt-4 text-xl font-semibold leading-tight tracking-tight sm:text-2xl">{u.t}</p>
                 <p className="mt-3 text-[15px] leading-relaxed text-fg/70">{u.d}</p>

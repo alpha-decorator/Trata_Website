@@ -145,7 +145,7 @@ export default function HowItWorks() {
   const s = STEPS[step];
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-[28px] scene border border-fg/10 dark:shadow-[0_40px_120px_-50px_rgba(243,146,0,0.2)]">
+    <div ref={ref} className="overflow-hidden rounded-3xl scene border border-fg/10 dark:shadow-[0_40px_120px_-50px_rgba(243,146,0,0.2)]">
       {/* step tabs */}
       <div className="grid grid-cols-7 gap-1 border-b border-fg/10 px-3 py-3 sm:px-5">
         {STEPS.map((st, i) => (

@@ -29,7 +29,7 @@ export default function HeroConsole() {
     <div className="relative">
       {/* glow behind the card */}
       <div aria-hidden className="absolute -inset-8 hidden rounded-[48px] bg-brand-orange/[0.07] blur-3xl dark:block" />
-      <div className="scene relative overflow-hidden rounded-[28px] dark:ring-1 dark:ring-fg/10">
+      <div className="scene relative overflow-hidden rounded-3xl dark:ring-1 dark:ring-fg/10">
         {/* window bar */}
         <div className="flex items-center justify-between border-b border-fg/[0.07] px-5 py-3.5">
           <div className="flex items-center gap-2.5">

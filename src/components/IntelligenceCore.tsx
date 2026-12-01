@@ -25,7 +25,7 @@ export default function IntelligenceCore() {
   const still = useReducedMotion();
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-fg/10 bg-surface/50 px-4 py-6 backdrop-blur-md md:px-8 md:py-10">
+    <div className="overflow-hidden rounded-3xl border border-fg/10 bg-surface/50 px-4 py-6 backdrop-blur-md md:px-8 md:py-10">
       {/* desktop: the full picture */}
       <div className="relative hidden lg:block">
         <svg viewBox="0 0 1000 440" className="h-auto w-full" role="img" aria-label="Pain-point sensors, vehicle data and GNSS location flow into TRATA Intelligence, which answers: accident, severity, impact points and victim state.">

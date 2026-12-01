@@ -3,6 +3,7 @@ import PageTrail from "@/components/PageTrail";
 import type { ReactNode } from "react";
 import Reveal from "./Reveal";
 import { BlurWords, Genie } from "./fx";
+import { RiseWords } from "./motion-extras";
 
 /*
   The shared TRATA frame. Every page keeps its own tone (.tone-* in globals.css), but uses the
@@ -66,10 +67,11 @@ export function PageHero({
 
 export function Pill({ tag, label }: { tag: string; label: string }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/[0.04] py-1 pl-1 pr-3 text-[13px] text-fg/75 backdrop-blur">
-      <span className="rounded-full bg-brand-orange/15 px-2 py-0.5 text-[11px] font-semibold text-accent">{tag}</span>
+    <p className="flex items-center gap-2.5 text-sm text-fg/60">
+      <span className="font-semibold text-accent">{tag}</span>
+      <span aria-hidden className="h-3.5 w-px bg-fg/20" />
       <span>{label}</span>
-    </span>
+    </p>
   );
 }
 
@@ -92,7 +94,7 @@ export function SectionHeader({
     <Reveal className={`${center ? "mx-auto text-center" : ""} max-w-3xl ${className}`}>
       <p className="eyebrow text-accent">{eyebrow}</p>
       <h2 className="headline mt-4 text-[2rem] sm:text-4xl md:text-5xl">
-        <span className="text-gradient">{title}</span>
+        {typeof title === "string" ? <RiseWords text={title} /> : <span className="text-gradient">{title}</span>}
       </h2>
       {lede && <p className={`mt-5 max-w-2xl text-lg leading-relaxed text-fg/60 ${center ? "mx-auto" : ""}`}>{lede}</p>}
     </Reveal>
@@ -104,11 +106,11 @@ export function SectionHeader({
 type Btn = { href: string; label: string; external?: boolean };
 
 export function Button({ href, label, external, variant = "primary" }: Btn & { variant?: "primary" | "secondary" }) {
-  // Apple's two buttons: a filled blue pill, and an outlined blue pill that fills on hover.
+  // Two buttons: a solid ink pill, and a glass pill (translucent, with a lit top edge).
   const base =
     variant === "primary"
-      ? "inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-white transition-colors hover:bg-cta-hover active:scale-[0.98]"
-      : "inline-flex min-h-11 items-center justify-center rounded-full border border-link px-[22px] py-2 text-[17px] text-link transition-colors hover:border-cta hover:bg-cta hover:text-white active:scale-[0.98]";
+      ? "inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-cta-ink transition-colors hover:bg-cta-hover active:scale-[0.98]"
+      : "glass-pill inline-flex min-h-11 items-center justify-center rounded-full px-[22px] py-2 text-[17px] text-fg transition-colors active:scale-[0.98]";
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={base}>
       {label}
@@ -137,7 +139,7 @@ export function NextPanel({
 }) {
   return (
     <section className="px-5 pb-20 pt-8 md:pb-32">
-      <Genie className="hairline relative mx-auto max-w-6xl overflow-hidden rounded-[28px] px-6 py-11 text-center sm:rounded-[32px] sm:px-8 sm:py-12 md:py-14">
+      <Genie className="hairline relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-11 text-center sm:rounded-3xl sm:px-8 sm:py-12 md:py-14">
         <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/2 hidden h-72 w-[40rem] -translate-x-1/2 rounded-full bg-brand-orange/[0.08] blur-[100px] dark:block" />
         <div className="relative">
           <p className="eyebrow text-accent">{eyebrow}</p>

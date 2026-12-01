@@ -19,7 +19,7 @@ export const recognition: { icon: "incubator" | "award"; tag: string; title: str
   {
     icon: "award",
     tag: "Winner",
-    title: "UpScale 2027",
+    title: "UpScale 2026",
     detail: "IIT Madras",
   },
 ];

@@ -35,7 +35,7 @@ export default function TeamPage() {
           <div className="mt-10 grid max-w-4xl gap-4 md:grid-cols-2">
             {faculty.map((f, i) => (
               <ClipReveal key={f.name} delay={i * 0.12} className="h-full">
-                <article className="hairline-light group flex h-full overflow-hidden rounded-[20px]">
+                <article className="hairline-light group flex h-full overflow-hidden rounded-2xl">
                   <div className="relative aspect-square w-28 shrink-0 self-stretch sm:w-36">
                     <Image src={f.photo} alt={f.name} fill sizes="144px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
@@ -68,7 +68,7 @@ export default function TeamPage() {
           <div className="mt-10 grid max-w-4xl grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {team.map((p, i) => (
               <ClipReveal key={p.name} delay={i * 0.1} className="h-full">
-                <article className="hairline-light group h-full overflow-hidden rounded-[20px]">
+                <article className="hairline-light group h-full overflow-hidden rounded-2xl">
                   <div className="bg-gradient-to-b from-fg/[0.05] to-transparent p-5 pb-1">
                     <div className="relative mx-auto aspect-square w-full max-w-[112px] overflow-hidden rounded-full ring-1 ring-fg/5">
                       <Image src={p.photo} alt={p.name} fill sizes="112px" className="object-cover transition-transform duration-700 group-hover:scale-110" />

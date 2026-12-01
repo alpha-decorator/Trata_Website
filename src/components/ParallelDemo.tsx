@@ -77,7 +77,7 @@ export default function ParallelDemo() {
       : `M${HUB.x + 48} ${HUB.y} C ${HUB.x + 150} ${HUB.y}, ${CARD_X - 120} ${y}, ${CARD_X - 4} ${y}`;
 
   return (
-    <div className="overflow-hidden rounded-[32px] bg-surface ring-1 ring-fg/10">
+    <div className="overflow-hidden rounded-3xl bg-surface ring-1 ring-fg/10">
       {/* step pills */}
       <div className="grid grid-cols-2 items-center gap-2 border-b border-fg/10 p-4 sm:flex sm:flex-wrap md:px-8">
         {STEPS.map((s, i) => (
@@ -96,7 +96,7 @@ export default function ParallelDemo() {
         <button
           type="button"
           onClick={() => setStep(step === last ? 0 : step + 1)}
-          className="col-span-2 rounded-full bg-cta px-5 py-2.5 text-sm text-white transition-colors hover:bg-cta-hover sm:ml-auto sm:py-2"
+          className="col-span-2 rounded-full bg-cta px-5 py-2.5 text-sm text-cta-ink transition-colors hover:bg-cta-hover sm:ml-auto sm:py-2"
         >
           {step === last ? "↺ Start again" : "Next →"}
         </button>

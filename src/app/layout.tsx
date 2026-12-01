@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Fraunces, Caveat } from "next/font/google";
+import { Geist, Geist_Mono, Caveat } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { FluidCursor } from "@/components/fx";
 
-// One family per page tone: Inter everywhere, mono for the engineering page,
-// a serif for the editorial pages, a hand for the field notebook.
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
-const serif = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
+// Geist: a clean, modern grotesque close in spirit to Apple's own, set large and tight for headings.
+// Geist Mono for device output, and a hand for the notes on Discovery.
+const body = Geist({ variable: "--font-body", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-code", subsets: ["latin"] });
 const hand = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -21,7 +20,9 @@ export const metadata: Metadata = {
 };
 
 // Runs before the first paint: the visitor's saved choice, else light.
-const MODE_SCRIPT = `try{var m=localStorage.getItem("trata-mode");document.documentElement.dataset.mode=m==="dark"?"dark":"light"}catch(e){}`;
+const MODE_SCRIPT = `try{var m=localStorage.getItem("trata-mode");document.documentElement.dataset.mode=m==="dark"?"dark":"light"}catch(e){}` +
+  // the Home opening plays once per visit, and only when the visit starts on Home
+  `try{if(location.pathname!=="/"||sessionStorage.getItem("trata-intro")){document.documentElement.dataset.intro="done"}sessionStorage.setItem("trata-intro","1")}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-mode="light"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${mono.variable} ${serif.variable} ${hand.variable} antialiased`}
+      className={`${body.variable} ${mono.variable} ${hand.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />

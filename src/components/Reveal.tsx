@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
-// Fades + slides content in as it scrolls into view.
+// Content rises a little and comes into focus as it scrolls into view.
 // `as="li"` lets it sit directly inside a list.
 export default function Reveal({
   children,
@@ -20,10 +20,10 @@ export default function Reveal({
   return (
     <Tag
       className={className}
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 26, scale: 0.985, filter: "blur(6px)" }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.7, delay, ease: "easeOut" }}
+      transition={{ duration: 0.9, delay, ease: [0.2, 0.8, 0.2, 1] }}
     >
       {children}
     </Tag>

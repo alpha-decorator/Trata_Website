@@ -42,7 +42,7 @@ export default function CircuitBoard({ className = "" }: { className?: string })
       {range(18).map((i) => (
         <rect key={`t${i}`} x={340 + i * 29.5} y="61" width="18" height="18" stroke={faint} />
       ))}
-      <text x="600" y="112" textAnchor="middle" fontSize="13" fill={faint} fontFamily="var(--font-jetbrains)" letterSpacing="3">
+      <text x="600" y="112" textAnchor="middle" fontSize="13" fill={faint} fontFamily="var(--font-code)" letterSpacing="3">
         DIGITAL (PWM~)
       </text>
 
@@ -55,8 +55,8 @@ export default function CircuitBoard({ className = "" }: { className?: string })
       {range(6).map((i) => (
         <rect key={`a${i}`} x={650 + i * 27.5} y="621" width="18" height="18" stroke={faint} />
       ))}
-      <text x="495" y="600" textAnchor="middle" fontSize="13" fill={faint} fontFamily="var(--font-jetbrains)" letterSpacing="3">POWER</text>
-      <text x="730" y="600" textAnchor="middle" fontSize="13" fill={faint} fontFamily="var(--font-jetbrains)" letterSpacing="3">ANALOG IN</text>
+      <text x="495" y="600" textAnchor="middle" fontSize="13" fill={faint} fontFamily="var(--font-code)" letterSpacing="3">POWER</text>
+      <text x="730" y="600" textAnchor="middle" fontSize="13" fill={faint} fontFamily="var(--font-code)" letterSpacing="3">ANALOG IN</text>
 
       {/* the main microcontroller (DIP-28) */}
       <rect x="430" y="440" width="400" height="90" rx="6" stroke={line} strokeWidth="2.5" />
@@ -67,7 +67,7 @@ export default function CircuitBoard({ className = "" }: { className?: string })
           <rect x={445 + i * 27.5} y="530" width="12" height="14" stroke={faint} />
         </g>
       ))}
-      <text x="640" y="492" textAnchor="middle" fontSize="18" fill={line} fontFamily="var(--font-jetbrains)" letterSpacing="4">
+      <text x="640" y="492" textAnchor="middle" fontSize="18" fill={line} fontFamily="var(--font-code)" letterSpacing="4">
         TRATA · V1
       </text>
 
@@ -75,7 +75,7 @@ export default function CircuitBoard({ className = "" }: { className?: string })
       <rect x="470" y="170" width="250" height="190" rx="6" stroke={line} strokeWidth="2" />
       <rect x="490" y="215" width="210" height="125" rx="4" stroke={faint} />
       <path d="M490 195 h30 v-14 h20 v14 h20 v-14 h20 v14 h20 v-14 h20 v14 h20 v-14 h20 v14 h30" stroke={line} strokeWidth="1.5" />
-      <text x="595" y="285" textAnchor="middle" fontSize="13" fill={faint} fontFamily="var(--font-jetbrains)" letterSpacing="2">BLE · MCU</text>
+      <text x="595" y="285" textAnchor="middle" fontSize="13" fill={faint} fontFamily="var(--font-code)" letterSpacing="2">BLE · MCU</text>
 
       {/* USB-serial chip (QFP) */}
       <rect x="215" y="150" width="96" height="96" rx="4" stroke={line} strokeWidth="2" />
@@ -97,7 +97,7 @@ export default function CircuitBoard({ className = "" }: { className?: string })
         <g key={label as string}>
           <rect x={x as number} y={y as number} width="64" height="64" rx="4" stroke={line} strokeWidth="2" />
           <circle cx={(x as number) + 10} cy={(y as number) + 10} r="3" stroke={faint} />
-          <text x={(x as number) + 32} y={(y as number) + 38} textAnchor="middle" fontSize="12" fill={faint} fontFamily="var(--font-jetbrains)">
+          <text x={(x as number) + 32} y={(y as number) + 38} textAnchor="middle" fontSize="12" fill={faint} fontFamily="var(--font-code)">
             {label}
           </text>
         </g>
@@ -110,7 +110,7 @@ export default function CircuitBoard({ className = "" }: { className?: string })
       {["L", "TX", "RX", "ON"].map((l, i) => (
         <g key={l}>
           <rect x={360 + i * 0} y={140 + i * 28} width="22" height="12" rx="2" stroke={i === 3 ? hot : faint} />
-          <text x="392" y={150 + i * 28} fontSize="11" fill={faint} fontFamily="var(--font-jetbrains)">{l}</text>
+          <text x="392" y={150 + i * 28} fontSize="11" fill={faint} fontFamily="var(--font-code)">{l}</text>
         </g>
       ))}
 
@@ -141,7 +141,7 @@ export default function CircuitBoard({ className = "" }: { className?: string })
         <path d="M792 394 V420 H830" />
       </g>
 
-      <text x="60" y="400" fontSize="14" fill={faint} fontFamily="var(--font-jetbrains)" letterSpacing="3" transform="rotate(-90 60 400)">
+      <text x="60" y="400" fontSize="14" fill={faint} fontFamily="var(--font-code)" letterSpacing="3" transform="rotate(-90 60 400)">
         STAGE 1 · DETECT
       </text>
     </svg>

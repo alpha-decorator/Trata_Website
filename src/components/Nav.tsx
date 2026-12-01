@@ -19,8 +19,10 @@ export default function Nav() {
   const open = openOn === path;
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 border-b border-fg/[0.08] text-fg backdrop-blur-xl backdrop-saturate-150 transition-colors ${open ? "bg-[var(--nav-solid)]" : "bg-[var(--nav)]"}`}>
-      <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-5">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-2.5 text-fg sm:px-5">
+      {/* a bar of glass that floats over the page, as on apple.com; it opens into the phone menu */}
+      <div className={`glass-bar pointer-events-auto mx-auto max-w-6xl overflow-hidden transition-[border-radius] duration-300 ${open ? "glass-bar-open rounded-3xl" : "rounded-[26px]"}`}>
+      <div className="flex h-12 items-center justify-between pl-5 pr-3">
         <Link href="/" aria-label="TRATA home" className="shrink-0">
           <Image
             src="/brand/trata-logo.png"
@@ -52,7 +54,7 @@ export default function Nav() {
             href={FIELDNOTES_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-3 rounded-full bg-cta px-3 py-1 text-xs text-white transition-colors hover:bg-cta-hover"
+            className="ml-3 rounded-full bg-cta px-3 py-1 text-xs text-cta-ink transition-colors hover:bg-cta-hover"
           >
             Fieldnotes ↗
           </a>
@@ -77,7 +79,7 @@ export default function Nav() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="max-h-[calc(100dvh-3rem)] overflow-y-auto border-t border-fg/[0.08] px-5 pb-6 pt-2 lg:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-fg/[0.08] px-5 pb-6 pt-2 lg:hidden">
           <ul className="mx-auto max-w-6xl">
             {pages.map((p, i) => {
               const active = norm === p.href;
@@ -102,12 +104,13 @@ export default function Nav() {
             href={FIELDNOTES_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mx-auto mt-5 flex min-h-12 max-w-6xl items-center justify-center rounded-full bg-cta px-6 text-[17px] text-white"
+            className="mx-auto mt-5 flex min-h-12 max-w-6xl items-center justify-center rounded-full bg-cta px-6 text-[17px] text-cta-ink"
           >
             Open Fieldnotes ↗
           </a>
         </nav>
       )}
+      </div>
       <ScrollProgress />
     </header>
   );

@@ -2,8 +2,10 @@ import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import HowItWorks from "@/components/HowItWorks";
 import HeroConsole from "@/components/HeroConsole";
+import Intro from "@/components/Intro";
 import Recognition from "@/components/Recognition";
 import { ClipReveal, Hyperspace, Roll3D, Tilt } from "@/components/fx";
+import { RiseWords, Stage3D } from "@/components/motion-extras";
 import { FIELDNOTES_URL, headlineStats, stages, statsSource } from "@/data/site";
 
 // Home: formal and calm. Near-black, one warm accent, a product-style console in the hero.
@@ -30,6 +32,7 @@ const PILLAR_ICONS = [
 export default function Home() {
   return (
     <div className="tone tone-home">
+      <Intro />
       {/* HERO */}
       <section className="relative overflow-hidden px-5 pb-24 pt-32 md:pb-32 md:pt-40">
         <div aria-hidden className="grid-fade pointer-events-none absolute inset-0 hidden dark:block" />
@@ -39,15 +42,16 @@ export default function Home() {
           <Reveal>
             <Link
               href="/discovery/"
-              className="group inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/[0.04] py-1 pl-1 pr-3 text-[13px] text-fg/70 transition-colors hover:border-fg/20 hover:text-fg"
+              className="group inline-flex items-center gap-2.5 text-sm text-fg/60 transition-colors hover:text-fg"
             >
-              <span className="rounded-full bg-brand-orange/15 px-2 py-0.5 text-[11px] font-semibold text-accent">Stage 1</span>
+              <span className="font-semibold text-accent">Stage 1</span>
+              <span aria-hidden className="h-3.5 w-px bg-fg/20" />
               Customer discovery in progress
               <span className="transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
 
             <h1 className="headline mt-8 text-5xl sm:text-6xl lg:text-7xl">
-              <span className="text-gradient">Every second after impact</span> <span className="text-gradient-orange">matters.</span>
+              <RiseWords text="Every second after impact" /> <RiseWords text="matters." className="text-gradient-orange" delay={0.24} />
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-fg/60 md:text-xl">
               TRATA detects a vehicle crash on its own and starts help at once: a live location link to the ambulance,
@@ -57,7 +61,7 @@ export default function Home() {
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <Link
                 href="/how-it-works/"
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-white transition-colors hover:bg-cta-hover active:scale-[0.98]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-cta-ink transition-colors hover:bg-cta-hover active:scale-[0.98]"
               >
                 See how it works
               </Link>
@@ -80,9 +84,9 @@ export default function Home() {
             </dl>
           </Reveal>
 
-          <Reveal delay={0.15}>
+          <Stage3D>
             <HeroConsole />
-          </Reveal>
+          </Stage3D>
         </div>
       </section>
 
@@ -148,10 +152,10 @@ export default function Home() {
                   href={s.href}
                   className="hairline group flex h-full flex-col rounded-3xl p-6"
                 >
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-orange/10 text-accent ring-1 ring-brand-orange/20">
+                  <span className="text-accent [&>svg]:h-7 [&>svg]:w-7">
                     {PILLAR_ICONS[i]}
                   </span>
-                  <h3 className="mt-6 text-xl font-semibold tracking-tight">{s.name}</h3>
+                  <h3 className="mt-5 text-xl font-semibold tracking-tight">{s.name}</h3>
                   <p className="mt-2 flex-1 text-[15px] leading-relaxed text-fg/55">{s.line}</p>
                   <span className="mt-6 flex items-center justify-between border-t border-fg/[0.07] pt-4 text-xs text-fg/40">
                     {s.status}
@@ -167,7 +171,7 @@ export default function Home() {
 
       {/* CLOSING */}
       <section className="px-5 pb-28 pt-8 md:pb-36">
-        <Reveal className="hairline relative mx-auto max-w-6xl overflow-hidden rounded-[32px] px-6 py-14 text-center md:py-16">
+        <Reveal className="hairline relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-14 text-center md:py-16">
           <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[44rem] -translate-x-1/2 hidden rounded-full bg-brand-orange/[0.08] blur-[100px] dark:block" />
           <div aria-hidden className="grid-fade pointer-events-none absolute inset-0 hidden opacity-60 dark:block" />
           <div className="relative">
@@ -183,15 +187,15 @@ export default function Home() {
                 href={FIELDNOTES_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-white transition-colors hover:bg-cta-hover active:scale-[0.98]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-cta-ink transition-colors hover:bg-cta-hover active:scale-[0.98]"
               >
                 Open Fieldnotes ↗
               </a>
               <Link
-                href="/roadmap/"
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-link px-[22px] py-2 text-[17px] text-link transition-colors hover:border-cta hover:bg-cta hover:text-white active:scale-[0.98]"
+                href="/how-it-works/"
+                className="glass-pill inline-flex min-h-11 items-center justify-center rounded-full px-[22px] py-2 text-[17px] text-fg transition-colors active:scale-[0.98]"
               >
-                See the roadmap
+                See how it works
               </Link>
             </div>
           </div>

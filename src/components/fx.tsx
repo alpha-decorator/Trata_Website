@@ -895,7 +895,7 @@ export function RoadCar({ className = "", drive = true }: { className?: string; 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
-  return <motion.span aria-hidden className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-brand-orange" style={{ scaleX }} />;
+  return <motion.span aria-hidden className="fixed inset-x-0 top-0 h-[2px] origin-left bg-brand-orange" style={{ scaleX }} />;
 }
 
 // ---------- jelly scroll ----------

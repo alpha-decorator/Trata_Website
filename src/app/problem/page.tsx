@@ -22,8 +22,8 @@ export default function ProblemPage() {
         <div className="mx-auto max-w-6xl">
           <dl className="hairline-light grid overflow-hidden rounded-3xl md:grid-cols-3 md:divide-x md:divide-fg/[0.07]">
             {headlineStats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 0.08} className="border-b border-fg/[0.07] p-8 last:border-b-0 md:border-b-0 md:p-10">
-                <dd className="headline tabular text-5xl md:text-6xl">
+              <Reveal key={s.label} delay={i * 0.08} className="min-w-0 border-b border-fg/[0.07] p-8 last:border-b-0 md:border-b-0 md:p-6 lg:p-10">
+                <dd className="headline tabular text-5xl md:text-[clamp(2.1rem,4.6vw,3.75rem)]">
                   <Roll3D text={s.value} color={i === 2 ? "var(--accent)" : "var(--fg)"} />
                 </dd>
                 <dt className="mt-3 text-[15px] text-fg/60">{s.label}</dt>
@@ -50,7 +50,7 @@ export default function ProblemPage() {
       {/* wide screens: scrolling flies the camera through the seven gaps, one at a time */}
       <Flythrough
         items={gaps.map((g) => (
-          <div key={g.n} className="hairline-light rounded-[24px] p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)]! sm:rounded-[28px] sm:p-10">
+          <div key={g.n} className="hairline-light rounded-[24px] p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)]! sm:rounded-3xl sm:p-10">
             <p className="text-sm font-semibold tracking-[0.12em] text-brand-red">GAP {g.n}</p>
             <h3 className="headline mt-3 text-2xl sm:mt-4 sm:text-4xl">{g.title}</h3>
             <p className="mt-3 text-base leading-relaxed text-fg/65 sm:mt-4 sm:text-lg">{g.body}</p>

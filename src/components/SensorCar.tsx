@@ -42,7 +42,7 @@ export default function SensorCar() {
 
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[1.7fr_1fr]">
-      <div className="relative overflow-hidden rounded-[28px] border border-fg/10 bg-surface/50 backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-3xl border border-fg/10 bg-surface/50 backdrop-blur-md">
         {/* soft blue floor glow so the car sits in the page */}
         <div aria-hidden className="absolute inset-x-[10%] bottom-[8%] h-1/3 rounded-[50%] bg-[#1d4fa3]/15 blur-3xl dark:bg-[#1d4fa3]/25" />
         <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>

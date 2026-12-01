@@ -19,7 +19,7 @@ export default function RespondPage() {
         accent="not in a queue."
         lede="One live location link goes first to the ambulance, the nearest cab driver and the family. Then the ambulance and the cab move in parallel."
         aside={
-          <div className="hairline-light relative overflow-hidden rounded-[32px]">
+          <div className="hairline-light relative overflow-hidden rounded-3xl">
             <ResponderMap className="h-auto w-full" />
             <ul className="absolute bottom-4 left-4 flex flex-wrap gap-2 text-xs">
               <li className="rounded-full bg-brand-orange px-3 py-1 font-medium text-black">Crash</li>
