@@ -15,7 +15,86 @@
   --red: #e5412d;
 }
 
+/* ---------- light / dark mode ----------
+   <html data-mode="dark|light"> picks the mode. Every page wraps itself in a .tone-* class,
+   which gives it its own background and ink in both modes, so pages differ but stay one TRATA.
+   .screen forces the dark set inside it (product screens such as the walkthrough). */
+:root,
+.screen {
+  color-scheme: dark;
+  --page: #08090c;
+  --fg: #f5f5f7;
+  --accent: #f39200;
+  --sub: #ffc861;
+  --surface: #14161b;
+  --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --grad-fade: 62%;
+  --grad-accent: linear-gradient(90deg, #ffc861 0%, #f39200 55%, #e5412d 100%);
+  --shadow-cta: 0 8px 30px -8px rgba(255, 255, 255, 0.35);
+}
+:root[data-mode="light"] {
+  color-scheme: light;
+  --page: #f7f7f4;
+  --fg: #111318;
+  --accent: #b86500;
+  --sub: #b86500;
+  --surface: #ffffff;
+  --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.74));
+  --card-shadow: 0 0 0 1px rgba(17, 19, 24, 0.07), 0 1px 2px rgba(17, 19, 24, 0.04), 0 24px 48px -28px rgba(17, 19, 24, 0.25);
+  --grad-fade: 82%;
+  --grad-accent: linear-gradient(90deg, #f39200 0%, #e5412d 100%);
+  --shadow-cta: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* each page: dark first, then its light counterpart */
+.tone-home { --page: #08090c; --fg: #f5f5f7; }
+[data-mode="light"] .tone-home { --page: #f7f7f4; --fg: #111318; }
+
+.tone-walk { --page: #07080b; --fg: #f3f5f9; }
+[data-mode="light"] .tone-walk { --page: #f3f5f8; --fg: #0f1420; }
+
+.tone-problem { --page: #100e0b; --fg: #f3ede2; --surface: #1a1712; }
+[data-mode="light"] .tone-problem { --page: #f4f0e8; --fg: #1b1a17; --surface: #fff; }
+
+.tone-detect { --page: #050b17; --fg: #dbe7ff; --sub: #8fb4ff; --surface: #0a1426; }
+[data-mode="light"] .tone-detect { --page: #eef3fb; --fg: #0b1a33; --sub: #2a5db0; --surface: #fff; }
+.tone-detect .screen { --page: #061229; --fg: #dbe7ff; --sub: #8fb4ff; --surface: #0a1426; }
+
+.tone-respond { --page: #0f0b06; --fg: #f6e9d6; --sub: #ffc861; --surface: #19130b; }
+[data-mode="light"] .tone-respond { --page: #fff4e3; --fg: #3a2304; --sub: #b86500; --surface: #fff; }
+.tone-care { --page: #1c1309; --fg: #fbeedb; }
+[data-mode="light"] .tone-care { --page: #f7e4c6; --fg: #3a2304; }
+
+.tone-market { --page: #090b10; --fg: #eef2f8; --sub: #8fb4ff; --surface: #11141b; }
+[data-mode="light"] .tone-market { --page: #f7f8fb; --fg: #0b2a55; --sub: #0b2a55; --surface: #fff; }
+
+.tone-roadmap { --page: #060a14; --fg: #f2f5fb; --sub: #ffc861; --surface: #0c1222; }
+[data-mode="light"] .tone-roadmap { --page: #eef2f9; --fg: #0b1d3d; --sub: #b86500; --surface: #fff; }
+
+.tone-discovery { --page: #0e0d0a; --fg: #f1ece1; --surface: #18160f; }
+[data-mode="light"] .tone-discovery { --page: #fbf8f1; --fg: #1f2733; --surface: #fff; }
+
+.tone-team { --page: #0b0b0d; --fg: #f5f5f7; --surface: #151518; }
+[data-mode="light"] .tone-team { --page: #f8f7f4; --fg: #1d1d1f; --surface: #fff; }
+
+.tone,
+.screen {
+  background-color: var(--page);
+  color: var(--fg);
+}
+
+/* light blue line art (vehicle icons) needs more ink on a light page */
+[data-mode="light"] .ink-on-light { filter: brightness(0.5) saturate(1.6); }
+
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
 @theme inline {
+  --color-page: var(--page);
+  --color-fg: var(--fg);
+  --color-accent: var(--accent);
+  --color-sub: var(--sub);
+  --color-surface: var(--surface);
   --color-paper: var(--paper);
   --color-mist: var(--mist);
   --color-ink: var(--ink);
@@ -28,16 +107,19 @@
   --color-brand-amber: var(--amber);
   --color-brand-red: var(--red);
   --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+  --font-serif: var(--font-fraunces);
+  --font-hand: var(--font-caveat);
 }
 
 html {
-  background: var(--paper);
+  background: var(--page);
   scroll-behavior: smooth;
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--page);
+  color: var(--fg);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   letter-spacing: -0.011em;
 }
@@ -94,4 +176,160 @@ body {
 .ping {
   opacity: 0;
   animation: ping-ring 1.4s ease-out both;
+}
+
+/* ---------- shared ---------- */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ---------- home: the heartbeat line that spikes at impact ---------- */
+@keyframes draw-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 2.6s cubic-bezier(0.6, 0, 0.3, 1) 0.3s forwards;
+}
+@keyframes flash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+/* ---------- problem: newsprint ---------- */
+.newsprint {
+  background-color: #f4f0e8;
+  color: #1b1a17;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+.rule-double {
+  border-top: 3px double #1b1a17;
+}
+
+/* ---------- detect: engineering blueprint ---------- */
+.blueprint {
+  --bp-a: color-mix(in oklab, var(--sub) 9%, transparent);
+  --bp-b: color-mix(in oklab, var(--sub) 4.5%, transparent);
+  background-image:
+    linear-gradient(var(--bp-a) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-a) 1px, transparent 1px),
+    linear-gradient(var(--bp-b) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-b) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+.bp-card {
+  border: 1px solid color-mix(in oklab, var(--sub) 26%, transparent);
+  background: color-mix(in oklab, var(--surface) 78%, transparent);
+  backdrop-filter: blur(3px);
+}
+@keyframes blink { 50% { opacity: 0; } }
+.caret { animation: blink 1s steps(1) infinite; }
+@keyframes trace-flow {
+  to { stroke-dashoffset: -40; }
+}
+.trace-flow {
+  stroke-dasharray: 6 14;
+  animation: trace-flow 1.6s linear infinite;
+}
+
+/* ---------- respond: radar rings on a street map ---------- */
+@keyframes radar {
+  0% { transform: scale(0.15); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.radar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar 3.6s ease-out infinite;
+}
+
+/* ---------- market: dot field ---------- */
+.dot-field {
+  background-image: radial-gradient(rgba(11, 42, 85, 0.09) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* ---------- discovery: field notebook ---------- */
+.notebook {
+  background-color: #fffdf6;
+  color: #24303f;
+  background-image:
+    linear-gradient(90deg, transparent 63px, rgba(229, 65, 45, 0.45) 63px, rgba(229, 65, 45, 0.45) 65px, transparent 65px),
+    linear-gradient(rgba(70, 120, 190, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 2rem;
+}
+.tape {
+  position: absolute;
+  height: 1.6rem;
+  width: 6.5rem;
+  background: rgba(255, 200, 97, 0.55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw { animation: none; stroke-dashoffset: 0; }
+  .radar, .trace-flow, .caret, .ping { animation: none; }
+}
+
+/* ---------- premium utilities ---------- */
+.text-gradient {
+  background: linear-gradient(180deg, var(--fg) 0%, color-mix(in oklab, var(--fg) var(--grad-fade), transparent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-orange {
+  background: var(--grad-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* faint grid that fades out toward the edges */
+.grid-fade {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%);
+}
+/* hairline gradient border for premium cards */
+/* the TRATA card: glass on dark, paper on light */
+.hairline,
+.hairline-light {
+  position: relative;
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+.spin-slow-rev { animation: spin 60s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+@keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.breathe { animation: breathe 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow, .spin-slow-rev, .breathe { animation: none; }
+}
+.ping-loop { opacity: 0; animation: ping-ring 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ping-loop { animation: none; } }
+
+/* light-page counterparts of the premium utilities */
+.text-gradient-orange-deep {
+  background: var(--grad-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* a dark screen that is also a card keeps its own solid background */
+.screen.hairline {
+  background: var(--card-bg), var(--page);
+}
+.screen.bp-card {
+  background: var(--surface);
 }

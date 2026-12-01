@@ -1,26 +1,35 @@
 import Image from "next/image";
-import { team } from "@/data/team";
+import Link from "next/link";
+import { FIELDNOTES_URL, pages } from "@/data/site";
 
 export default function Footer() {
   return (
-    <footer className="bg-paper text-center">
-      <div className="mx-auto max-w-5xl px-5 py-14">
-        <Image src="/brand/trata-logo.png" alt="TRATA" width={140} height={70} className="mx-auto h-14 w-auto" />
+    <footer className="border-t border-fg/[0.08] bg-page text-fg">
+      <div className="mx-auto max-w-6xl px-5 py-16">
+        <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between">
+          <div>
+            <Image src="/brand/trata-logo.png" alt="TRATA" width={140} height={70} className="h-10 w-auto dark:brightness-0 dark:invert" />
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-fg/55">
+              Every second after impact matters. Detect. Respond in parallel. Care until handover.
+            </p>
+          </div>
 
-        {/* the four people, in the middle of the footer */}
-        <ul className="mt-8 flex items-start justify-center gap-5 sm:gap-8">
-          {team.map((p) => (
-            <li key={p.name} className="flex w-20 flex-col items-center sm:w-24">
-              <span className="relative block h-16 w-16 overflow-hidden rounded-full ring-2 ring-brand-orange ring-offset-2 ring-offset-paper sm:h-20 sm:w-20">
-                <Image src={p.photo} alt={p.name} fill sizes="80px" className="object-cover" />
-              </span>
-              <span className="mt-3 text-xs font-medium text-ink">{p.first}</span>
-            </li>
-          ))}
-        </ul>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-3 text-sm sm:grid-cols-3">
+            {pages.map((p) => (
+              <Link key={p.href} href={p.href} className="text-fg/60 transition-colors hover:text-fg">
+                {p.label}
+              </Link>
+            ))}
+            <a href={FIELDNOTES_URL} target="_blank" rel="noopener noreferrer" className="text-fg/60 transition-colors hover:text-fg">
+              Fieldnotes ↗
+            </a>
+          </nav>
+        </div>
 
-        <p className="mt-8 text-sm text-muted">TRATA · From Impact to Aid</p>
-        <p className="mt-1 text-xs text-muted">© {new Date().getFullYear()} TRATA</p>
+        <div className="mt-14 flex flex-col justify-between gap-2 border-t border-fg/[0.08] pt-6 text-xs text-fg/40 md:flex-row">
+          <p>TRATA · From impact to aid · Stage 1: idea validation, customer discovery in progress</p>
+          <p>© {new Date().getFullYear()} TRATA</p>
+        </div>
       </div>
     </footer>
   );
