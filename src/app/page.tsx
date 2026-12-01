@@ -114,7 +114,7 @@ export default function Home() {
                 <Reveal key={s.label} delay={i * 0.08} className="grid items-baseline gap-2 py-7 sm:grid-cols-[1fr_1.2fr] sm:gap-8">
                   <dt className="sr-only">{s.label}</dt>
                   <dd className="headline tabular text-5xl md:text-6xl">
-                    <ParticleText text={s.value} color={i === 2 ? "#f39200" : "var(--fx-ink)"} className={i === 2 ? "text-gradient-orange" : "text-gradient"} />
+                    <ParticleText count text={s.value} color={i === 2 ? "#f39200" : "var(--fx-ink)"} className={i === 2 ? "text-gradient-orange" : "text-gradient"} />
                   </dd>
                   <dd className="text-fg/55">{s.label}</dd>
                 </Reveal>

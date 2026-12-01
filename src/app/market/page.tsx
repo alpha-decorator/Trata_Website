@@ -40,7 +40,7 @@ export default function MarketPage() {
                     <div>
                       <p className="text-xs font-semibold tracking-[0.12em] text-fg/55">{t.key}</p>
                       <p className="headline tabular mt-1 text-4xl">
-                        <ParticleText text={t.display} color="var(--fx-ink)" />
+                        <ParticleText count text={t.display} color="var(--fx-ink)" />
                       </p>
                       <p className="text-sm text-fg/55">{t.unit}</p>
                     </div>
@@ -74,7 +74,7 @@ export default function MarketPage() {
               </span>
             </h2>
             <p className="mt-3 text-lg text-fg/70">two-wheelers to cars sold in FY2025–26.</p>
-            <p className="mt-8 headline tabular text-4xl md:text-5xl"><ParticleText text="44.8%" color="#f39200" className="text-gradient-orange-deep" /></p>
+            <p className="mt-8 headline tabular text-4xl md:text-5xl"><ParticleText count text="44.8%" color="#f39200" className="text-gradient-orange-deep" /></p>
             <p className="mt-2 text-lg text-fg/70">of road deaths in 2023 were two-wheeler riders.</p>
           </Reveal>
           <Reveal delay={0.1}>
@@ -165,17 +165,17 @@ export default function MarketPage() {
           />
           {/* wide screens: the five points ride a cylinder that can be dragged and thrown */}
           <Cylinder
-            className="mt-12 hidden lg:block"
+            className="mt-10 sm:mt-12"
             items={usp.map((u, i) => (
-              <div key={u.t} className="hairline-light flex h-full flex-col rounded-[28px] p-8">
+              <div key={u.t} className="hairline-light flex h-full flex-col rounded-[24px] p-6 sm:rounded-[28px] sm:p-8">
                 <p className="text-xs font-semibold tracking-[0.12em] text-accent">0{i + 1}</p>
-                <p className="mt-4 text-2xl font-semibold leading-tight tracking-tight">{u.t}</p>
+                <p className="mt-4 text-xl font-semibold leading-tight tracking-tight sm:text-2xl">{u.t}</p>
                 <p className="mt-3 text-[15px] leading-relaxed text-fg/70">{u.d}</p>
               </div>
             ))}
           />
-          <p aria-hidden className="mt-4 hidden text-center text-xs text-fg/40 lg:block">Drag to spin</p>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:sr-only">
+          <p aria-hidden className="mt-4 text-center text-xs text-fg/40">Drag to spin</p>
+          <ul className="sr-only">
             {usp.map((u, i) => (
               <Reveal as="li" key={u.t} delay={i * 0.06} className="hairline-light rounded-2xl p-6">
                 <p className="text-xs font-semibold tracking-[0.12em] text-accent">0{i + 1}</p>

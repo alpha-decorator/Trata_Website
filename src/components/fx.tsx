@@ -13,6 +13,7 @@ import {
 } from "framer-motion";
 import { useEffect, useId, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { MotionValue } from "framer-motion";
+import { useCompact } from "./useCompact";
 
 /*
   Section effects. Each one is used in one place, so every section moves in its own way:
@@ -36,7 +37,8 @@ import type { MotionValue } from "framer-motion";
     ScrollProgress header          a thin orange line shows how far down the page you are
     Jelly         card grids       the cards lean a little with the speed of the scroll, then settle
   (The three.js particle picture on How it works is its own file: ParticleImage.tsx.)
-  All of them stand still for visitors who ask for reduced motion, and the cursor ones only run with a mouse.
+  All of them stand still for visitors who ask for reduced motion.
+  Touch: every cursor effect also answers a finger (a tap or a drag), so phones get them too.
 */
 
 const isMouse = (e: { pointerType: string }) => e.pointerType === "mouse";
@@ -100,7 +102,8 @@ export function CursorReveal({ children, size = 230 }: { children: ReactNode; si
 
 type Particle = { x: number; y: number; vx: number; vy: number; tx: number; ty: number };
 
-export function ParticleText({ text, color, className = "" }: { text: string; color: string; className?: string }) {
+// With `count`, the figure first counts up from 1 as plain text, then the particles lock it in.
+export function ParticleText({ text, color, className = "", count = false }: { text: string; color: string; className?: string; count?: boolean }) {
   const wrap = useRef<HTMLSpanElement>(null);
   const real = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -123,7 +126,8 @@ export function ParticleText({ text, color, className = "" }: { text: string; co
     const mouse = { x: 0, y: 0, on: false };
 
     // sample the real text, letter by letter at its true position, into target points
-    const build = (scatter: boolean) => {
+    // spread: how far the dots start from their places (0 = already in place)
+    const build = (spread: number) => {
       const box = tx.getBoundingClientRect();
       const w = Math.ceil(box.width) + PAD * 2;
       const h = Math.ceil(box.height) + PAD * 2;
@@ -157,8 +161,8 @@ export function ParticleText({ text, color, className = "" }: { text: string; co
         for (let x = 0; x < w; x += GAP)
           if (data[(y * w + x) * 4 + 3] > 120) {
             const a = Math.random() * Math.PI * 2;
-            const d = 40 + Math.random() * 160;
-            next.push({ tx: x, ty: y, x: scatter ? x + Math.cos(a) * d : x, y: scatter ? y + Math.sin(a) * d * 0.6 : y, vx: 0, vy: 0 });
+            const d = (40 + Math.random() * 160) * spread;
+            next.push({ tx: x, ty: y, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.6, vx: 0, vy: 0 });
           }
       parts = next;
     };
@@ -199,8 +203,8 @@ export function ParticleText({ text, color, className = "" }: { text: string; co
       }
       raf = requestAnimationFrame(frame);
     };
-    const start = (scatter: boolean) => {
-      build(scatter);
+    const start = (spread: number) => {
+      build(spread);
       show(true);
       if (!running) {
         running = true;
@@ -208,15 +212,45 @@ export function ParticleText({ text, color, className = "" }: { text: string; co
       }
     };
 
-    // assemble once, when the number scrolls into view
+    // the count-up: from 1 to the figure, keeping its decimals or its Indian digit grouping
+    const num = count ? /\d[\d,]*(?:\.\d+)?/.exec(text) : null;
+    let counting = false;
+    let countRaf = 0;
+    const countUp = (done: () => void) => {
+      if (!num) return done();
+      const grouped = num[0].includes(",");
+      const target = Number(num[0].replace(/,/g, ""));
+      const decimals = (num[0].split(".")[1] || "").length;
+      const before = text.slice(0, num.index);
+      const after = text.slice(num.index + num[0].length);
+      const from = Math.min(1, target);
+      const fmt = (v: number) => (grouped ? Math.round(v).toLocaleString("en-IN") : v.toFixed(decimals));
+      counting = true;
+      tx.style.opacity = "1";
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const f = Math.min(1, (now - t0) / 1600);
+        const eased = 1 - Math.pow(1 - f, 4);
+        tx.textContent = f < 1 ? before + fmt(from + (target - from) * eased) + after : text;
+        if (f < 1) countRaf = requestAnimationFrame(step);
+        else {
+          counting = false;
+          done();
+        }
+      };
+      countRaf = requestAnimationFrame(step);
+    };
+
+    // once, when the number scrolls into view: count up (if asked), then assemble from particles
     tx.style.opacity = "0";
+    if (num) tx.textContent = text.slice(0, num.index) + (Number(num[0].replace(/,/g, "")) < 1 ? "0" : "1") + text.slice(num.index + num[0].length);
     let seen = false;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting || seen) return;
         seen = true;
         io.disconnect();
-        document.fonts.ready.then(() => start(true));
+        document.fonts.ready.then(() => countUp(() => start(num ? 0.3 : 1)));
       },
       { threshold: 0.6 },
     );
@@ -224,28 +258,43 @@ export function ParticleText({ text, color, className = "" }: { text: string; co
 
     // under a mouse, the number breaks apart around the cursor
     const move = (e: PointerEvent) => {
-      if (!isMouse(e) || !seen) return;
+      if (!seen || counting) return;
       const b = cv.getBoundingClientRect();
       mouse.x = e.clientX - b.left;
       mouse.y = e.clientY - b.top;
       if (!mouse.on) {
         mouse.on = true;
-        start(false);
+        start(0);
       }
     };
     const leave = () => {
       mouse.on = false;
     };
+    // a finger: a tap or a drag scatters the number, and it reforms shortly after the finger lifts
+    let release = 0;
+    const touch = (e: PointerEvent) => {
+      if (isMouse(e)) return;
+      move(e);
+      clearTimeout(release);
+      release = window.setTimeout(leave, 650);
+    };
     el.addEventListener("pointermove", move);
+    el.addEventListener("pointerdown", touch);
+    el.addEventListener("pointermove", touch);
     el.addEventListener("pointerleave", leave);
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(countRaf);
+      clearTimeout(release);
       el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerdown", touch);
+      el.removeEventListener("pointermove", touch);
       el.removeEventListener("pointerleave", leave);
       tx.style.opacity = "";
+      tx.textContent = text;
     };
-  }, [text, color]);
+  }, [text, color, count]);
 
   return (
     <span ref={wrap} className="relative inline-block">
@@ -293,10 +342,17 @@ export function Tilt({ children, className }: { children: ReactNode; className?:
       className={className}
       style={{ rotateX: rx, rotateY: ry, scale: s, transformPerspective: 900 }}
       onPointerMove={(e) => {
-        if (!isMouse(e)) return;
         const { u, v } = at(e);
         rx.set(-v * 9);
         ry.set(u * 11);
+      }}
+      onPointerUp={() => {
+        rx.set(0);
+        ry.set(0);
+      }}
+      onPointerCancel={() => {
+        rx.set(0);
+        ry.set(0);
       }}
       onPointerLeave={() => {
         rx.set(0);
@@ -344,7 +400,6 @@ export function Flip3D({ children, className, amount = 1 }: { children: ReactNod
       className={className}
       style={{ perspective: 1100 }}
       onPointerMove={(e) => {
-        if (!isMouse(e)) return;
         const b = e.currentTarget.getBoundingClientRect();
         mx.set(((e.clientX - b.left) / b.width - 0.5) * 26);
         my.set(-((e.clientY - b.top) / b.height - 0.5) * 16);
@@ -363,9 +418,11 @@ export function Flip3D({ children, className, amount = 1 }: { children: ReactNod
 
 export function Cylinder({ items, panel = 340, height = 260, className = "" }: { items: ReactNode[]; panel?: number; height?: number; className?: string }) {
   const reduce = useReducedMotion();
+  const compact = useCompact();
+  if (compact) panel = Math.min(panel, 250);
   const n = items.length;
   const step = 360 / n;
-  const radius = Math.round(panel / 2 / Math.tan(Math.PI / n)) + 36;
+  const radius = Math.round(panel / 2 / Math.tan(Math.PI / n)) + (compact ? 22 : 36);
   const rot = useMotionValue(0);
   const state = useRef({ drag: false, hover: false, lastX: 0, v: 0 });
 
@@ -386,7 +443,7 @@ export function Cylinder({ items, panel = 340, height = 260, className = "" }: {
     <div
       aria-hidden
       className={`relative cursor-grab touch-pan-y select-none active:cursor-grabbing ${className}`}
-      style={{ height, perspective: 2000 }}
+      style={{ height, perspective: compact ? 1100 : 2000 }}
       onPointerEnter={() => {
         state.current.hover = true;
       }}
@@ -468,17 +525,18 @@ export function Flythrough({ items, className = "" }: { items: ReactNode[]; clas
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
   const bar = useTransform(p, [0, 1], ["0%", "100%"]);
+  const compact = useCompact();
   if (reduce)
     return (
-      <div ref={ref} className={`mx-auto grid max-w-6xl grid-cols-3 gap-4 ${className}`}>
+      <div ref={ref} className={`mx-auto grid max-w-6xl gap-4 px-5 pb-10 sm:grid-cols-2 lg:grid-cols-3 ${className}`}>
         {items}
       </div>
     );
   return (
     <div ref={ref} className={className} style={{ height: `${items.length * 46 + 100}vh` }}>
-      <div className="sticky top-12 h-[calc(100vh-3rem)] overflow-hidden" style={{ perspective: 1100 }}>
+      <div className="sticky top-12 h-[calc(100svh-3rem)] overflow-hidden" style={{ perspective: 1100 }}>
         {items.map((it, i) => (
-          <FlyCard key={i} i={i} n={items.length} p={p}>
+          <FlyCard key={i} i={i} n={items.length} p={p} spread={compact ? 0 : 15}>
             {it}
           </FlyCard>
         ))}
@@ -490,16 +548,21 @@ export function Flythrough({ items, className = "" }: { items: ReactNode[]; clas
   );
 }
 
-function FlyCard({ i, n, p, children }: { i: number; n: number; p: MotionValue<number>; children: ReactNode }) {
+function FlyCard({ i, n, p, spread, children }: { i: number; n: number; p: MotionValue<number>; spread: number; children: ReactNode }) {
   // z is 0 when it is this card's turn, negative while it is still ahead, positive once it has passed
   const z = useTransform(p, (v) => (v * (n - 1) - i) * FLY_GAP);
-  const opacity = useTransform(z, [-FLY_GAP * 3.2, -FLY_GAP * 1.4, -FLY_GAP * 0.35, 0, 380, 760], [0, 0.22, 0.6, 1, 1, 0]);
+  // on a phone the cards sit one behind another, so a card stays hidden until it is nearly up
+  const opacity = useTransform(
+    z,
+    spread ? [-FLY_GAP * 3.2, -FLY_GAP * 1.4, -FLY_GAP * 0.35, 0, 380, 760] : [-FLY_GAP * 3.2, -FLY_GAP * 0.75, -FLY_GAP * 0.3, 0, 300, 520],
+    spread ? [0, 0.22, 0.6, 1, 1, 0] : [0, 0, 1, 1, 1, 0],
+  );
   const side = i % 2 ? 1 : -1;
   return (
     <motion.div
-      className="absolute top-1/2 w-[min(34rem,70vw)]"
+      className="absolute top-1/2 w-[min(34rem,86vw)]"
       // nearer cards must paint over farther ones (siblings paint in DOM order, not by depth)
-      style={{ left: `calc(50% + ${side * 15}%)`, x: "-50%", y: "-50%", z, opacity, zIndex: n - i }}
+      style={{ left: `calc(50% + ${side * spread}%)`, x: "-50%", y: "-50%", z, opacity, zIndex: n - i }}
     >
       {children}
     </motion.div>
@@ -777,7 +840,19 @@ export function RoadCar({ className = "", drive = true }: { className?: string; 
       <circle cx="27" cy="13.8" r="1.2" fill="#d2d2d7" />
     </svg>
   );
-  if (!drive) return <span className={className}>{car}</span>;
+  if (!drive)
+    return (
+      <motion.span
+        aria-hidden
+        className={className}
+        initial={reduce ? false : { x: 150, opacity: 0 }}
+        whileInView={{ x: 0, opacity: 1 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 1.6, delay: 0.3, ease: [0.3, 0, 0.15, 1] }}
+      >
+        {car}
+      </motion.span>
+    );
   // the wrapper spans the stretch of road to cover; the car runs from its start to its end and parks
   return (
     <span aria-hidden className={`pointer-events-none ${className}`}>
@@ -868,11 +943,36 @@ export function FluidCursor({ size = 150 }: { size?: number }) {
       inside = false;
       r.set(0);
     };
+    // a finger: the blob follows it while it is on the screen, also during a scroll
+    const finger = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      if (!inside) {
+        inside = true;
+        x1.jump(t.clientX);
+        y1.jump(t.clientY);
+        x2.jump(t.clientX);
+        y2.jump(t.clientY);
+      }
+      x1.set(t.clientX);
+      y1.set(t.clientY);
+      x2.set(t.clientX);
+      y2.set(t.clientY);
+      r.set((e.target as Element | null)?.closest?.(FLUID_OFF) ? 0 : size * 0.85);
+    };
     document.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
+    document.addEventListener("touchstart", finger, { passive: true });
+    document.addEventListener("touchmove", finger, { passive: true });
+    document.addEventListener("touchend", leave, { passive: true });
+    document.addEventListener("touchcancel", leave, { passive: true });
     return () => {
       document.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
+      document.removeEventListener("touchstart", finger);
+      document.removeEventListener("touchmove", finger);
+      document.removeEventListener("touchend", leave);
+      document.removeEventListener("touchcancel", leave);
     };
   }, [reduce, size, x1, y1, x2, y2, r]);
 

@@ -42,7 +42,15 @@ export default function HowItWorksPage() {
         accent="in seven steps."
         lede="Watch a crash being detected, the location link going out first, help moving in parallel and the cab handing over to the ambulance. Pause it, step through it, or change the vehicle and where it gets hit."
         aside={
-          <ParticleImage src="/detect/sensor-car.png" width={1220} height={690} alt="Concept render of a car with TRATA sensor points" />
+          <ParticleImage
+            src="/detect/sensor-car-clean.png"
+            width={1220}
+            height={690}
+            alt="Concept render of a car with TRATA sensor points"
+            // the six sensor boxes in the render, which light up when the car is hit
+            hot="270,290;190,425;480,345;695,405;905,325;1080,150"
+            hotRadius={34}
+          />
         }
       />
 

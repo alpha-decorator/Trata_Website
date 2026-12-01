@@ -24,7 +24,7 @@ export default function ProblemPage() {
             {headlineStats.map((s, i) => (
               <Reveal key={s.label} delay={i * 0.08} className="border-b border-fg/[0.07] p-8 last:border-b-0 md:border-b-0 md:p-10">
                 <dd className="headline tabular text-5xl md:text-6xl">
-                  <ParticleText text={s.value} color={i === 2 ? "#f39200" : "var(--fx-ink)"} className={i === 2 ? "text-gradient-orange-deep" : ""} />
+                  <ParticleText count text={s.value} color={i === 2 ? "#f39200" : "var(--fx-ink)"} className={i === 2 ? "text-gradient-orange-deep" : ""} />
                 </dd>
                 <dt className="mt-3 text-[15px] text-fg/60">{s.label}</dt>
               </Reveal>
@@ -49,20 +49,19 @@ export default function ProblemPage() {
       {/* the gaps */}
       {/* wide screens: scrolling flies the camera through the seven gaps, one at a time */}
       <Flythrough
-        className="hidden lg:block"
         items={gaps.map((g) => (
-          <div key={g.n} className="hairline-light rounded-[28px] p-10 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)]!">
+          <div key={g.n} className="hairline-light rounded-[24px] p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)]! sm:rounded-[28px] sm:p-10">
             <p className="text-sm font-semibold tracking-[0.12em] text-brand-red">GAP {g.n}</p>
-            <h3 className="headline mt-4 text-4xl">{g.title}</h3>
-            <p className="mt-4 text-lg leading-relaxed text-fg/65">{g.body}</p>
+            <h3 className="headline mt-3 text-2xl sm:mt-4 sm:text-4xl">{g.title}</h3>
+            <p className="mt-3 text-base leading-relaxed text-fg/65 sm:mt-4 sm:text-lg">{g.body}</p>
           </div>
         ))}
       />
-      <p className="mx-auto hidden max-w-6xl px-5 pb-24 text-[15px] text-fg/55 lg:block">
+      <p className="mx-auto max-w-6xl px-5 pb-24 text-[15px] text-fg/55">
         The seven gaps come from our discovery plan. Each is still to be validated in interviews.
       </p>
 
-      <section className="px-5 pb-24 pt-10 lg:sr-only">
+      <section className="sr-only">
         <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {gaps.map((g, i) => (
             <Reveal key={g.n} delay={(i % 3) * 0.06} className="hairline-light rounded-2xl p-5">
