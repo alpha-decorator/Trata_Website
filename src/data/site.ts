@@ -144,12 +144,6 @@ export const usp = [
   { t: "Offline-first", d: "Logs after power loss, sends when a route appears." },
 ];
 
-export const stillToProve = [
-  "Detection accuracy on Indian roads",
-  "Alert delivery in weak coverage",
-  "Real response-time gain",
-];
-
 export const roadmap = [
   { n: 1, name: "Ideation", link: { href: "/how-it-works/", label: "See how it works" }, items: ["Problem and concept defined", "Early architecture planned"], status: "done" },
   { n: 2, name: "Customer discovery", link: { href: "/discovery/", label: "Open discovery" }, items: ["Interviews, Fieldnotes analysis", "Segment, buyer, problem"], status: "now" },

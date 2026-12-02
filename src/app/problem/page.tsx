@@ -50,10 +50,17 @@ export default function ProblemPage() {
       {/* wide screens: scrolling flies the camera through the seven gaps, one at a time */}
       <Flythrough
         items={gaps.map((g) => (
-          <div key={g.n} className="hairline-light rounded-[24px] p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)]! sm:rounded-3xl sm:p-10">
-            <p className="text-sm font-semibold tracking-[0.12em] text-brand-red">GAP {g.n}</p>
-            <h3 className="headline mt-3 text-2xl sm:mt-4 sm:text-4xl">{g.title}</h3>
-            <p className="mt-3 text-base leading-relaxed text-fg/65 sm:mt-4 sm:text-lg">{g.body}</p>
+          // Set like a numbered plate in a printed report: the number stands large and solid behind
+          // a sheet of frosted glass, which overlaps its lower half; the words sit on the glass, clear of it.
+          <div key={g.n} className="relative pt-[4.2rem] sm:pt-[6.5rem]">
+            <span aria-hidden className="headline tabular absolute left-5 top-0 select-none text-[5.75rem] leading-none text-accent sm:left-9 sm:text-[8.75rem]">
+              {g.n}
+            </span>
+            <div className="gap-card relative rounded-[22px] px-7 pb-8 pt-[2.4rem] sm:rounded-[28px] sm:px-11 sm:pb-11 sm:pt-[3.2rem]">
+              <span className="sr-only">Gap {g.n}. </span>
+              <h3 className="headline text-[1.7rem] leading-[1.1] sm:text-[2.5rem]">{g.title}</h3>
+              <p className="mt-4 max-w-[30rem] text-base leading-relaxed text-fg/65 sm:text-lg">{g.body}</p>
+            </div>
           </div>
         ))}
       />

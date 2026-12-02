@@ -77,3 +77,22 @@ export function Stage3D({ children, className = "" }: { children: ReactNode; cla
     </div>
   );
 }
+
+// A hairline that fills to a fraction when it scrolls into view: progress stated quietly,
+// in place of chunky segmented bars.
+export function ProgressLine({ value, tone = "var(--accent)", label }: { value: number; tone?: string; label: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <span role="img" aria-label={label} className="relative block h-px w-full bg-fg/[0.12]">
+      <motion.span
+        className="absolute left-0 top-[-0.5px] block h-[2px] w-full origin-left rounded-full"
+        style={{ background: tone }}
+        initial={reduce ? false : { scaleX: 0 }}
+        whileInView={{ scaleX: value }}
+        animate={reduce ? { scaleX: value } : undefined}
+        viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 1.3, ease: EASE, delay: 0.15 }}
+      />
+    </span>
+  );
+}

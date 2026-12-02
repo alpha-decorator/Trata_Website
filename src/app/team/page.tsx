@@ -71,7 +71,7 @@ export default function TeamPage() {
                 <article className="hairline-light group h-full overflow-hidden rounded-2xl">
                   <div className="bg-gradient-to-b from-fg/[0.05] to-transparent p-5 pb-1">
                     <div className="relative mx-auto aspect-square w-full max-w-[112px] overflow-hidden rounded-full ring-1 ring-fg/5">
-                      <Image src={p.photo} alt={p.name} fill sizes="112px" className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <Image src={p.photo} alt={p.name} fill sizes="112px" className="object-cover" />
                     </div>
                   </div>
                   <div className="p-4 text-center">

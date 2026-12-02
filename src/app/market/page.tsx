@@ -2,7 +2,7 @@ import MarketStack from "@/components/MarketStack";
 import Reveal from "@/components/Reveal";
 import { Cylinder, ParticleText } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
-import { competitors, market, stillToProve, usp } from "@/data/site";
+import { competitors, market, usp } from "@/data/site";
 
 export const metadata = { title: "Market" };
 
@@ -196,17 +196,6 @@ export default function MarketPage() {
               </Reveal>
             ))}
           </ul>
-          <Reveal>
-            <div className="mt-6 rounded-2xl border border-dashed border-fg/30 p-6">
-              <p className="eyebrow text-fg/55">Still to prove</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {stillToProve.map((s) => (
-                  <li key={s} className="rounded-full bg-surface px-4 py-1.5 text-sm ring-1 ring-fg/10">{s}</li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs text-fg/55">Design intent, to be validated.</p>
-            </div>
-          </Reveal>
         </section>
 
       </div>

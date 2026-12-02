@@ -328,7 +328,8 @@ export function ClipReveal({ children, className, delay = 0 }: { children: React
     <motion.div
       className={className}
       initial={{ clipPath: "inset(16% 12% 16% 12% round 44px)", opacity: 0.3, scale: 1.04 }}
-      whileInView={{ clipPath: "inset(0% 0% 0% 0% round 28px)", opacity: 1, scale: 1 }}
+      // ends well outside the box, so a card inside keeps its shadow and can stand forward without being cut
+      whileInView={{ clipPath: "inset(-45% -12% -45% -12% round 28px)", opacity: 1, scale: 1 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 1.1, delay, ease: [0.7, 0, 0.2, 1] }}
     >
@@ -536,8 +537,8 @@ export function Flythrough({ items, className = "" }: { items: ReactNode[]; clas
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
-  const bar = useTransform(p, [0, 1], ["0%", "100%"]);
+  // a soft, slightly heavy spring: the camera glides and settles instead of tracking every scroll tick
+  const p = useSpring(scrollYProgress, { stiffness: 55, damping: 20, mass: 0.9 });
   const compact = useCompact();
   if (reduce)
     return (
@@ -549,13 +550,12 @@ export function Flythrough({ items, className = "" }: { items: ReactNode[]; clas
     <div ref={ref} className={className} style={{ height: `${items.length * 46 + 100}vh` }}>
       <div className="sticky top-12 h-[calc(100svh-3rem)] overflow-hidden" style={{ perspective: 1100 }}>
         {items.map((it, i) => (
-          <FlyCard key={i} i={i} n={items.length} p={p} spread={compact ? 0 : 15}>
+          // the key includes the layout, so a card is rebuilt when the screen turns out to be a phone:
+          // its motion (focus, fade) is worked out once from `spread` and would otherwise keep the laptop values
+          <FlyCard key={`${i}-${compact ? "phone" : "wide"}`} i={i} n={items.length} p={p} spread={compact ? 0 : 15}>
             {it}
           </FlyCard>
         ))}
-        <div className="absolute bottom-8 left-1/2 h-[3px] w-40 -translate-x-1/2 overflow-hidden rounded-full bg-fg/10">
-          <motion.div className="h-full rounded-full bg-fg/60" style={{ width: bar }} />
-        </div>
       </div>
     </div>
   );
@@ -565,17 +565,27 @@ function FlyCard({ i, n, p, spread, children }: { i: number; n: number; p: Motio
   // z is 0 when it is this card's turn, negative while it is still ahead, positive once it has passed
   const z = useTransform(p, (v) => (v * (n - 1) - i) * FLY_GAP);
   // on a phone the cards sit one behind another, so a card stays hidden until it is nearly up
+  // Depth of field, like a camera: the card in front is sharp; the next one waits behind it, dim and
+  // out of focus, and comes into focus as it arrives. The one leaving fades quickly as it comes at
+  // the camera, before it grows large.
+  // On a phone the cards sit one behind another and blur is costly, so there the next card stays
+  // hidden until it is nearly up, and nothing is blurred.
   const opacity = useTransform(
     z,
-    spread ? [-FLY_GAP * 3.2, -FLY_GAP * 1.4, -FLY_GAP * 0.35, 0, 380, 760] : [-FLY_GAP * 3.2, -FLY_GAP * 0.75, -FLY_GAP * 0.3, 0, 300, 520],
-    spread ? [0, 0.22, 0.6, 1, 1, 0] : [0, 0, 1, 1, 1, 0],
+    spread ? [-FLY_GAP * 1.9, -FLY_GAP, -FLY_GAP * 0.25, 0, 150, 400] : [-FLY_GAP * 0.92, -FLY_GAP * 0.5, -FLY_GAP * 0.12, 0, 150, 400],
+    spread ? [0, 0.5, 1, 1, 1, 0] : [0, 0.35, 1, 1, 1, 0],
   );
+  const soft = useTransform(z, [-FLY_GAP * 1.6, -FLY_GAP, -FLY_GAP * 0.2, 0, 150, 400], spread ? [14, 9, 0, 0, 0, 7] : [0, 0, 0, 0, 0, 0]);
+  const filter = useMotionTemplate`blur(${soft}px)`;
   const side = i % 2 ? 1 : -1;
+  // a card arrives turned a little toward the middle and from slightly below, then squares up
+  const rotateY = useTransform(z, [-FLY_GAP * 1.5, 0, 500], [side * -9 * (spread ? 1 : 0), 0, side * 5 * (spread ? 1 : 0)]);
+  const lift = useTransform(z, [-FLY_GAP * 1.5, 0], [34, 0], { clamp: true });
   return (
     <motion.div
       className="absolute top-1/2 w-[min(34rem,86vw)]"
       // nearer cards must paint over farther ones (siblings paint in DOM order, not by depth)
-      style={{ left: `calc(50% + ${side * spread}%)`, x: "-50%", y: "-50%", z, opacity, zIndex: n - i }}
+      style={{ left: `calc(50% + ${side * spread}%)`, x: "-50%", y: "-50%", z, opacity, rotateY, translateY: lift, zIndex: n - i, ...(spread ? { filter } : {}) }}
     >
       {children}
     </motion.div>
@@ -801,17 +811,19 @@ export function AgentBuild({ children, className = "", delay = 0, as = "div" }: 
   return (
     <Tag
       className={`relative ${className}`}
-      initial={{ opacity: 0, scale: 0.98 }}
-      whileInView={{ opacity: 1, scale: 1 }}
+      // Only this outer box is watched for coming into view, and the parts inside follow it.
+      // The inner box starts fully clipped away, and a fully clipped box can count as not visible,
+      // so if it watched for itself it might never be written in.
+      initial="hide"
+      whileInView="show"
       viewport={{ once: true, margin: "-70px" }}
+      variants={{ hide: { opacity: 0, scale: 0.98 }, show: { opacity: 1, scale: 1 } }}
       transition={{ duration: 0.3, delay }}
     >
       {/* the content is written in from the top down; the negative insets keep anything that pokes out of the card */}
       <motion.div
         className="h-full"
-        initial={{ clipPath: "inset(-24px -24px 100% -24px)" }}
-        whileInView={{ clipPath: "inset(-24px -24px -24px -24px)" }}
-        viewport={{ once: true, margin: "-70px" }}
+        variants={{ hide: { clipPath: "inset(-24px -24px 100% -24px)" }, show: { clipPath: "inset(-24px -24px -24px -24px)" } }}
         transition={{ duration: BUILD_S, delay: delay + 0.2, ease: "linear" }}
       >
         {children}
@@ -820,9 +832,10 @@ export function AgentBuild({ children, className = "", delay = 0, as = "div" }: 
       <motion.span
         aria-hidden
         className="pointer-events-none absolute z-10"
-        initial={{ opacity: 0, top: "0%", left: "6%" }}
-        whileInView={{ opacity: [0, 1, 1, 1, 1, 0], top: ["0%", "22%", "44%", "66%", "100%", "100%"], left: ["6%", "78%", "14%", "70%", "40%", "46%"] }}
-        viewport={{ once: true, margin: "-70px" }}
+        variants={{
+          hide: { opacity: 0, top: "0%", left: "6%" },
+          show: { opacity: [0, 1, 1, 1, 1, 0], top: ["0%", "22%", "44%", "66%", "100%", "100%"], left: ["6%", "78%", "14%", "70%", "40%", "46%"] },
+        }}
         transition={{ duration: BUILD_S + 0.35, delay: delay + 0.2, ease: "easeInOut", times: [0, 0.2, 0.42, 0.64, 0.9, 1] }}
       >
         <svg viewBox="0 0 16 16" className="h-4 w-4 drop-shadow" aria-hidden>

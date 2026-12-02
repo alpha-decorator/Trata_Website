@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import { ProgressLine } from "@/components/motion-extras";
 import { Jelly, ParticleText, RoadCar } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import { expansion, interviewTargets, mustLearn, roadmap } from "@/data/site";
@@ -88,7 +89,7 @@ export default function RoadmapPage() {
                 {/* on a phone the rail is a list, so the car is simply parked at the current phase */}
                 {r.status === "now" && <RoadCar drive={false} className="absolute left-[58px] top-[14px] lg:hidden" />}
                 <article
-                  className={`relative mt-5 h-[calc(100%-4.25rem)] rounded-2xl border p-5 transition-colors ${"link" in r ? "hover:border-brand-amber/60" : ""} ${
+                  className={`relative mt-5 h-[calc(100%-4.25rem)] rounded-2xl border p-5 transition-colors ${r.status === "done" || r.status === "now" ? "card-forward" : ""} ${"link" in r ? "hover:border-brand-amber/60" : ""} ${
                     r.status === "now"
                       ? "relative border-brand-orange/60 bg-brand-orange/[0.08]"
                       : r.status === "done"
@@ -137,59 +138,58 @@ export default function RoadmapPage() {
         <div className="mx-auto max-w-6xl">
           <SectionHeader eyebrow="Where we are now" title="Two tracks, running together." />
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            {/* discovery track */}
-            <Reveal className="hairline rounded-3xl p-6">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold">Customer discovery</h3>
-                <span className="rounded-full bg-brand-orange px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-black">Now</span>
-              </div>
-              <p className="mt-2 text-sm text-fg/55">Round one interview targets</p>
-              <dl className="mt-6 grid gap-2 sm:grid-cols-3 sm:gap-3">
-                {interviewTargets.map((t) => (
-                  <div key={t.who} className="flex items-baseline gap-4 rounded-2xl bg-fg/[0.04] p-4 sm:block">
-                    <dd className="tabular w-16 shrink-0 text-2xl font-semibold sm:w-auto">
-                      <ParticleText text={t.range} color="var(--fx-ink)" />
-                    </dd>
-                    <dt className="text-[13px] leading-snug text-fg/55 sm:mt-1 sm:text-xs">{t.who}</dt>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-6 text-sm text-fg/55">What we must learn</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {mustLearn.map((m) => (
-                  <li key={m} className="rounded-full border border-fg/15 px-3 py-1.5 text-sm">{m}</li>
-                ))}
-              </ul>
-              <Link href="/discovery/" className="mt-8 inline-block text-[17px] text-link hover:underline">
-                How we run discovery ›
-              </Link>
-            </Reveal>
-
-            {/* prototype track */}
-            <Reveal delay={0.1} className="hairline rounded-3xl p-6">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold">Prototype groundwork · Detect</h3>
-                <span className="rounded-full border border-fg/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg/70">In progress</span>
-              </div>
-              <p className="mt-2 text-sm text-fg/55">Cars first for the prototype; two-wheelers follow.</p>
-              <ul className="mt-6 space-y-4">
-                {workstreams.map((w) => (
-                  <li key={w.t} className="rounded-2xl bg-fg/[0.04] p-4">
-                    <div className="flex items-center justify-between gap-4">
-                      <p className="font-semibold">{w.t}</p>
-                      <Segments state={w.state} filled={w.filled} />
+          {/* One sheet, two columns. Few words, set large: a title, where it stands, the figures or the
+              three workstreams, one link. No small labels, numbering or sub-captions. */}
+          <Reveal className="hairline mt-12 overflow-hidden rounded-3xl">
+            <div className="grid divide-y divide-fg/[0.08] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+              {/* discovery track */}
+              <div className="flex flex-col p-7 md:p-11">
+                <h3 className="headline text-[1.75rem] leading-tight md:text-4xl">Customer discovery</h3>
+                <p className="mt-3 text-[17px] text-fg/60">
+                  <span className="font-medium text-accent">Now.</span> Round one interview targets.
+                </p>
+                <dl className="mt-9 space-y-5 border-t border-fg/[0.08] pt-7">
+                  {interviewTargets.map((t) => (
+                    <div key={t.who} className="grid grid-cols-[6.2rem_1fr] items-baseline gap-4 sm:grid-cols-[8.5rem_1fr]">
+                      <dd className="headline tabular text-3xl md:text-[2.6rem]">
+                        <ParticleText text={t.range} color="var(--fx-ink)" />
+                      </dd>
+                      <dt className="text-[17px] leading-snug text-fg/70">{t.who}</dt>
                     </div>
-                    <p className="mt-1 text-xs text-fg/50">{w.d}</p>
-                    <p className={`mt-2 text-sm ${w.state === "done" ? "text-[#1f8a5c] dark:text-[#7ee2b8]" : "text-sub"}`}>{w.note}</p>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/detect/" className="mt-8 inline-block text-[17px] text-link hover:underline">
-                Inside detection ›
-              </Link>
-            </Reveal>
-          </div>
+                  ))}
+                </dl>
+                <div className="mt-9 border-t border-fg/[0.08] pt-7">
+                  <h4 className="text-[17px] font-semibold tracking-tight">What we must learn</h4>
+                  <p className="mt-2 text-[17px] leading-relaxed text-fg/70">{mustLearn.join(" · ")}</p>
+                </div>
+                <Link href="/discovery/" className="mt-auto inline-block pt-9 text-[17px] text-link hover:underline">
+                  How we run discovery ›
+                </Link>
+              </div>
+
+              {/* prototype track */}
+              <div className="flex flex-col p-7 md:p-11">
+                <h3 className="headline text-[1.75rem] leading-tight md:text-4xl">Prototype groundwork</h3>
+                <p className="mt-3 text-[17px] text-fg/60">
+                  <span className="font-medium text-fg">In progress.</span> Cars first for the prototype; two-wheelers follow.
+                </p>
+                <ul className="mt-9 border-t border-fg/[0.08]">
+                  {workstreams.map((w) => (
+                    <li key={w.t} className="border-b border-fg/[0.08] py-6 last:border-b-0">
+                      <p className="text-xl font-semibold tracking-tight md:text-2xl">{w.t}</p>
+                      <p className={`mt-1.5 text-[17px] leading-snug ${w.state === "done" ? "text-[var(--ok)]" : "text-fg/70"}`}>{w.note}</p>
+                      <span className="mt-5 block">
+                        <ProgressLine value={w.filled / 3} tone={w.state === "done" ? "var(--ok)" : "var(--accent)"} label={w.state === "done" ? "Done" : "In progress"} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/detect/" className="mt-auto inline-block pt-9 text-[17px] text-link hover:underline">
+                  Inside detection ›
+                </Link>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -258,12 +258,3 @@ function Node({ status, n }: { status: "done" | "now" | "next" | "later"; n: num
   );
 }
 
-function Segments({ state, filled }: { state: "done" | "active"; filled: number }) {
-  return (
-    <span className="flex gap-1" aria-label={state === "done" ? "Done" : "In progress"}>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className={`h-1.5 w-6 rounded-full ${i < filled ? (state === "done" ? "bg-[#2ea876] dark:bg-[#7ee2b8]" : "bg-brand-amber") : "bg-fg/15"}`} />
-      ))}
-    </span>
-  );
-}
