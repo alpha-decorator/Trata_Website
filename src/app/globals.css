@@ -718,3 +718,50 @@ article.hairline-light:has(a[href]):active,
   .gap-card { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, transparent) 0%, color-mix(in srgb, var(--surface) 94%, transparent) 40%, color-mix(in srgb, var(--surface) 96%, transparent) 100%); }
   .reveal { filter: none !important; }
 }
+
+/* Home: the one large button that opens the walkthrough. A band of light crosses it every few
+   seconds so the eye lands on it; still for reduced motion. */
+.walk-btn {
+  /* the same motion as the link cards (see .hairline above): a little forward at rest, further
+     forward under a mouse, on the cards' own ease */
+  transform: translateY(-3px) scale(1.012);
+  box-shadow: 0 26px 48px -28px color-mix(in srgb, var(--fg) 55%, transparent);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.4s ease;
+  will-change: transform;
+}
+.walk-btn-mark { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (hover: hover) {
+  .walk-btn:hover {
+    transform: translateY(-8px) scale(1.04);
+    box-shadow: 0 44px 70px -34px color-mix(in srgb, var(--fg) 65%, transparent);
+  }
+}
+.walk-btn:focus-visible {
+  transform: translateY(-8px) scale(1.04);
+  box-shadow: 0 44px 70px -34px color-mix(in srgb, var(--fg) 65%, transparent);
+}
+/* clicked or tapped: it comes furthest forward (the user asked for this; it must not sink) */
+.walk-btn:active {
+  transform: translateY(-11px) scale(1.08);
+  box-shadow: 0 54px 80px -36px color-mix(in srgb, var(--fg) 70%, transparent);
+  transition-duration: 0.3s;
+}
+.walk-btn:active .walk-btn-mark { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) {
+  .walk-btn, .walk-btn-mark { transition: background-color 0.4s ease; }
+  .walk-btn, .walk-btn:hover, .walk-btn:focus-visible, .walk-btn:active, .walk-btn:active .walk-btn-mark { transform: none; }
+}
+.walk-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--cta-ink, #fff) 28%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: walk-btn-sweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes walk-btn-sweep {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) { .walk-btn::after { animation: none; } }
