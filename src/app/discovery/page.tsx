@@ -86,7 +86,7 @@ export default function DiscoveryPage() {
                   <i className="h-3 w-3 rounded-full bg-[#febc2e]" />
                   <i className="h-3 w-3 rounded-full bg-[#28c840]" />
                 </span>
-                <span className="flex-1 truncate rounded-md bg-surface px-3 py-1 text-center text-xs text-fg/50 ring-1 ring-fg/[0.06]">
+                <span className="flex-1 truncate rounded-md bg-surface px-3 py-1 text-center text-[13px] text-fg/55 ring-1 ring-fg/[0.06]">
                   fieldnote-eosin-tau.vercel.app
                 </span>
               </div>
@@ -100,7 +100,7 @@ export default function DiscoveryPage() {
                   <div className="mt-8">
                     <Button href={FIELDNOTES_URL} label="Open Fieldnotes ↗" external />
                   </div>
-                  <p className="mt-4 text-xs text-fg/50">Sign-in required. The screens above show the tool with example customers, not findings.</p>
+                  <p className="mt-4 text-sm text-fg/55">Sign-in required. The screens above show the tool with example customers, not findings.</p>
                 </div>
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {fieldnotesFeatures.map((f) => (

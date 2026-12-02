@@ -129,7 +129,7 @@ export default function IntelligenceCore() {
           <span className="text-sm font-bold tracking-[0.15em] text-[#1a0b02]">
             TRATA
             <br />
-            <span className="text-[10px] tracking-[0.12em] opacity-75">INTELLIGENCE</span>
+            <span className="text-[11px] tracking-[0.1em] opacity-80">INTELLIGENCE</span>
           </span>
         </div>
         <ul className="grid grid-cols-2 gap-2">
@@ -149,7 +149,7 @@ export default function IntelligenceCore() {
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-center font-mono text-[11px] text-sub/70">
+      <p className="mt-6 text-center text-sm text-sub/80">
         In development · victim state is a probable estimate, not a medical diagnosis
       </p>
     </div>

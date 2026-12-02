@@ -260,7 +260,6 @@ export default function ExplodedBox() {
             })}
           </svg>
         </Flip3D>
-        <p className="mt-2 text-center font-mono text-[11px] text-sub/60">Exploded view · illustration, not to scale</p>
       </div>
 
       <ol className="space-y-2">
@@ -276,7 +275,6 @@ export default function ExplodedBox() {
                 active === l.n ? "border-brand-orange/70 bg-brand-orange/10" : "border-sub/18 bg-page/60 hover:border-sub/40"
               }`}
             >
-              <span className={`font-mono text-xs ${active === l.n ? "text-accent" : "text-sub"}`}>L{l.n}</span>
               <span>
                 <span className="block font-semibold text-fg">{l.t}</span>
                 <span className="block text-sm text-fg/65">{l.d}</span>

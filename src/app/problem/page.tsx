@@ -30,7 +30,7 @@ export default function ProblemPage() {
               </Reveal>
             ))}
           </dl>
-          <p className="mt-4 text-xs text-fg/50">Source: {statsSource}</p>
+          <p className="mt-4 text-sm text-fg/50">Source: {statsSource}</p>
         </div>
       </section>
 
@@ -40,7 +40,7 @@ export default function ProblemPage() {
           <SectionHeader
             eyebrow="Crash to care"
             title="Seven possible gaps."
-            lede="Between the crash and the hospital, help can stall at seven points. Each is a hypothesis we are testing in interviews."
+            lede="Between the crash and the hospital, help can stall at seven points."
           />
           <RoadDiagram />
         </div>
@@ -64,9 +64,7 @@ export default function ProblemPage() {
           </div>
         ))}
       />
-      <p className="mx-auto max-w-6xl px-5 pb-24 text-[15px] text-fg/55">
-        The seven gaps come from our discovery plan. Each is still to be validated in interviews.
-      </p>
+      <div className="pb-24" />
 
       <section className="sr-only">
         <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -77,9 +75,6 @@ export default function ProblemPage() {
               <p className="mt-2 text-[15px] leading-relaxed text-fg/65">{g.body}</p>
             </Reveal>
           ))}
-          <Reveal className="flex items-center rounded-2xl border border-dashed border-fg/15 p-6 text-[15px] text-fg/55">
-            The seven gaps come from our discovery plan. Each is still to be validated in interviews.
-          </Reveal>
         </div>
       </section>
 

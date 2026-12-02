@@ -182,15 +182,10 @@ export default function HowItWorks() {
               {playing ? <PauseIcon /> : <PlayIcon />}
               {playing ? "Pause" : clk.ended ? "Replay" : "Play"}
             </button>
-            <span className="hidden rounded-full bg-page/85 px-3 py-1.5 text-xs text-fg/80 backdrop-blur sm:inline">
+            <span className="hidden rounded-full bg-page/85 px-3 py-1.5 text-sm text-fg/80 backdrop-blur sm:inline">
               Step {step + 1} of {STEPS.length} · {s.title}
             </span>
           </div>
-          {!playing && !clk.ended && (
-            <span className="absolute right-3 top-3 rounded-full bg-fg/10 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-fg/70 backdrop-blur sm:right-4 sm:top-4">
-              Paused
-            </span>
-          )}
           {/* progress through the current step */}
           <div className="absolute inset-x-0 bottom-0 h-1 bg-fg/5">
             <div className="h-full bg-brand-orange" style={{ width: `${p * 100}%` }} />
@@ -206,7 +201,7 @@ export default function HowItWorks() {
           <p className="mt-3 text-[15px] leading-relaxed text-fg/70">{s.body}</p>
 
           <div className="mt-5 rounded-2xl border border-fg/10 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg/50">Try it</p>
+            <p className="text-sm font-semibold text-fg/70">Try it</p>
             <Toggle label="Vehicle" value={vehicle} options={[["bike", "Bike"], ["car", "Car"]]} onChange={(v) => setVehicle(v as Vehicle)} />
             <Toggle
               label="Hit at"
@@ -222,7 +217,7 @@ export default function HowItWorks() {
             <CtrlButton onClick={() => go(step - 1)} disabled={step === 0} label="Previous step">
               ←
             </CtrlButton>
-            <span className="flex-1 text-center text-xs text-fg/50">
+            <span className="flex-1 text-center text-sm text-fg/55">
               Step {step + 1} of {STEPS.length}
             </span>
             <CtrlButton onClick={() => go(step + 1)} disabled={step === last} label="Next step">
@@ -232,10 +227,6 @@ export default function HowItWorks() {
         </div>
       </div>
 
-      <p className="border-t border-fg/10 px-6 py-3 text-[11px] text-fg/40">
-        Concept walkthrough. Detection is what we build next; the responder network and the shared link are future
-        concepts, to be built with partners, opt-in consent and verified drivers.
-      </p>
     </div>
   );
 }

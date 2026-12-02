@@ -26,7 +26,7 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="mt-14 flex flex-col justify-between gap-2 border-t border-fg/[0.08] pt-6 text-xs text-fg/40 md:flex-row">
+        <div className="mt-14 flex flex-col justify-between gap-2 border-t border-fg/[0.08] pt-6 text-sm text-fg/45 md:flex-row">
           <p>TRATA · From impact to aid · Stage 1: idea validation, customer discovery in progress</p>
           <p>© {new Date().getFullYear()} TRATA</p>
         </div>

@@ -45,7 +45,7 @@ export default function DetectPage() {
           lede="Pain-point nodes plus the vehicle's own sensors, for cars and bikes. The box decides on the vehicle, offline, within seconds of an impact."
           aside={<SerialMonitor />}
         >
-          <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/[0.04] px-3 py-1.5 text-[13px] text-fg/70">
+          <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/[0.04] px-3.5 py-1.5 text-sm text-fg/70">
             <span className="h-1.5 w-1.5 rounded-full bg-[#7ee2b8]" /> Next to build · working circuit simulation
           </p>
         </PageHero>
@@ -60,8 +60,7 @@ export default function DetectPage() {
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {sensing.map((s, i) => (
               <AgentBuild key={s.title} delay={i * 0.08} className="bp-card rounded-xl p-5">
-                <p className="text-xs font-semibold tracking-[0.12em] text-sub">0{i + 1}</p>
-                <h3 className="mt-3 text-xl font-semibold text-fg">{s.title}</h3>
+                <h3 className="text-xl font-semibold text-fg">{s.title}</h3>
                 <p className="mt-2 text-fg/70">{s.body}</p>
               </AgentBuild>
             ))}
@@ -72,7 +71,7 @@ export default function DetectPage() {
             <div className="bp-card rounded-xl p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="eyebrow text-sub">Vehicle-specific sensor placement</p>
-                <p className="text-xs text-sub/70">Modular architecture, calibrated per vehicle type</p>
+                <p className="text-sm text-sub/80">Modular architecture, calibrated per vehicle type</p>
               </div>
               <ul className="mt-6 grid grid-cols-3 gap-4">
                 {vehicleTypes.map((v) => (
@@ -81,7 +80,7 @@ export default function DetectPage() {
                       <Image src={v.img} alt={`${v.t} with sensor points`} fill sizes="170px" className="ink-on-light object-contain" />
                     </div>
                     <p className="mt-3 font-semibold text-fg">{v.t}</p>
-                    <p className="mt-1 text-xs text-fg/60">{v.d}</p>
+                    <p className="mt-1 text-sm text-fg/60">{v.d}</p>
                   </li>
                 ))}
               </ul>
@@ -99,8 +98,7 @@ export default function DetectPage() {
               {alertPath.map((a, i) => (
                 <AgentBuild as="li" key={a.node} delay={i * 0.16} className="relative">
                   <div className={`bp-card h-full rounded-xl p-5 ${i === 0 ? "border-brand-orange/70" : ""}`}>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sub">Hop {i + 1}</p>
-                    <p className={`mt-2 font-semibold ${i === 0 ? "text-accent" : "text-fg"}`}>{a.node}</p>
+                    <p className={`font-semibold ${i === 0 ? "text-accent" : "text-fg"}`}>{a.node}</p>
                     <p className="mt-1 text-sm text-fg/65">{a.note}</p>
                   </div>
                   {i < alertPath.length - 1 && (
@@ -116,7 +114,7 @@ export default function DetectPage() {
               <p className="eyebrow text-sub">Next, after V1</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {afterV1.map((x) => (
-                  <li key={x} className="rounded-full border border-sub/30 px-3 py-1 text-[13px] text-fg">
+                  <li key={x} className="rounded-full border border-sub/30 px-3 py-1 text-sm text-fg">
                     {x}
                   </li>
                 ))}

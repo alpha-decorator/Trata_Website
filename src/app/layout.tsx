@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Caveat } from "next/font/google";
+import { Inter, Roboto_Mono, Caveat } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { FluidCursor } from "@/components/fx";
 
-// Geist: a clean, modern grotesque close in spirit to Apple's own, set large and tight for headings.
-// Geist Mono for device output, and a hand for the notes on Discovery.
-const body = Geist({ variable: "--font-body", subsets: ["latin"] });
-const mono = Geist_Mono({ variable: "--font-code", subsets: ["latin"] });
+// The site is set in Apple's own typefaces wherever they exist: San Francisco (SF Pro), SF Mono and
+// Apple's handwriting face, all named first in the font lists in globals.css. Apple does not publish
+// them on Google Fonts or license them for other devices, so everywhere else the nearest Google
+// fonts are loaded here: Inter (with its optical-size axis, which gives the display cut at large
+// sizes, as SF does), Roboto Mono, and Caveat for the hand-written notes.
+const body = Inter({ variable: "--font-inter", subsets: ["latin"], axes: ["opsz"] });
+const mono = Roboto_Mono({ variable: "--font-roboto-mono", subsets: ["latin"] });
 const hand = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 
 export const metadata: Metadata = {

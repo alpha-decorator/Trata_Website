@@ -27,14 +27,13 @@ export default function HeroConsole() {
   }));
 
   const line = "color-mix(in srgb, var(--fg) 42%, transparent)";
-  const label = { fill: "color-mix(in srgb, var(--fg) 58%, transparent)", fontSize: 10.5, fontWeight: 500 } as const;
+  const label = { fill: "color-mix(in srgb, var(--fg) 58%, transparent)", fontSize: 11.5, fontWeight: 500 } as const;
 
   return (
     <div className="scene hairline relative overflow-hidden rounded-3xl">
       {/* title line: says plainly that this is an illustration */}
-      <div className="flex items-baseline justify-between gap-4 border-b border-fg/[0.08] px-5 py-3.5">
-        <span className="text-[13px] font-semibold tracking-tight text-fg/85">Incident record</span>
-        <span className="font-mono text-[11px] text-fg/40">Illustration</span>
+      <div className="border-b border-fg/[0.08] px-5 py-3.5">
+        <span className="text-[15px] font-semibold tracking-tight text-fg/85">Incident record</span>
       </div>
 
       {/* map: drawn like a plan, in ink, with the crash as the only orange mark */}
@@ -96,12 +95,11 @@ export default function HeroConsole() {
             transition={{ delay: 0.5 + i * 0.22, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
             className="flex items-baseline gap-4 py-3"
           >
-            <span className={`tabular font-mono text-[11px] ${r.done ? "text-fg/35" : "text-accent"}`}>0{i + 1}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-medium tracking-tight text-fg/90">{r.t}</span>
-              <span className="mt-0.5 block text-xs text-fg/45">{r.d}</span>
+              <span className="block text-[15px] font-medium tracking-tight text-fg/90">{r.t}</span>
+              <span className="mt-0.5 block text-sm text-fg/50">{r.d}</span>
             </span>
-            <span className={`shrink-0 text-[11px] ${r.done ? "text-fg/40" : "font-medium text-accent"}`}>{r.done ? "Done" : "Under way"}</span>
+            <span className={`shrink-0 text-sm ${r.done ? "text-fg/45" : "font-medium text-accent"}`}>{r.done ? "Done" : "Under way"}</span>
           </motion.li>
         ))}
       </ol>

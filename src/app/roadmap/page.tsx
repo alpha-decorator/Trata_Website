@@ -99,7 +99,7 @@ export default function RoadmapPage() {
                 >
                   {r.status === "now" && <span aria-hidden className="fx-beam" />}
                   <p
-                    className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                    className={`text-sm font-semibold ${
                       r.status === "now" ? "text-accent" : r.status === "done" ? "text-[#1f8a5c] dark:text-[#7ee2b8]" : "text-fg/40"
                     }`}
                   >
@@ -126,10 +126,6 @@ export default function RoadmapPage() {
               </Reveal>
             ))}
           </ol>
-
-          <p className="mt-8 text-sm text-fg/45">
-            Stages 5–6 are hypotheses; dates are set after discovery.
-          </p>
         </div>
       </section>
 
@@ -200,7 +196,7 @@ export default function RoadmapPage() {
           <Jelly className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Reveal className="flex flex-col justify-between rounded-3xl bg-brand-orange p-7 text-black md:row-span-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em]">TRATA core</p>
+                <p className="text-sm font-semibold">TRATA core</p>
                 <p className="mt-3 text-3xl font-bold leading-tight">Detect and respond</p>
               </div>
               <p className="mt-8 text-sm text-black/70">
@@ -217,7 +213,6 @@ export default function RoadmapPage() {
               </Reveal>
             ))}
           </Jelly>
-          <p className="mt-8 text-sm text-fg/45">Future directions from our expansion plan. Not current scope.</p>
         </div>
       </section>
 
@@ -235,7 +230,7 @@ export default function RoadmapPage() {
 function Bracket({ label, className = "", muted = false }: { label: string; className?: string; muted?: boolean }) {
   return (
     <div className={className}>
-      <p className={`text-center text-[11px] font-semibold uppercase tracking-[0.18em] ${muted ? "text-fg/40" : "text-fg/70"}`}>{label}</p>
+      <p className={`text-center text-sm font-medium ${muted ? "text-fg/45" : "text-fg/70"}`}>{label}</p>
       <div className={`mt-2 h-3 rounded-t-md border-x border-t ${muted ? "border-fg/15 border-dashed" : "border-fg/30"}`} />
     </div>
   );

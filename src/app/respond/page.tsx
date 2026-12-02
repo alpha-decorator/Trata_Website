@@ -21,7 +21,7 @@ export default function RespondPage() {
         aside={
           <div className="hairline-light relative overflow-hidden rounded-3xl">
             <ResponderMap className="h-auto w-full" />
-            <ul className="absolute bottom-4 left-4 flex flex-wrap gap-2 text-xs">
+            <ul className="absolute bottom-4 left-4 flex flex-wrap gap-2 text-[13px]">
               <li className="rounded-full bg-brand-orange px-3 py-1 font-medium text-black">Crash</li>
               <li className="rounded-full bg-surface px-3 py-1 ring-1 ring-brand-red/50">Ambulance</li>
               <li className="rounded-full bg-fg px-3 py-1 text-page">Cab driver accepted</li>
@@ -37,10 +37,8 @@ export default function RespondPage() {
           <Reveal className="mt-10">
             <ParallelDemo />
           </Reveal>
-          <p className="mt-6 text-sm text-fg/60">
-            Concept, to be validated with emergency professionals and built with partners, opt-in consent and verified
-            drivers. Not a 112 / 108 integration.
-          </p>
+          {/* kept on purpose: it stops anyone reading this as an official emergency-number service */}
+          <p className="mt-6 text-sm text-fg/60">Not a 112 / 108 integration.</p>
         </div>
       </section>
 
@@ -60,7 +58,6 @@ export default function RespondPage() {
                 </Reveal>
               ))}
             </ul>
-            <p className="mt-10 text-sm text-fg/50">Future concept, not built: needs consent, privacy controls and partners.</p>
           </div>
 
           <Reveal delay={0.15}>
@@ -94,7 +91,7 @@ function PhoneLink() {
   return (
     <div className="mx-auto w-full max-w-[330px] rounded-[44px] border-[10px] border-[#0b0b0c] bg-surface p-5 text-fg shadow-2xl">
       <div className="mx-auto h-5 w-24 rounded-full bg-black" />
-      <p className="mt-5 text-center text-[11px] uppercase tracking-[0.2em] text-fg/50">Secure tracking link</p>
+      <p className="mt-5 text-center text-sm font-medium text-fg/70">Secure tracking link</p>
       <div className="mt-3 overflow-hidden rounded-2xl bg-page">
         <ResponderMap className="h-auto w-full" />
       </div>
@@ -105,11 +102,10 @@ function PhoneLink() {
               <span className={`h-2 w-2 rounded-full ${p.dot}`} />
               {p.who}
             </span>
-            <span className="text-xs text-fg/55">{p.note}</span>
+            <span className="text-[13px] text-fg/60">{p.note}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-center text-[11px] text-fg/45">Illustration of a future concept</p>
     </div>
   );
 }

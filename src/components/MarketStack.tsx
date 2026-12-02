@@ -88,7 +88,7 @@ export default function MarketStack({ plates }: { plates: Plate[] }) {
           })}
         </motion.div>
       </div>
-      <figcaption className="mx-auto mt-2 grid max-w-[340px] gap-1.5 text-[13px] text-fg/65">
+      <figcaption className="mx-auto mt-2 grid max-w-[340px] gap-1.5 text-sm text-fg/65">
         {plates.map((p) => (
           <span key={p.key} className="flex items-center gap-2.5">
             <i aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: (TONE[p.key] ?? TONE.TAM).top, boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--fg) 20%, transparent)" }} />
@@ -97,7 +97,7 @@ export default function MarketStack({ plates }: { plates: Plate[] }) {
             </span>
           </span>
         ))}
-        <span className="mt-1 text-xs text-fg/45">Each plate&apos;s area is in proportion to its number.</span>
+        <span className="mt-1 text-[13px] text-fg/50">Each plate&apos;s area is in proportion to its number.</span>
       </figcaption>
     </figure>
   );

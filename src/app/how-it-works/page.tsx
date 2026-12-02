@@ -68,8 +68,7 @@ export default function HowItWorksPage() {
             <Reveal key={c.n} delay={i * 0.08}>
               <Tilt className="h-full">
               <Link href={c.href} className="hairline group flex h-full flex-col rounded-3xl p-6">
-                <span className="text-xs font-semibold tracking-[0.12em] text-accent">{c.n}</span>
-                <h2 className="mt-4 text-2xl font-semibold tracking-tight">{c.t}</h2>
+                <h2 className="text-2xl font-semibold tracking-tight">{c.t}</h2>
                 <p className="mt-3 flex-1 text-fg/60">{c.d}</p>
                 <span className="mt-6 text-[17px] text-link">
                   {c.cta} <span className="inline-block transition-transform group-hover:translate-x-1">›</span>

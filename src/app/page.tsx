@@ -78,7 +78,7 @@ export default function Home() {
               ].map(([k, v]) => (
                 <div key={k}>
                   <dt className="text-sm font-semibold text-fg">{k}</dt>
-                  <dd className="mt-1 text-[13px] text-fg/45">{v}</dd>
+                  <dd className="mt-1 text-sm text-fg/50">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -124,7 +124,7 @@ export default function Home() {
                 </Reveal>
               ))}
             </dl>
-            <p className="mt-4 text-xs text-fg/35">Source: {statsSource}</p>
+            <p className="mt-4 text-sm text-fg/45">Source: {statsSource}</p>
           </div>
         </div>
       </section>
@@ -157,7 +157,7 @@ export default function Home() {
                   </span>
                   <h3 className="mt-5 text-xl font-semibold tracking-tight">{s.name}</h3>
                   <p className="mt-2 flex-1 text-[15px] leading-relaxed text-fg/55">{s.line}</p>
-                  <span className="mt-6 flex items-center justify-between border-t border-fg/[0.07] pt-4 text-xs text-fg/40">
+                  <span className="mt-6 flex items-center justify-between border-t border-fg/[0.07] pt-4 text-sm text-fg/50">
                     {s.status}
                     <span className="text-base text-link transition-transform group-hover:translate-x-1">›</span>
                   </span>

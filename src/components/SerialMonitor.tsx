@@ -76,8 +76,8 @@ export default function SerialMonitor() {
   });
 
   return (
-    <figure className="bp-card overflow-hidden rounded-xl font-mono text-[12.5px] leading-6 sm:text-sm">
-      <div className="flex items-center justify-between border-b border-sub/22 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-sub">
+    <figure className="bp-card overflow-hidden rounded-xl font-mono text-[13px] leading-6 sm:text-sm">
+      <div className="flex items-center justify-between border-b border-sub/22 px-4 py-2 text-[13px] text-sub">
         <span>serial monitor · 115200 baud</span>
         <span className="flex items-center gap-1.5" aria-hidden>
           {AGENTS.map((c, a) => (
@@ -114,7 +114,7 @@ export default function SerialMonitor() {
               ),
           )}
       </div>
-      <figcaption className="border-t border-sub/22 px-4 py-2 text-[11px] text-sub/70">
+      <figcaption className="border-t border-sub/22 px-4 py-2.5 font-sans text-sm text-sub/80">
         Illustrative readout, not recorded device output.
       </figcaption>
     </figure>

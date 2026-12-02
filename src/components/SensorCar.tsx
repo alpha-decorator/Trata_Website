@@ -97,18 +97,18 @@ export default function SensorCar() {
             key={node.id}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="pointer-events-none absolute hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-brand-orange/60 bg-page/90 px-2.5 py-1 font-mono text-[11px] text-accent sm:block"
+            className="pointer-events-none absolute hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-brand-orange/60 bg-page/90 px-2.5 py-1 text-[13px] font-medium text-accent sm:block"
             style={{ left: pct(node.x, W), top: `calc(${pct(node.y, H)} + 22px)` }}
           >
             {node.name}
           </motion.div>
         </div>
-        <p className="mt-2 text-center font-mono text-[11px] text-sub/60">Concept render (illustrative) · tap a node</p>
+        <p className="mt-2 text-center text-sm text-sub/70">Tap a node to see what it does.</p>
       </div>
 
       {/* detail panel */}
       <div className="bp-card rounded-xl p-6">
-        <p className="font-mono text-xs uppercase tracking-[0.16em] text-sub">{node.id === "central" ? "The hub" : "Pain-point node"}</p>
+        <p className="text-sm font-medium text-sub">{node.id === "central" ? "The hub" : "Pain-point node"}</p>
         <motion.div key={node.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <h3 className="mt-2 text-2xl font-semibold text-fg">{node.name}</h3>
           <p className="mt-3 text-fg/80">{node.what}</p>
@@ -120,7 +120,7 @@ export default function SensorCar() {
               <button
                 type="button"
                 onClick={() => pick(n.id)}
-                className={`w-full rounded-md border px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors ${
+                className={`w-full rounded-md border px-2.5 py-2 text-left text-[13px] transition-colors ${
                   n.id === active ? "border-brand-orange bg-brand-orange/15 text-accent" : "border-sub/25 text-fg/70 hover:text-fg"
                 }`}
               >
@@ -130,9 +130,6 @@ export default function SensorCar() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 border-t border-sub/22 pt-4 font-mono text-[11px] leading-5 text-sub/80">
-          Multiple strategically placed sensors → one central control unit → unified crash intelligence.
-        </p>
       </div>
     </div>
   );

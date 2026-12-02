@@ -123,7 +123,7 @@ export function NoteBoard({ notes }: { notes: readonly string[] }) {
   const reduce = useReducedMotion();
   return (
     <div className="noteboard relative rounded-3xl p-5 sm:p-8 md:p-10" data-no-fluid>
-      <div className="mb-6 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.16em] text-fg/45 md:mb-8">
+      <div className="mb-6 flex items-center justify-between text-sm font-medium text-fg/55 md:mb-8">
         <span>Interview board</span>
         <span>{notes.length} open</span>
       </div>
@@ -143,8 +143,7 @@ export function NoteBoard({ notes }: { notes: readonly string[] }) {
             <Tilt className="note h-full cursor-pointer p-6 pt-8 text-[#1f2733]">
               <div className="note-paper" style={{ background: PAPER[i % 6] }} />
               <div className="relative">
-                <span className="text-xs font-semibold tracking-[0.12em] opacity-50">Q{i + 1}</span>
-                <p className="mt-2 font-hand text-[1.7rem] leading-8">{q}</p>
+                <p className="font-hand text-[1.7rem] leading-8">{q}</p>
               </div>
             </Tilt>
           </motion.li>
