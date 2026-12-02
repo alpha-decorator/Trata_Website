@@ -471,10 +471,14 @@ body {
    the word grows at an even pace until it is the page. The same on phones, tablets and laptops.
    The screen is the opposite of the page so the page stands out through the letters:
    black over the light site, white over the dark site.
-   The word is blended with the page (multiply, or screen in dark mode, so the letters are clear
-   glass). Blending and a plain transform both run on the graphics chip, which keeps the zoom fluid.
-   Pure black and white only: any other shade lets the page ghost through the blend. */
-.intro {
+   The letters are cut like thick glass: soft round corners, a smoky band just inside the edge and
+   a thin lit rim just outside it. Two layers do this, each blended with the page:
+   .intro is the screen with the clear letters (multiply on light, screen on dark), and
+   .intro-rim adds the lit rim and a faint sheen with the opposite blend.
+   Blending and a plain transform both run on the graphics chip, which keeps the zoom fluid.
+   The screen itself is pure black or white: any other shade lets the page ghost through. */
+.intro,
+.intro-rim {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -482,33 +486,58 @@ body {
   place-items: center;
   overflow: hidden;
   pointer-events: none;
-  --intro-screen: #000000;
-  --intro-glass: #ffffff;
-  background: var(--intro-screen);
-  mix-blend-mode: multiply;
   animation: intro-out 0.9s cubic-bezier(0.45, 0, 0.25, 1) 1.6s forwards;
 }
-[data-mode="dark"] .intro {
-  --intro-screen: #ffffff;
-  --intro-glass: #000000;
+.intro {
+  --intro-glass: #ffffff;
+  --intro-band-1: #c4c4c4;
+  --intro-band-2: #6e6e6e;
+  background: #000000;
+  mix-blend-mode: multiply;
+}
+.intro-rim {
+  --intro-clear: #000000;
+  --intro-lit: #8a8a8a;
+  background: linear-gradient(125deg, #000000 30%, #141414 50%, #000000 70%);
   mix-blend-mode: screen;
 }
+[data-mode="dark"] .intro {
+  --intro-glass: #000000;
+  --intro-band-1: #4b4b4b;
+  --intro-band-2: #a3a3a3;
+  background: #ffffff;
+  mix-blend-mode: screen;
+}
+[data-mode="dark"] .intro-rim {
+  --intro-clear: #ffffff;
+  --intro-lit: #9a9a9a;
+  background: linear-gradient(125deg, #ffffff 30%, #ececec 50%, #ffffff 70%);
+  mix-blend-mode: multiply;
+}
 .intro-word {
+  display: block;
+  width: min(100vw, 165vh);
+  height: auto;
+  overflow: visible;
   font-family: var(--font-body), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: min(23vw, 38vh);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--intro-glass);
-  transform-origin: 50% 62%;
-  will-change: transform;
+  /* the centre of the zoom sits on the crossbar of the middle A, so the end is all window */
+  transform-origin: 50% 63.5%;
+  will-change: transform, opacity;
   backface-visibility: hidden;
   /* the letters open gently, then the zoom begins */
   animation: intro-emerge 0.55s cubic-bezier(0.4, 0, 0.2, 1) both, intro-zoom 2.3s linear 0.55s both;
 }
+.intro-word text {
+  font-weight: 700;
+  font-size: 240px;
+  letter-spacing: 0.025em;
+  text-anchor: middle;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
 @keyframes intro-emerge {
-  from { color: var(--intro-screen); }
-  to { color: var(--intro-glass); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 /* each step multiplies the size by the same amount, so the zoom feels even instead of lurching;
    the steps are closer together at both ends, which eases it in and out */
@@ -536,9 +565,11 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-intro="done"]) header { animation: header-in 0.7s ease 1.5s both; }
 }
-html[data-intro="done"] .intro { display: none; }
+html[data-intro="done"] .intro,
+html[data-intro="done"] .intro-rim { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .intro { display: none; }
+  .intro,
+  .intro-rim { display: none; }
 }
 
 /* Discovery: the pinboard for the open questions */
@@ -615,3 +646,17 @@ html[data-intro="done"] .intro { display: none; }
 }
 a.hairline:active,
 a.hairline-light:active { transform: scale(0.985); }
+
+/* Touch devices: blurring what lies behind a panel, and blurring content as it arrives, are the two
+   costliest things a phone's graphics chip is asked to do here. A page with many of them (Detect had
+   eighteen) can stutter or be closed by the browser. Keep real blur for the header and the glass
+   button only; panels stay translucent, and content still fades and rises into place. */
+@media (pointer: coarse) {
+  .bp-card,
+  .backdrop-blur,
+  .backdrop-blur-md {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .reveal { filter: none !important; }
+}

@@ -332,6 +332,14 @@ export default function ParticleImage({
         renderer.render(scene, cam);
         if (visible) raf = requestAnimationFrame(frame);
       };
+      // Phones take the graphics context away under memory pressure or after a long time in the
+      // background. The canvas would then stay blank, so go back to the still picture.
+      const lost = (e: Event) => {
+        e.preventDefault();
+        stop();
+        setMode("still");
+      };
+      cv.addEventListener("webglcontextlost", lost);
       const io = new IntersectionObserver(([e]) => {
         const was = visible;
         visible = e.isIntersecting;
@@ -355,9 +363,13 @@ export default function ParticleImage({
         el.removeEventListener("touchmove", finger);
         el.removeEventListener("touchend", fingerUp);
         el.removeEventListener("touchcancel", fingerUp);
+        cv.removeEventListener("webglcontextlost", lost);
         geo.dispose();
         mat.dispose();
         renderer.dispose();
+        // dispose() alone keeps the context alive until the browser collects it; a phone allows only
+        // a few, so coming back to this page several times could run out and crash the tab
+        renderer.forceContextLoss();
         cv.remove();
       };
       setMode("live");

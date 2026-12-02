@@ -19,7 +19,7 @@ export default function Reveal({
   const Tag = as === "li" ? motion.li : motion.div;
   return (
     <Tag
-      className={className}
+      className={className ? `reveal ${className}` : "reveal"}
       initial={{ opacity: 0, y: 26, scale: 0.985, filter: "blur(6px)" }}
       whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-60px" }}

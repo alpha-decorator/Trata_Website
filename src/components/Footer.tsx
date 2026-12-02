@@ -14,13 +14,13 @@ export default function Footer() {
             </p>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-3 text-sm sm:grid-cols-3">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-0 text-sm sm:grid-cols-3">
             {pages.map((p) => (
-              <Link key={p.href} href={p.href} className="text-fg/60 transition-colors hover:text-fg">
+              <Link key={p.href} href={p.href} className="py-1.5 text-fg/60 transition-colors hover:text-fg">
                 {p.label}
               </Link>
             ))}
-            <a href={FIELDNOTES_URL} target="_blank" rel="noopener noreferrer" className="text-fg/60 transition-colors hover:text-fg">
+            <a href={FIELDNOTES_URL} target="_blank" rel="noopener noreferrer" className="py-1.5 text-fg/60 transition-colors hover:text-fg">
               Fieldnotes ↗
             </a>
           </nav>
