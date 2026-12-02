@@ -3,6 +3,7 @@
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -503,8 +504,15 @@ export function Cylinder({ items, panel = 340, height = 260, className = "" }: {
 export function Genie({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.55"] });
-  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 26 });
+  // It plays once, by itself, when the panel comes into view. It used to follow the scroll, which
+  // left the panel resting half-opened (narrow, squared off, lower than its place) whenever the
+  // reader stopped part-way; the user saw that as cards sitting out of place, mostly on phones.
+  // The unclipped outer box is the one watched (see the whileInView rule in CLAUDE.md).
+  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  const p = useSpring(0, { stiffness: 70, damping: 20 }); // overdamped: it never swings back under 1
+  useEffect(() => {
+    if (inView) p.set(1);
+  }, [inView, p]);
   // a narrow neck at the top that widens out, while the panel stretches up from its base
   const clipPath = useTransform(p, (v) => {
     if (v > 0.995) return "none";

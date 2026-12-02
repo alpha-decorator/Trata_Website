@@ -43,7 +43,18 @@ export function Stage3D({ children, className = "" }: { children: ReactNode; cla
   const reduce = useReducedMotion();
   const entry = useMotionValue(1); // 1 = not yet arrived, 0 = settled
   const { scrollY } = useScroll();
-  const pose = useTransform(scrollY, [0, 520], [1, 0], { clamp: true }); // 1 = resting angle, 0 = flat
+  // The resting angle is for wide screens only, where the card sits beside the headline. Below
+  // 1024px the card is stacked under the text and is read while still at the top of the page, so
+  // there it must lie flat once it has arrived (the user saw the angle as a card out of place).
+  const wide = useMotionValue(0);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const set = () => wide.set(mq.matches ? 1 : 0);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, [wide]);
+  const pose = useTransform([scrollY, wide], ([sy, w]: number[]) => w * Math.max(0, 1 - sy / 520)); // 1 = resting angle, 0 = flat
   const px = useSpring(0, { stiffness: 120, damping: 16 });
   const py = useSpring(0, { stiffness: 120, damping: 16 });
   const rotateX = useTransform([entry, pose, py], ([e, p, y]: number[]) => e * 20 + p * 5 - y * 6);
