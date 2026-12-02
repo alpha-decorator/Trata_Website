@@ -23,21 +23,21 @@ export const faculty = [
 export const team = [
   {
     name: "Ashutosh Jha",
-    role: "Founder",
+    role: "Co-founder",
     first: "Ashutosh",
     photo: "/team/ashutosh.png",
     studies: ["BS Chemistry", "BS Data Science"],
   },
   {
     name: "Faizal Kureshi",
-    role: "Founder",
+    role: "Co-founder",
     first: "Faizal",
     photo: "/team/faizal.png",
     studies: ["BS Electronics"],
   },
   {
     name: "Aryan",
-    role: "Founder",
+    role: "Co-founder",
     first: "Aryan",
     photo: "/team/aryan.png",
     studies: ["BS Chemistry"],

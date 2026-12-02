@@ -15,7 +15,7 @@ export default function TeamPage() {
         label="Team and recognition"
         title="The people"
         accent="behind TRATA."
-        lede="Three founders and a team member, guided by IIT Madras faculty and pre-incubated at Nirmaan, building a system where every second after impact counts."
+        lede="Three co-founders and a team member, guided by IIT Madras faculty and pre-incubated at Nirmaan, building a system where every second after impact counts."
       />
 
       {/* RECOGNITION */}
@@ -64,7 +64,7 @@ export default function TeamPage() {
       {/* FOUNDING TEAM */}
       <section className="px-5 py-20">
         <div className="mx-auto max-w-6xl">
-          <SectionHeader eyebrow="Founders and team" title="Built by." />
+          <SectionHeader eyebrow="Co-founders and team" title="Built by." />
           <div className="mt-10 grid max-w-4xl grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {team.map((p, i) => (
               <ClipReveal key={p.name} delay={i * 0.1} className="h-full">
