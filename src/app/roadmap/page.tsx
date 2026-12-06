@@ -38,7 +38,7 @@ export default function RoadmapPage() {
         accent="sales and scale."
         lede="Six phases, each one gated on evidence. We move on only when the evidence supports it."
         aside={
-          <dl className="hairline grid grid-cols-2 overflow-hidden rounded-3xl text-sm">
+          <dl className="hairline grid grid-cols-2 overflow-hidden rounded-3xl text-[15px]">
             <div className="col-span-2 border-b border-fg/[0.08] p-6">
               <dt className="text-fg/50">Current phase</dt>
               <dd className="mt-1 flex items-baseline gap-3">
@@ -99,14 +99,14 @@ export default function RoadmapPage() {
                 >
                   {r.status === "now" && <span aria-hidden className="fx-beam" />}
                   <p
-                    className={`text-sm font-semibold ${
+                    className={`text-[15px] font-semibold ${
                       r.status === "now" ? "text-accent" : r.status === "done" ? "text-[#1f8a5c] dark:text-[#7ee2b8]" : "text-fg/40"
                     }`}
                   >
                     {r.status === "now" ? "We are here" : r.status === "done" ? "Done" : r.status === "next" ? "Build and validate" : "Go to market"}
                   </p>
                   <h2 className={`mt-2 text-xl font-semibold tracking-tight ${r.status === "later" ? "text-fg/80" : ""}`}>{r.name}</h2>
-                  <ul className="mt-3 space-y-2 text-sm text-fg/65">
+                  <ul className="mt-3 space-y-2 text-[15px] text-fg/65">
                     {r.items.map((it) => (
                       <li key={it} className="flex gap-2">
                         <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-fg/40" />
@@ -196,10 +196,10 @@ export default function RoadmapPage() {
           <Jelly className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Reveal className="flex flex-col justify-between rounded-3xl bg-brand-orange p-7 text-black md:row-span-2">
               <div>
-                <p className="text-sm font-semibold">TRATA core</p>
+                <p className="text-[15px] font-semibold">TRATA core</p>
                 <p className="mt-3 text-3xl font-bold leading-tight">Detect and respond</p>
               </div>
-              <p className="mt-8 text-sm text-black/70">
+              <p className="mt-8 text-[15px] text-black/70">
                 Detection and response today. Prevention, security and wider emergency response next.
               </p>
             </Reveal>
@@ -209,7 +209,7 @@ export default function RoadmapPage() {
                   <path d={icons[i]} />
                 </svg>
                 <p className="mt-4 font-semibold">{e.t}</p>
-                <p className="mt-1 text-sm text-fg/60">{e.d}</p>
+                <p className="mt-1 text-[15px] text-fg/60">{e.d}</p>
               </Reveal>
             ))}
           </Jelly>

@@ -54,6 +54,60 @@ export const gaps = [
   { n: "07", title: "Fragmented handover", body: "Responders, family and the hospital each hold a piece of the story, and nobody holds all of it." },
 ];
 
+// Figures drawn on the walkthrough itself, one line per step ("" for none), above the
+// step's caption. Every figure here was read in the source itself (Dec 2026). Rules: no
+// figure without a source that has been read. The TRATA side carries no minutes: the
+// project documents give none and say not to promise faster arrival. (The user first had
+// these in a side box, then a running timer, then asked for them on the diagram, Dec 2026.)
+export const crashInfo: Record<"without" | "with", string[]> = {
+  without: ["", "", "", "", "", "20.6% to 55% reach care within the first hour", "Median time to reach a hospital: 3 hours"],
+  // "can", not "does": the saving is the design intent and has not been measured
+  with: [
+    "",
+    "",
+    "Alert sent within seconds",
+    "",
+    "Removed: the wait for a passer-by and the call",
+    "The cab meets the ambulance part-way: less distance",
+    "Together these can cut the time to hospital",
+  ],
+};
+
+// Everything the site cites, shown on /sources/ only (linked from the footer). The user
+// asked (Dec 2026) that source lines not sit on the pages themselves: a business site does
+// not print research references beside its figures. Add a figure's source here, not inline.
+export const sources: { topic: string; items: string[] }[] = [
+  {
+    topic: "Road accidents in India",
+    items: ["Ministry of Road Transport and Highways, Road Accidents in India 2023, as reported by PTI on 28 Aug 2025 (theweek.in; dtnext.in)."],
+  },
+  {
+    topic: "Time to reach care",
+    items: [
+      "Antony J. et al., Time to reach health-care facility and hospital exit outcome among road traffic accident victims attending a tertiary care hospital, Puducherry. Journal of Education and Health Promotion, 2021. 626 patients, 2017: median 3 hours to reach any health-care facility; 55% within the first hour.",
+      "Gaikwad S.A. et al., Golden Hour in Road Traffic Accident Victims: Hurdles and Impact on Mortality. Cureus, 2025. 315 patients at a hospital in Sangli, 2022: 20.6% within the first hour.",
+      "Both are single-hospital studies, not national figures.",
+    ],
+  },
+  {
+    topic: "Market size",
+    items: [
+      "SIAM press release, 14 Apr 2026 (siam.in): domestic sales for FY2025-26. TAM and SAM are our sums of SIAM categories. SIAM excludes BMW, Mercedes, JLR, Volvo Auto and Daimler. Annual new sales, not installed base.",
+    ],
+  },
+  {
+    topic: "Other solutions",
+    items: [
+      "Raksha SafeDrive: zeenews.india.com, Oct 2015.",
+      "CrashConnect (CATS): crashconnect.in.",
+      "OEM SOS (Lexus India): autocarpro.in, 30 Jun 2023.",
+      "Google Pixel crash detection: 91mobiles.com.",
+      "State VLTD and panic button: gktoday.in, 20 Jul 2022; vahanbazaar.in.",
+      "ERSS 112 and the 112 India app: 112.gov.in.",
+    ],
+  },
+];
+
 export const stages = [
   {
     n: "01",

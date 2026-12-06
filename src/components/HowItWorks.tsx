@@ -1,8 +1,10 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { along, pathD, phase, useStepClock, type Pt } from "./useStepClock";
 import { useCompact } from "./useCompact";
+import { crashInfo } from "@/data/site";
 
 /*
   How TRATA works, in six steps. One clock drives the whole scene (see useStepClock),
@@ -12,53 +14,118 @@ import { useCompact } from "./useCompact";
 
 type Vehicle = "bike" | "car";
 type Impact = "front" | "side" | "rear";
+type Mode = "with" | "without";
+type Step = { tag: string; title: string; short: string; note: string; body: string };
 
 const STEP_MS = 6000;
 
-const STEPS = [
+// The same crash as it goes today. Every step comes from the seven gaps on the Problem
+// page (`gaps` in site.ts). The gaps are hypotheses in the project documents, so they are
+// worded as "can" and "may"; the two study findings quoted here are sourced in
+// `sources` (site.ts, shown on /sources/). Same number of steps as the TRATA story, to compare step for step.
+const STEPS_WITHOUT: Step[] = [
+  {
+    tag: "Without TRATA",
+    title: "The same ride",
+    short: "Ride",
+    note: "Riding. Nothing is watching.",
+    body: "The same road and the same vehicle, but nothing on board is watching. If something goes wrong, the vehicle cannot tell anyone.",
+  },
+  {
+    tag: "Without TRATA",
+    title: "The crash can go unnoticed",
+    short: "Crash",
+    note: "Crash. Nobody saw it.",
+    body: "On an empty stretch or at night, a crash can go unnoticed. Nothing on the vehicle reports it, so no alert leaves the spot.",
+  },
+  {
+    tag: "Without TRATA",
+    title: "Waiting for someone to pass",
+    short: "Waiting",
+    note: "Waiting for someone to pass.",
+    body: "Help may start only when someone happens to pass. Until then nothing moves: the ambulance, the family and the hospital do not know.",
+  },
+  {
+    tag: "Without TRATA",
+    title: "Bystanders may hesitate",
+    short: "Hesitate",
+    note: "Someone stops, and hesitates.",
+    body: "Someone stops. Bystanders may hesitate, and the first minutes can pass without anyone stepping in.",
+  },
+  {
+    tag: "Without TRATA",
+    title: "A call, but where exactly?",
+    short: "Call",
+    note: "A call is made. But where exactly?",
+    body: "A call is made, if there is signal. The caller may know something happened but not exactly where, and time goes into describing the spot. In one hospital study, a delay in communication was behind one in five late arrivals.",
+  },
+  {
+    tag: "Without TRATA",
+    title: "One ambulance, far away",
+    short: "Ambulance",
+    note: "One ambulance, far away, looking.",
+    body: "Only now does an ambulance set off, and the nearest one may be far away. With a description instead of a location, it may have to look for the place. Nobody nearby is asked to help. In the same study, no transport being available was the most common reason for arriving late.",
+  },
+  {
+    tag: "Without TRATA",
+    title: "The hospital was not told",
+    short: "Hospital",
+    note: "The hospital was not told.",
+    body: "The victim can reach the hospital with no record ahead of them. Responders, family and the hospital may each hold a piece of the story, with nobody holding all of it.",
+  },
+];
+
+const STEPS: Step[] = [
   {
     tag: "Detect",
     title: "The ride",
     short: "Ride",
+    note: "Riding. The box is watching.",
     body: "The TRATA box rides with the vehicle. Sensor nodes at its pain points (front, rear and sides) feed one central unit, which always knows where it is.",
   },
   {
     tag: "Detect",
     title: "Crash detected",
     short: "Crash",
+    note: "Crash detected on the vehicle, in seconds.",
     body: "The box feels the impact and decides on the vehicle itself, offline, in seconds: is it a crash, how serious, where was it hit, and what is the rider's probable state? A pothole is not a crash. This is.",
   },
   {
     tag: "Alert",
     title: "Alert reaches TRATA",
     short: "Alert",
+    note: "Alert: box, phone, tower, TRATA.",
     body: "The box hands the alert to the paired phone over Bluetooth. The phone sends it through the nearest cell tower to the TRATA backend, which opens an incident at the exact spot. No signal? The box keeps logging and sends the moment a route appears.",
   },
   {
     tag: "Respond",
     title: "The location link goes first",
     short: "Link first",
+    note: "One link to ambulance, family and a cab.",
     body: "Before anyone moves, TRATA shares a live location link with three people: the ambulance, a family member and the nearest verified cab driver. Cab drivers are searched one hexagon ring at a time; a driver can decline, and the search widens until one accepts.",
   },
   {
     tag: "Respond",
     title: "Help moves in parallel",
     short: "Parallel",
+    note: "Ambulance and cab set off together.",
     body: "With the same location, the ambulance and the cab driver set off at the same time. No queue: neither waits for the other. The cab is closer, so it reaches the victim first.",
   },
   {
     tag: "Care",
     title: "Cab hands over to the ambulance",
     short: "Handover",
+    note: "Cab hands over. Its link closes.",
     body: "The cab brings the victim to the ambulance. At that handover the cab's link closes and its access to the location is removed. From here, only the ambulance and the family see the location.",
   },
   {
     tag: "Care",
     title: "To the hospital",
     short: "Hospital",
+    note: "The hospital has the record before arrival.",
     body: "The ambulance takes the victim to the hospital, which receives the incident record before arrival. The family follows live until a safe handover.",
   },
-] as const;
+];
 
 // ---------- scene geometry (viewBox 1000 x 600) ----------
 const C: Pt = { x: 400, y: 360 }; // crash spot
@@ -123,6 +190,30 @@ const VICTIM: Pt = { x: C.x - 30, y: C.y + 30 };
 const CAM_W = 460;
 const CAM_H = 580;
 
+// ---------- the same street without TRATA ----------
+// the ambulance has only a description: it overshoots the turn, comes back, then finds the spot
+const AMB_SEARCH: Pt[] = [
+  { x: 830, y: 170 },
+  { x: 520, y: 170 },
+  { x: 700, y: 170 },
+  { x: 700, y: C.y },
+  { x: 492, y: C.y },
+];
+const AMB_BACK: Pt[] = [
+  { x: 492, y: C.y },
+  { x: 700, y: C.y },
+  { x: 700, y: 170 },
+  { x: 830, y: 170 },
+];
+const BYSTANDER: Pt = { x: 310, y: 430 };
+const WALK: Pt[] = [{ x: 260, y: 600 }, { x: 260, y: 440 }, BYSTANDER];
+const IDLE_CABS: Pt[] = [
+  { x: 260, y: 250 },
+  { x: 560, y: 450 },
+  { x: 620, y: 250 },
+];
+const GUESS: Pt = { x: 470, y: 330 }; // the area the caller describes
+
 const SEVERITY: Record<Impact, string> = { front: "serious", side: "serious", rear: "moderate" };
 
 export default function HowItWorks() {
@@ -131,24 +222,65 @@ export default function HowItWorks() {
   const { step, p, playing, toggle, go, pauseAt } = clk;
   const [vehicle, setVehicle] = useState<Vehicle>("bike");
   const [impact, setImpact] = useState<Impact>("front");
+  const [mode, setMode] = useState<Mode>("with");
   const compact = useCompact();
   const last = STEPS.length - 1;
+  const steps = mode === "with" ? STEPS : STEPS_WITHOUT;
+  const other: Mode = mode === "with" ? "without" : "with";
 
-  // ?step=N opens the walkthrough paused at step N (1-7)
+  // ?step=N opens the walkthrough paused at step N (1-7); ?view=without opens the other story
   useEffect(() => {
-    const n = Number(new URLSearchParams(window.location.search).get("step"));
-    if (!n) return;
-    const id = setTimeout(() => pauseAt(n - 1), 0);
+    const q = new URLSearchParams(window.location.search);
+    const n = Number(q.get("step"));
+    const without = q.get("view") === "without";
+    if (!n && !without) return;
+    const id = setTimeout(() => {
+      if (without) setMode("without");
+      if (n) pauseAt(n - 1);
+    }, 0);
     return () => clearTimeout(id);
   }, [pauseAt]);
 
-  const s = STEPS[step];
+  // each story keeps its own place: the first switch to a story starts it from the
+  // beginning, and coming back to it returns to the step it was left on (the user's rule)
+  const place = useRef<Record<Mode, number>>({ with: 0, without: 0 });
+  const switchTo = (m: Mode) => {
+    if (m === mode) return;
+    place.current[mode] = step;
+    setMode(m);
+    clk.startAt(place.current[m]);
+  };
+
+  const s = steps[step];
 
   return (
     <div ref={ref} className="overflow-hidden rounded-3xl scene border border-fg/10 dark:shadow-[0_40px_120px_-50px_rgba(243,146,0,0.2)]">
+      {/* the same crash, two ways */}
+      <div className="flex justify-center border-b border-fg/10 px-3 py-3 sm:px-5">
+        <div className="relative grid w-full max-w-md grid-cols-2 rounded-full bg-fg/[0.07] p-1" role="radiogroup" aria-label="Compare the same crash without and with TRATA">
+          <span
+            aria-hidden
+            className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-fg shadow-sm transition-transform duration-300 ease-out"
+            style={{ transform: mode === "with" ? "translateX(100%)" : "none" }}
+          />
+          {(["without", "with"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={mode === m}
+              onClick={() => switchTo(m)}
+              className={`relative h-11 rounded-full px-3 text-[15px] font-semibold transition-colors duration-300 ${mode === m ? "text-page" : "text-fg/60 hover:text-fg"}`}
+            >
+              {m === "with" ? "With TRATA" : "Without TRATA"}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* step tabs */}
       <div className="grid grid-cols-7 gap-1 border-b border-fg/10 px-3 py-3 sm:px-5">
-        {STEPS.map((st, i) => (
+        {steps.map((st, i) => (
           <button
             key={st.title}
             type="button"
@@ -170,7 +302,13 @@ export default function HowItWorks() {
       <div className="grid lg:grid-cols-[1fr_330px]">
         {/* SCENE with the pause button up front */}
         <div className="relative flex flex-col justify-center border-b border-fg/10 pt-14 lg:border-b-0 lg:border-r lg:pt-0">
-          <Scene step={step} p={p} clock={clk.clock} vehicle={vehicle} impact={impact} compact={compact} />
+          <motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+            {mode === "with" ? (
+              <Scene step={step} p={p} clock={clk.clock} vehicle={vehicle} impact={impact} compact={compact} note={s.note} info={crashInfo.with[step]} />
+            ) : (
+              <SceneWithout step={step} p={p} clock={clk.clock} vehicle={vehicle} impact={impact} compact={compact} note={s.note} info={crashInfo.without[step]} />
+            )}
+          </motion.div>
 
           <div className="absolute left-3 top-3 flex items-center gap-2 sm:left-4 sm:top-4">
             <button
@@ -199,6 +337,19 @@ export default function HowItWorks() {
           </p>
           <h3 className="mt-2 text-2xl font-semibold tracking-tight">{s.title}</h3>
           <p className="mt-3 text-[15px] leading-relaxed text-fg/70">{s.body}</p>
+          {clk.ended && (
+            <button
+              type="button"
+              onClick={() => {
+                place.current[mode] = step;
+                setMode(other);
+                clk.restart();
+              }}
+              className="mt-4 self-start text-left text-[17px] font-medium text-link"
+            >
+              Now watch the same crash {other === "with" ? "with" : "without"} TRATA ›
+            </button>
+          )}
 
           <div className="mt-5 rounded-2xl border border-fg/10 p-4">
             <p className="text-sm font-semibold text-fg/70">Try it</p>
@@ -211,7 +362,7 @@ export default function HowItWorks() {
             />
           </div>
 
-          <IncidentRecord step={step} vehicle={vehicle} impact={impact} />
+          {mode === "with" ? <IncidentRecord step={step} vehicle={vehicle} impact={impact} /> : <KnownRecord step={step} />}
 
           <div className="order-first mb-5 flex items-center gap-2 lg:order-none lg:mb-0 lg:mt-auto lg:pt-6">
             <CtrlButton onClick={() => go(step - 1)} disabled={step === 0} label="Previous step">
@@ -226,7 +377,6 @@ export default function HowItWorks() {
           </div>
         </div>
       </div>
-
     </div>
   );
 }
@@ -257,7 +407,7 @@ function Toggle({ label, value, options, onChange }: { label: string; value: str
             role="radio"
             aria-checked={value === v}
             onClick={() => onChange(v)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${value === v ? "bg-fg text-page" : "text-fg/60 hover:text-fg"}`}
+            className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${value === v ? "bg-fg text-page" : "text-fg/60 hover:text-fg"}`}
           >
             {l}
           </button>
@@ -296,9 +446,28 @@ function IncidentRecord({ step, vehicle, impact }: { step: number; vehicle: Vehi
     ["cab link", "closed · location removed", 5],
     ["hospital", "record received", 6],
   ];
+  return <RecordBox name="incident_record" rows={rows} step={step} />;
+}
+
+// the other story: what anyone actually knows, step by step
+function KnownRecord({ step }: { step: number }) {
+  const status = ["riding", "crashed · unnoticed", "waiting for a passer-by", "bystander stopped", "call made", "ambulance searching", "at the hospital"][step];
+  const rows: [string, string, number][] = [
+    ["status", status, 0],
+    ["alert", "none sent", 1],
+    ["location", step >= 4 ? "described on a call" : "not known", step >= 4 ? 4 : 1],
+    ["ambulance", step >= 5 ? "one, far away" : step === 4 ? "called" : "not called", step >= 5 ? 5 : step === 4 ? 4 : 1],
+    ["nearby", "never asked", 5],
+    ["family", "not told", 1],
+    ["hospital", step >= 6 ? "no record ahead" : "not told", step >= 6 ? 6 : 1],
+  ];
+  return <RecordBox name="what_is_known" rows={rows} step={step} />;
+}
+
+function RecordBox({ name, rows, step }: { name: string; rows: [string, string, number][]; step: number }) {
   return (
-    <div className="mt-4 rounded-2xl bg-fg/[0.06] p-4 font-mono text-[11.5px] leading-5">
-      <p className="mb-1 text-fg/40">incident_record</p>
+    <div className="mt-4 rounded-2xl bg-fg/[0.06] p-4 font-mono text-[13px] leading-[1.6]">
+      <p className="mb-1 text-fg/40">{name}</p>
       {rows
         .filter(([, , at]) => step >= at)
         .map(([k, v, at]) => (
@@ -313,7 +482,9 @@ function IncidentRecord({ step, vehicle, impact }: { step: number; vehicle: Vehi
 
 // ---------------- the scene: a pure function of (step, p, clock) ----------------
 
-function Scene({ step, p, clock, vehicle, impact, compact }: { step: number; p: number; clock: number; vehicle: Vehicle; impact: Impact; compact: boolean }) {
+type SceneProps = { step: number; p: number; clock: number; vehicle: Vehicle; impact: Impact; compact: boolean; note: string; info: string };
+
+function Scene({ step, p, clock, vehicle, impact, compact, note, info }: SceneProps) {
   // progress of step k: finished steps are 1, future steps 0
   const P = (k: number) => (k < step ? 1 : k > step ? 0 : p);
   const loop = (period: number, offset = 0) => ((clock + offset) % period) / period;
@@ -396,27 +567,7 @@ function Scene({ step, p, clock, vehicle, impact, compact }: { step: number; p: 
 
   return (
     <svg viewBox={viewBox} className="block h-auto w-full" role="img" aria-label={`Step ${step + 1}: ${STEPS[step].title}`}>
-      <defs>
-        <radialGradient id="hiw-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#f39200" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#f39200" stopOpacity="0" />
-        </radialGradient>
-        <pattern id="hiw-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M40 0H0V40" fill="none" stroke="color-mix(in srgb, var(--fg) 4%, transparent)" />
-        </pattern>
-      </defs>
-      <rect width="1000" height="600" fill="url(#hiw-grid)" />
-
-      {/* streets */}
-      <g stroke="color-mix(in srgb, var(--fg) 6%, transparent)" strokeWidth="10" strokeLinecap="round">
-        <line x1="0" y1="170" x2="1000" y2="170" />
-        <line x1="0" y1="510" x2="1000" y2="510" />
-        <line x1="260" y1="0" x2="260" y2="600" />
-        <line x1="860" y1="170" x2="860" y2="600" />
-      </g>
-      <line x1="0" y1={C.y} x2="1000" y2={C.y} stroke="color-mix(in srgb, var(--fg) 12%, transparent)" strokeWidth="44" />
-      <line x1="0" y1={C.y} x2="1000" y2={C.y} stroke="color-mix(in srgb, var(--fg) 25%, transparent)" strokeWidth="2" strokeDasharray="16 16" />
-      <line x1="700" y1="0" x2="700" y2="600" stroke="color-mix(in srgb, var(--fg) 10%, transparent)" strokeWidth="30" />
+      <Backdrop />
 
       {/* hexagon search around the crash */}
       {RING1.map((h, i) => (
@@ -477,8 +628,8 @@ function Scene({ step, p, clock, vehicle, impact, compact }: { step: number; p: 
           {step === 2 && p > 0.85 ? "Incident opened" : step >= 3 ? "Live location link" : "Backend"}
         </text>
       </g>
-      {step === 4 && (
-        <text x={compact ? cx : BACKEND.x + 70} y={compact ? 580 : BACKEND.y + 56} textAnchor={compact ? "middle" : "start"} fontSize={12 * k} fill="var(--sub)" opacity={phase(p, 0, 0.1)}>
+      {step === 4 && !compact && (
+        <text x={BACKEND.x + 70} y={BACKEND.y + 56} fontSize={12 * k} fill="var(--sub)" opacity={phase(p, 0, 0.1)}>
           same location · both set off together
         </text>
       )}
@@ -614,6 +765,301 @@ function Scene({ step, p, clock, vehicle, impact, compact }: { step: number; p: 
         )}
         {linkABadge > 0 && <LinkBadge k={k} x={-132} y={-10} o={linkABadge} label="link received" />}
       </g>
+
+      {/* the alert line waits until the incident opens */}
+      <SceneNote text={note} x={compact ? cx : 500} k={k} o={phase(p, 0, 0.12)} info={info} infoColor="var(--accent)" infoO={step === 2 ? phase(p, 0.85, 0.95) : phase(p, 0, 0.12)} />
+    </svg>
+  );
+}
+
+// the grid and the streets, shared by both stories
+function Backdrop() {
+  return (
+    <>
+      <defs>
+        <radialGradient id="hiw-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#f39200" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#f39200" stopOpacity="0" />
+        </radialGradient>
+        <pattern id="hiw-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M40 0H0V40" fill="none" stroke="color-mix(in srgb, var(--fg) 4%, transparent)" />
+        </pattern>
+      </defs>
+      <rect width="1000" height="600" fill="url(#hiw-grid)" />
+
+      {/* streets */}
+      <g stroke="color-mix(in srgb, var(--fg) 6%, transparent)" strokeWidth="10" strokeLinecap="round">
+        <line x1="0" y1="170" x2="1000" y2="170" />
+        <line x1="0" y1="510" x2="1000" y2="510" />
+        <line x1="260" y1="0" x2="260" y2="600" />
+        <line x1="860" y1="170" x2="860" y2="600" />
+      </g>
+      <line x1="0" y1={C.y} x2="1000" y2={C.y} stroke="color-mix(in srgb, var(--fg) 12%, transparent)" strokeWidth="44" />
+      <line x1="0" y1={C.y} x2="1000" y2={C.y} stroke="color-mix(in srgb, var(--fg) 25%, transparent)" strokeWidth="2" strokeDasharray="16 16" />
+      <line x1="700" y1="0" x2="700" y2="600" stroke="color-mix(in srgb, var(--fg) 10%, transparent)" strokeWidth="30" />
+    </>
+  );
+}
+
+// one plain sentence at the foot of the scene: what is happening right now. Above it,
+// when the step has one, a sourced figure or what TRATA removes (`crashInfo` in site.ts)
+function SceneNote({ text, x, k, o, info, infoColor, infoO }: { text: string; x: number; k: number; o: number; info: string; infoColor: string; infoO: number }) {
+  return (
+    <>
+      {info && (
+        <text x={x} y={580 - 24 * k} textAnchor="middle" fontSize={14 * k} fontWeight="600" fill={infoColor} opacity={infoO}>
+          {info}
+        </text>
+      )}
+      <text x={x} y={580} textAnchor="middle" fontSize={15 * k} fontWeight="600" fill="var(--fg)" opacity={0.9 * o}>
+        {text}
+      </text>
+    </>
+  );
+}
+
+function Person({ pos, label, k, children }: { pos: Pt; label: string; k: number; children?: ReactNode }) {
+  const ink = "color-mix(in srgb, var(--fg) 55%, transparent)";
+  return (
+    <g transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`}>
+      <circle r="16" fill="var(--surface)" stroke="color-mix(in srgb, var(--fg) 40%, transparent)" strokeWidth="2" />
+      <circle cy="-4.5" r="4.8" fill={ink} />
+      <path d="M-8 9.5 a8 7.5 0 0 1 16 0" fill={ink} />
+      <text y="33" textAnchor="middle" fontSize={11 * k} fill="color-mix(in srgb, var(--fg) 70%, transparent)">
+        {label}
+      </text>
+      {children}
+    </g>
+  );
+}
+
+// ---------------- the same crash without TRATA: also a pure function of (step, p, clock) ----------------
+
+function SceneWithout({ step, p, clock, vehicle, impact, compact, note, info }: SceneProps) {
+  const P = (k: number) => (k < step ? 1 : k > step ? 0 : p);
+  const loop = (period: number, offset = 0) => ((clock + offset) % period) / period;
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const dim = "color-mix(in srgb, var(--fg) 70%, transparent)";
+  const faint = "color-mix(in srgb, var(--fg) 35%, transparent)";
+  const k = compact ? 1.15 : 1;
+
+  // the ride and the crash are the same; only nothing reports it
+  const veh = { x: 70 + (C.x - 70) * P(0), y: C.y };
+  const crashed = step >= 1;
+  const rot = (impact === "side" ? -24 : impact === "rear" ? 10 : 18) * phase(P(1), 0, 0.12);
+  const thrown = phase(P(1), 0, 0.12);
+  const phonePos = { x: lerp(veh.x - 4, PHONE.x, thrown), y: lerp(veh.y - 30, PHONE.y, thrown) };
+
+  // where TRATA would be, only a clock: time passing since the crash
+  const elapsed = step >= 1 ? step - 1 + p : 0;
+  const clockOn = phase(P(1), 0.2, 0.4);
+
+  // step 3: a car goes by on the next street and sees nothing; then someone comes on foot
+  const carOn = step === 2 && p > 0.1 && p < 0.6;
+  const carX = -40 + 1080 * ((p - 0.1) / 0.5);
+  const byOn = step > 2 || (step === 2 && p > 0.6);
+  const by0 = along(WALK, 0.76 * phase(P(2), 0.6, 1) + 0.24 * phase(P(3), 0, 0.25));
+  const hesitating = step === 3 && p > 0.3;
+  const by = { x: by0.x + (hesitating ? Math.sin(clock / 350) * 5 : 0), y: by0.y };
+
+  // step 5: the call. Weak signal first, then a vague description of the place
+  const weak = step === 4 && p < 0.45;
+  const call1 = phase(P(4), 0.1, 0.55);
+  const call2 = phase(P(4), 0.6, 0.8);
+  const called = P(4) > 0.8;
+  const said = step === 4 ? phase(p, 0.45, 0.55) : 0;
+  const guess = phase(P(4), 0.7, 0.9) * (1 - phase(P(5), 0.85, 1));
+  const callFade = step === 4 ? 1 : step === 5 ? 0.3 : 0;
+
+  // step 6: one ambulance, looking for the place. Step 7: back to the hospital
+  const amb = step < 6 ? along(AMB_SEARCH, phase(P(5), 0.05, 0.95)) : along(AMB_BACK, phase(P(6), 0.15, 0.85));
+  const ambMoving = (step === 5 && p > 0.05 && p < 0.95) || (step === 6 && p > 0.15 && p < 0.85);
+  const searching = step === 5 && p > 0.25 && p < 0.62;
+  const loaded = step === 6 && p > 0.12;
+  const arrived = step === 6 && p > 0.85;
+
+  // phone camera
+  let cx = Math.max(CAM_W / 2, Math.min(430, veh.x + 80));
+  cx = lerp(cx, 400, phase(P(2), 0.55, 0.75)); // the passer-by
+  cx = lerp(cx, 330, phase(P(4), 0, 0.12)); // the call and the tower
+  cx = lerp(cx, 470, phase(P(4), 0.6, 0.78)); // "somewhere around here"
+  cx = lerp(cx, Math.max(400, Math.min(765, amb.x - 40)), phase(P(5), 0, 0.1)); // stay with the ambulance
+  const viewBox = compact ? `${(cx - CAM_W / 2).toFixed(1)} ${(600 - CAM_H) / 2} ${CAM_W} ${CAM_H}` : "0 0 1000 600";
+
+  const quote = "\u201CMain road\u2026 not sure exactly where\u201D";
+
+  return (
+    <svg viewBox={viewBox} className="block h-auto w-full" role="img" aria-label={`Without TRATA, step ${step + 1}: ${STEPS_WITHOUT[step].title}`}>
+      <Backdrop />
+
+      {/* the area the caller could describe */}
+      {guess > 0 && (
+        <g opacity={guess}>
+          <circle cx={GUESS.x} cy={GUESS.y} r="150" fill="color-mix(in srgb, var(--bad) 5%, transparent)" stroke="var(--bad)" strokeOpacity="0.6" strokeWidth="1.5" strokeDasharray="6 8" />
+          <text x={GUESS.x} y={GUESS.y - 122} textAnchor="middle" fontSize={12 * k} fill="var(--bad)">
+            Somewhere around here
+          </text>
+        </g>
+      )}
+
+      {/* hospital: nobody tells it */}
+      <g transform={`translate(${HOSP.x} ${HOSP.y})`}>
+        <rect x="-38" y="-30" width="76" height="60" rx="8" fill="var(--surface)" stroke={faint} strokeWidth="2" />
+        <path d="M-9 0h18M0 -9v18" stroke="#e5412d" strokeWidth="5" strokeLinecap="round" />
+        <text y="-40" textAnchor="middle" fontSize={13 * k} fill={dim}>
+          Hospital
+        </text>
+        {crashed && (
+          <text y="-58" textAnchor="middle" fontSize={12 * k} fill="var(--bad)" opacity={clockOn}>
+            {arrived ? "No record ahead" : "Not told"}
+          </text>
+        )}
+      </g>
+
+      {/* cell tower */}
+      <g transform={`translate(${TOWER.x} ${TOWER.y})`}>
+        <path d="M0 -34 L-16 30 M0 -34 L16 30 M-11 10 H11 M-6 -10 H6" stroke={dim} strokeWidth="2.5" fill="none" />
+        <circle cy="-36" r="4" fill={dim} />
+        <text y="52" textAnchor="middle" fontSize={13 * k} fill={dim}>
+          Cell tower
+        </text>
+        {step === 4 && p > 0.1 && (
+          <text y={52 + 18 * k} textAnchor="middle" fontSize={12 * k} fill={weak ? "var(--bad)" : "var(--sub)"}>
+            {weak ? "Weak signal" : "Call connected"}
+          </text>
+        )}
+      </g>
+
+      {/* the clock where TRATA would be */}
+      <g transform={`translate(${BACKEND.x} ${BACKEND.y})`} opacity={clockOn}>
+        <circle r="27" fill="var(--surface)" stroke={faint} strokeWidth="2" />
+        {[0, 90, 180, 270].map((a) => (
+          <path key={a} d="M0 -22 V-18" stroke={faint} strokeWidth="2" strokeLinecap="round" transform={`rotate(${a})`} />
+        ))}
+        <path d="M0 0 V-11" stroke="var(--fg)" strokeWidth="3" strokeLinecap="round" transform={`rotate(${(elapsed * 30).toFixed(1)})`} />
+        <path d="M0 0 V-18" stroke="var(--bad)" strokeWidth="2" strokeLinecap="round" transform={`rotate(${(elapsed * 360).toFixed(1)})`} />
+        <circle r="2.5" fill="var(--fg)" />
+        <text y="48" textAnchor="middle" fontSize={12 * k} fill={dim}>
+          Time passing
+        </text>
+      </g>
+
+      {/* the call: passer-by → tower → ambulance, in plain grey */}
+      <g fill="none" opacity={callFade}>
+        <g opacity={weak ? (loop(500) < 0.55 ? 0.9 : 0.15) : 1}>
+          <Draw d={`M${BYSTANDER.x - 10} ${BYSTANDER.y - 18} Q 250 300 ${TOWER.x + 6} ${TOWER.y - 34}`} f={call1} color={dim} />
+        </g>
+        <Draw d={`M${TOWER.x + 6} ${TOWER.y - 34} Q 480 250 808 162`} f={call2} color={dim} />
+      </g>
+
+      {/* family member: nobody tells them either */}
+      <g transform={`translate(${FAMILY.x} ${FAMILY.y})`} opacity={0.75}>
+        <circle r="22" fill="var(--surface)" stroke={faint} strokeWidth="2" />
+        <circle cy="-6" r="6.5" fill={faint} />
+        <path d="M-11 13 a11 10 0 0 1 22 0" fill={faint} />
+        <text y="40" textAnchor="middle" fontSize={12 * k} fill={dim}>
+          Family member
+        </text>
+        {crashed && (
+          <text x="30" y="5" fontSize={12 * k} fill="var(--bad)" opacity={clockOn}>
+            Not told
+          </text>
+        )}
+      </g>
+
+      {/* crash glow + shock rings */}
+      {crashed && (
+        <g transform={`translate(${C.x} ${C.y})`}>
+          <circle r="90" fill="url(#hiw-glow)" opacity={loaded ? 0.4 : 1} />
+          {step === 1 &&
+            [0, 450, 900].map((o) => {
+              const f = loop(1350, o);
+              return <circle key={o} r={14 + f * 80} fill="none" stroke="#e5412d" strokeWidth="2" opacity={1 - f} />;
+            })}
+        </g>
+      )}
+
+      {/* the vehicle: no box, no sensors */}
+      <g transform={`translate(${veh.x} ${veh.y}) rotate(${rot})`}>
+        <VehicleIcon vehicle={vehicle} impact={impact} crashed={crashed} pulse={loop(1000)} bare />
+      </g>
+
+      {/* a car on the next street goes by without seeing */}
+      {carOn && (
+        <g transform={`translate(${carX.toFixed(1)} 510)`}>
+          <rect x="-17" y="-10" width="34" height="20" rx="5" fill="color-mix(in srgb, var(--fg) 30%, var(--surface))" stroke="color-mix(in srgb, var(--fg) 45%, transparent)" strokeWidth="1.5" />
+          <rect x="-3" y="-6" width="13" height="12" rx="2" fill="#0b1220" opacity="0.5" />
+        </g>
+      )}
+
+      {/* cabs nearby: with no alert, nobody asks them */}
+      {IDLE_CABS.map((c, i) => (
+        <Cab key={i} k={k} pos={c} pinged={false} mark={null} pulse={0} faded={step < 5} label={step >= 5 ? "Never asked" : "Cab"} />
+      ))}
+
+      {/* the victim and the phone, lying where they fell */}
+      {crashed && !loaded && (
+        <g transform={`translate(${VICTIM.x} ${VICTIM.y})`}>
+          <circle r="7" fill="#e5412d" stroke="#fff" strokeWidth="2" />
+          <text y="22" textAnchor="middle" fontSize={10 * k} fill="color-mix(in srgb, var(--fg) 60%, transparent)">
+            Victim
+          </text>
+        </g>
+      )}
+      {!loaded && (
+        <g transform={`translate(${phonePos.x.toFixed(1)} ${phonePos.y.toFixed(1)}) scale(${0.6 + 0.4 * thrown})`}>
+          <rect x="-10" y="-17" width="20" height="34" rx="4" fill="var(--surface)" stroke={dim} strokeWidth="2" />
+          <rect x="-6.5" y="-12" width="13" height="19" rx="1.5" fill="color-mix(in srgb, var(--fg) 12%, transparent)" />
+          <circle cy="11.5" r="1.8" fill={dim} />
+        </g>
+      )}
+
+      {/* the passer-by */}
+      {byOn && (
+        <Person pos={by} label="Passer-by" k={k}>
+          {hesitating && (
+            <text x="20" y="-14" fontSize={22 * k} fontWeight="700" fill="var(--bad)" opacity={0.5 + 0.5 * Math.sin(clock / 260)}>
+              ?
+            </text>
+          )}
+        </Person>
+      )}
+      {said > 0 && (
+        <g transform={`translate(${BYSTANDER.x - 74} ${BYSTANDER.y + 52})`} opacity={said}>
+          <rect width={quote.length * 6.3 * k + 24} height={30} rx="10" fill="var(--surface)" stroke={faint} />
+          <text x="12" y="20" fontSize={12 * k} fill="var(--fg)">
+            {quote}
+          </text>
+        </g>
+      )}
+
+      {/* the only ambulance */}
+      <g transform={`translate(${amb.x.toFixed(1)} ${amb.y.toFixed(1)})`}>
+        <rect x="-22" y="-14" width="44" height="28" rx="6" fill="#fff" stroke="color-mix(in srgb, var(--fg) 22%, transparent)" strokeWidth="1.5" />
+        <path d="M-6 0h12M0 -6v12" stroke="#e5412d" strokeWidth="3.5" strokeLinecap="round" />
+        {step >= 5 && <rect x="-8" y="-20" width="16" height="5" rx="2" fill={ambMoving && loop(600) < 0.5 ? "#e5412d" : "#3b82f6"} />}
+        {loaded && <circle cx="18" cy="-12" r="6" fill="#e5412d" stroke="#fff" strokeWidth="1.5" />}
+        <text y="30" textAnchor="middle" fontSize={11 * k} fill="color-mix(in srgb, var(--fg) 75%, transparent)">
+          Ambulance
+        </text>
+        {step < 5 && crashed && (
+          <text y={30 + 15 * k} textAnchor="middle" fontSize={12 * k} fill={called ? "var(--sub)" : "var(--bad)"} opacity={clockOn}>
+            {called ? "Called" : "Not called"}
+          </text>
+        )}
+        {searching && (
+          <text x="30" y="4" fontSize={12 * k} fontWeight="600" fill="var(--bad)">
+            looking for the spot
+          </text>
+        )}
+        {loaded && (
+          <text x="44" y="-10" fontSize={11 * k} fontWeight="600" fill="var(--bad)">
+            victim on board
+          </text>
+        )}
+      </g>
+
+      <SceneNote text={note} x={compact ? cx : 500} k={k} o={phase(p, 0, 0.12)} info={info} infoColor="var(--bad)" infoO={phase(p, 0.1, 0.25)} />
     </svg>
   );
 }
@@ -664,7 +1110,7 @@ function Cab({ pos, pinged, mark, pulse, faded = false, label = "Cab", k = 1 }: 
 }
 
 // top-down bike or car with its pain-point sensors; the hit one pulses red after the crash
-function VehicleIcon({ vehicle, impact, crashed, pulse }: { vehicle: Vehicle; impact: Impact; crashed: boolean; pulse: number }) {
+function VehicleIcon({ vehicle, impact, crashed, pulse, bare = false }: { vehicle: Vehicle; impact: Impact; crashed: boolean; pulse: number; bare?: boolean }) {
   const car = vehicle === "car";
   const w = car ? 68 : 56;
   const h = car ? 32 : 20;
@@ -703,7 +1149,7 @@ function VehicleIcon({ vehicle, impact, crashed, pulse }: { vehicle: Vehicle; im
           <rect x="-34.5" y="-12" width="2.5" height="6" rx="1" fill="#e5412d" />
           <rect x="-34.5" y="6" width="2.5" height="6" rx="1" fill="#e5412d" />
           {/* the TRATA box */}
-          <rect x="-10" y="-5" width="10" height="10" rx="2" fill="#f39200" stroke={dark} strokeWidth="1" />
+          {!bare && <rect x="-10" y="-5" width="10" height="10" rx="2" fill="#f39200" stroke={dark} strokeWidth="1" />}
         </>
       ) : (
         <>
@@ -731,7 +1177,7 @@ function VehicleIcon({ vehicle, impact, crashed, pulse }: { vehicle: Vehicle; im
             </>
           )}
           {/* the TRATA box, on the tail */}
-          <rect x="-16" y="-4" width="8" height="8" rx="2" fill="#f39200" stroke={dark} strokeWidth="1" />
+          {!bare && <rect x="-16" y="-4" width="8" height="8" rx="2" fill="#f39200" stroke={dark} strokeWidth="1" />}
         </>
       )}
       {(Object.keys(points) as (Impact | "side2")[]).map((k) => {
@@ -740,7 +1186,7 @@ function VehicleIcon({ vehicle, impact, crashed, pulse }: { vehicle: Vehicle; im
         return (
           <g key={k}>
             {hit && <circle cx={q.x} cy={q.y} r={8 + pulse * 8} fill="#e5412d" opacity={0.8 - pulse * 0.6} />}
-            <circle cx={q.x} cy={q.y} r="4" fill={hit ? "#fff" : "#7ee2b8"} stroke="#161617" strokeWidth="1.5" />
+            {!bare && <circle cx={q.x} cy={q.y} r="4" fill={hit ? "#fff" : "#7ee2b8"} stroke="#161617" strokeWidth="1.5" />}
           </g>
         );
       })}

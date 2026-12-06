@@ -5,7 +5,7 @@ import Intro from "@/components/Intro";
 import Recognition from "@/components/Recognition";
 import { Hyperspace, Roll3D, Tilt } from "@/components/fx";
 import { RiseWords, Stage3D } from "@/components/motion-extras";
-import { FIELDNOTES_URL, headlineStats, stages, statsSource } from "@/data/site";
+import { FIELDNOTES_URL, headlineStats, stages } from "@/data/site";
 
 // Home: formal and calm. Near-black, one warm accent, a product-style console in the hero.
 
@@ -41,7 +41,7 @@ export default function Home() {
           <Reveal>
             <Link
               href="/discovery/"
-              className="group inline-flex items-center gap-2.5 text-sm text-fg/60 transition-colors hover:text-fg"
+              className="group inline-flex items-center gap-2.5 text-[15px] text-fg/60 transition-colors hover:text-fg"
             >
               <span className="font-semibold text-accent">Stage 1</span>
               <span aria-hidden className="h-3.5 w-px bg-fg/20" />
@@ -68,19 +68,6 @@ export default function Home() {
                 Why it matters ›
               </Link>
             </div>
-
-            <dl className="mt-14 grid max-w-lg grid-cols-3 gap-6 border-t border-fg/10 pt-6">
-              {[
-                ["Detect", "on the vehicle"],
-                ["Respond", "in parallel"],
-                ["Care", "until handover"],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-sm font-semibold text-fg">{k}</dt>
-                  <dd className="mt-1 text-sm text-fg/50">{v}</dd>
-                </div>
-              ))}
-            </dl>
           </Reveal>
 
           <Stage3D>
@@ -123,7 +110,6 @@ export default function Home() {
                 </Reveal>
               ))}
             </dl>
-            <p className="mt-4 text-sm text-fg/45">Source: {statsSource}</p>
           </div>
         </div>
       </section>
@@ -167,7 +153,7 @@ export default function Home() {
                   </span>
                   <h3 className="mt-5 text-xl font-semibold tracking-tight">{s.name}</h3>
                   <p className="mt-2 flex-1 text-[15px] leading-relaxed text-fg/55">{s.line}</p>
-                  <span className="mt-6 flex items-center justify-between border-t border-fg/[0.07] pt-4 text-sm text-fg/50">
+                  <span className="mt-6 flex items-center justify-between border-t border-fg/[0.07] pt-4 text-[15px] text-fg/55">
                     {s.status}
                     <span className="text-base text-link transition-transform group-hover:translate-x-1">›</span>
                   </span>

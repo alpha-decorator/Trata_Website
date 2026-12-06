@@ -79,7 +79,7 @@ export default function TeamPage() {
                     <p className="mt-0.5 text-sm text-fg/60">{p.role}</p>
                     <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
                       {p.studies.map((s) => (
-                        <li key={s} className="rounded-full bg-fg/[0.05] px-2.5 py-0.5 text-[13px] text-fg/70">
+                        <li key={s} className="rounded-full bg-fg/[0.05] px-2.5 py-0.5 text-sm text-fg/70">
                           {s}
                         </li>
                       ))}

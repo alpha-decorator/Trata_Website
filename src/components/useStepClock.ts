@@ -68,6 +68,12 @@ export function useStepClock(steps: number, stepMs: number, ref: RefObject<Eleme
     [playing, stepMs, steps],
   );
 
+  /** jump to the beginning of a step, keeping play or pause as it is */
+  const startAt = useCallback(
+    (step: number) => setS((v) => ({ ...v, step: Math.max(0, Math.min(steps - 1, step)), t: 0 })),
+    [steps],
+  );
+
   const toggle = useCallback(() => {
     if (ended) {
       setS((v) => ({ ...v, step: 0, t: 0 }));
@@ -91,7 +97,7 @@ export function useStepClock(steps: number, stepMs: number, ref: RefObject<Eleme
     [stepMs, steps],
   );
 
-  return { step: s.step, p: Math.min(1, s.t / stepMs), clock: s.clock, playing, ended, go, toggle, restart, pauseAt };
+  return { step: s.step, p: Math.min(1, s.t / stepMs), clock: s.clock, playing, ended, go, startAt, toggle, restart, pauseAt };
 }
 
 // ---- small helpers for time-driven drawing ----

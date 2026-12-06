@@ -106,7 +106,7 @@ export default function DiscoveryPage() {
                   {fieldnotesFeatures.map((f) => (
                     <li key={f.t} className="rounded-2xl bg-page p-5">
                       <p className="font-semibold">{f.t}</p>
-                      <p className="mt-1 text-sm text-fg/65">{f.d}</p>
+                      <p className="mt-1 text-[15px] text-fg/65">{f.d}</p>
                     </li>
                   ))}
                 </ul>

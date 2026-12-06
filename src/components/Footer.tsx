@@ -27,8 +27,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col justify-between gap-2 border-t border-fg/[0.08] pt-6 text-sm text-fg/45 md:flex-row">
-          <p>TRATA · From impact to aid · Stage 1: idea validation, customer discovery in progress</p>
-          <p>© {new Date().getFullYear()} TRATA</p>
+          <p>© {new Date().getFullYear()} TRATA · Stage 1: customer discovery in progress</p>
+          <Link href="/sources/" className="transition-colors hover:text-fg">
+            Sources
+          </Link>
         </div>
       </div>
     </footer>

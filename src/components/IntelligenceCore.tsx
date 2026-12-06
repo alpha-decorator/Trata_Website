@@ -86,11 +86,8 @@ export default function IntelligenceCore() {
           <text x={CORE.x} y={CORE.y - 4} textAnchor="middle" fontSize="17" fontWeight="700" letterSpacing="2" fill="#1a0b02">
             TRATA
           </text>
-          <text x={CORE.x} y={CORE.y + 16} textAnchor="middle" fontSize="11" fontWeight="600" letterSpacing="1.5" fill="#1a0b02" opacity="0.75">
-            INTELLIGENCE
-          </text>
-          <text x={CORE.x} y={CORE.y + 150} textAnchor="middle" fontSize="12" letterSpacing="2" fill="var(--sub)" opacity="0.8">
-            SENSORS · SOFTWARE · AI / ML
+          <text x={CORE.x} y={CORE.y + 17} textAnchor="middle" fontSize="14" fontWeight="600" fill="#1a0b02" opacity="0.8">
+            Intelligence
           </text>
 
           {/* input pills */}
@@ -129,7 +126,7 @@ export default function IntelligenceCore() {
           <span className="text-sm font-bold tracking-[0.15em] text-[#1a0b02]">
             TRATA
             <br />
-            <span className="text-[11px] tracking-[0.1em] opacity-80">INTELLIGENCE</span>
+            <span className="text-sm font-semibold tracking-normal opacity-80">Intelligence</span>
           </span>
         </div>
         <ul className="grid grid-cols-2 gap-2">
@@ -141,7 +138,7 @@ export default function IntelligenceCore() {
         </ul>
       </div>
 
-      <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-fg/70">
+      <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-[15px] text-fg/70">
         {NOTES.map((n) => (
           <li key={n} className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" />

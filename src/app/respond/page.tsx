@@ -21,7 +21,7 @@ export default function RespondPage() {
         aside={
           <div className="hairline-light relative overflow-hidden rounded-3xl">
             <ResponderMap className="h-auto w-full" />
-            <ul className="absolute bottom-4 left-4 flex flex-wrap gap-2 text-[13px]">
+            <ul className="absolute bottom-4 left-4 flex flex-wrap gap-2 text-sm">
               <li className="rounded-full bg-brand-orange px-3 py-1 font-medium text-black">Crash</li>
               <li className="rounded-full bg-surface px-3 py-1 ring-1 ring-brand-red/50">Ambulance</li>
               <li className="rounded-full bg-fg px-3 py-1 text-page">Cab driver accepted</li>
@@ -97,12 +97,12 @@ function PhoneLink() {
       </div>
       <ul className="mt-4 space-y-2.5">
         {people.map((p) => (
-          <li key={p.who} className="flex items-center justify-between rounded-xl bg-surface px-3 py-2.5 text-sm">
+          <li key={p.who} className="flex items-center justify-between rounded-xl bg-surface px-3 py-2.5 text-[15px]">
             <span className="flex items-center gap-2">
               <span className={`h-2 w-2 rounded-full ${p.dot}`} />
               {p.who}
             </span>
-            <span className="text-[13px] text-fg/60">{p.note}</span>
+            <span className="text-sm text-fg/60">{p.note}</span>
           </li>
         ))}
       </ul>

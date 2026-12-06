@@ -45,14 +45,12 @@ export default function DetectPage() {
           lede="Pain-point nodes plus the vehicle's own sensors, for cars and bikes. The box decides on the vehicle, offline, within seconds of an impact."
           aside={<SerialMonitor />}
         >
-          <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/[0.04] px-3.5 py-1.5 text-sm text-fg/70">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#7ee2b8]" /> Next to build · working circuit simulation
-          </p>
+          <p className="mt-8 text-[17px] text-fg/60">Next to build. A working circuit simulation exists today.</p>
         </PageHero>
 
         <div className="mx-auto max-w-6xl px-5">
         {/* 01 SENSING */}
-        <Section eyebrow="01 · Sensing" title="Where the sensing lives." lede="Distributed sensor nodes at the vehicle's pain points, all wired to one central control unit.">
+        <Section eyebrow="Sensing" title="Where the sensing lives." lede="Distributed sensor nodes at the vehicle's pain points, all wired to one central control unit.">
           <AgentBuild>
             <SensorCar />
           </AgentBuild>
@@ -69,10 +67,7 @@ export default function DetectPage() {
           {/* vehicle-specific placement */}
           <AgentBuild className="mt-4">
             <div className="bp-card rounded-xl p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="eyebrow text-sub">Vehicle-specific sensor placement</p>
-                <p className="text-sm text-sub/80">Modular architecture, calibrated per vehicle type</p>
-              </div>
+              <p className="eyebrow text-sub">Vehicle-specific sensor placement</p>
               <ul className="mt-6 grid grid-cols-3 gap-4">
                 {vehicleTypes.map((v) => (
                   <li key={v.t} className="text-center">
@@ -80,7 +75,7 @@ export default function DetectPage() {
                       <Image src={v.img} alt={`${v.t} with sensor points`} fill sizes="170px" className="ink-on-light object-contain" />
                     </div>
                     <p className="mt-3 font-semibold text-fg">{v.t}</p>
-                    <p className="mt-1 text-sm text-fg/60">{v.d}</p>
+                    <p className="mt-1 text-[15px] text-fg/60">{v.d}</p>
                   </li>
                 ))}
               </ul>
@@ -89,7 +84,7 @@ export default function DetectPage() {
         </Section>
 
         {/* 02 V1 ALERT PATH */}
-        <Section eyebrow="02 · The V1 box" title="One box, phone-first alert." lede="Built in layers. Keeps logging even after power loss.">
+        <Section eyebrow="The V1 box" title="One box, phone-first alert." lede="Built in layers. Keeps logging even after power loss.">
           <AgentBuild className="mb-12">
             <ExplodedBox />
           </AgentBuild>
@@ -99,7 +94,7 @@ export default function DetectPage() {
                 <AgentBuild as="li" key={a.node} delay={i * 0.16} className="relative">
                   <div className={`bp-card h-full rounded-xl p-5 ${i === 0 ? "border-brand-orange/70" : ""}`}>
                     <p className={`font-semibold ${i === 0 ? "text-accent" : "text-fg"}`}>{a.node}</p>
-                    <p className="mt-1 text-sm text-fg/65">{a.note}</p>
+                    <p className="mt-1 text-[15px] text-fg/65">{a.note}</p>
                   </div>
                   {i < alertPath.length - 1 && (
                     <svg aria-hidden className="absolute -right-3 top-1/2 hidden h-4 w-3 -translate-y-1/2 md:block" viewBox="0 0 12 16">
@@ -114,7 +109,7 @@ export default function DetectPage() {
               <p className="eyebrow text-sub">Next, after V1</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {afterV1.map((x) => (
-                  <li key={x} className="rounded-full border border-sub/30 px-3 py-1 text-sm text-fg">
+                  <li key={x} className="rounded-full border border-sub/30 px-3 py-1 text-[15px] text-fg">
                     {x}
                   </li>
                 ))}
@@ -122,20 +117,20 @@ export default function DetectPage() {
             </AgentBuild>
             <AgentBuild delay={0.1} className="rounded-xl border border-dashed border-sub/30 p-5">
               <p className="eyebrow text-sub">Satellite · future study</p>
-              <p className="mt-2 text-sm text-fg/70">India availability, provider, antenna, cost. Not committed.</p>
+              <p className="mt-2 text-[15px] text-fg/70">India availability, provider, antenna, cost. Not committed.</p>
             </AgentBuild>
           </div>
         </Section>
 
         {/* 03 TRATA INTELLIGENCE */}
-        <Section eyebrow="03 · AI / ML" title="TRATA Intelligence." lede="Sensors, software and AI / machine learning, built as one system. Our core IP.">
+        <Section eyebrow="AI / ML" title="TRATA Intelligence." lede="Sensors, software and AI / machine learning, built as one system. Our core IP.">
           <AgentBuild>
             <IntelligenceCore />
           </AgentBuild>
         </Section>
 
         {/* 04 TESTS + BUILD ORDER */}
-        <Section eyebrow="04 · Validation" title="How we will prove it.">
+        <Section eyebrow="Validation" title="How we will prove it.">
           <div className="grid gap-4 md:grid-cols-2">
             <AgentBuild className="bp-card rounded-xl p-5">
               <p className="eyebrow text-sub">Prototype tests</p>

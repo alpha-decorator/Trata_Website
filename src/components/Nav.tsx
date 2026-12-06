@@ -81,7 +81,7 @@ export default function Nav() {
       {open && (
         <nav id="mobile-nav" aria-label="Main" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-fg/[0.08] px-5 pb-6 pt-2 lg:hidden">
           <ul className="mx-auto max-w-6xl">
-            {pages.map((p, i) => {
+            {pages.map((p) => {
               const active = norm === p.href;
               return (
                 <li key={p.href} className="border-b border-fg/[0.07]">
@@ -90,7 +90,6 @@ export default function Nav() {
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-4 py-3.5 ${active ? "-mx-3 rounded-2xl bg-brand-orange px-3 text-black" : ""}`}
                   >
-                    <span className={`tabular w-6 text-xs font-medium ${active ? "text-black/60" : "text-fg/35"}`}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="flex-1 text-[1.35rem] font-semibold tracking-tight">{p.label}</span>
                     <span aria-hidden className={active ? "text-black/70" : "text-fg/30"}>
                       →

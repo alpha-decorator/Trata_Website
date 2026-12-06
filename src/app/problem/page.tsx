@@ -1,7 +1,7 @@
 import Reveal from "@/components/Reveal";
 import { Flythrough, Roll3D, ScrollWords } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
-import { gaps, headlineStats, statsSource } from "@/data/site";
+import { gaps, headlineStats } from "@/data/site";
 
 export const metadata = { title: "The problem" };
 
@@ -30,7 +30,6 @@ export default function ProblemPage() {
               </Reveal>
             ))}
           </dl>
-          <p className="mt-4 text-sm text-fg/50">Source: {statsSource}</p>
         </div>
       </section>
 
@@ -117,8 +116,8 @@ function RoadDiagram() {
           <circle r="30" fill="var(--red)" />
           <path d="M-10 -14 L2 -2 L-6 0 L10 14" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </g>
-        <text x="70" y="200" textAnchor="middle" fontSize="13" fontWeight="700" letterSpacing="2" fill="var(--fg)">
-          CRASH
+        <text x="70" y="202" textAnchor="middle" fontSize="16" fontWeight="600" fill="var(--fg)">
+          Crash
         </text>
 
         {/* care */}
@@ -126,8 +125,8 @@ function RoadDiagram() {
           <rect x="-30" y="-30" width="60" height="60" rx="14" fill="#f39200" />
           <path d="M-10 0h20M0 -10v20" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
         </g>
-        <text x="1030" y="200" textAnchor="middle" fontSize="13" fontWeight="700" letterSpacing="2" fill="var(--fg)">
-          CARE
+        <text x="1030" y="202" textAnchor="middle" fontSize="16" fontWeight="600" fill="var(--fg)">
+          Care
         </text>
 
         {/* gaps */}
@@ -138,10 +137,7 @@ function RoadDiagram() {
             <g key={g.n}>
               <line x1={x} y1={up ? 104 : 162} x2={x} y2={up ? 72 : 172} stroke="var(--fg)" strokeOpacity="0.3" strokeWidth="1" />
               <circle cx={x} cy={133} r="8" fill="var(--page)" stroke="#e5412d" strokeWidth="2.5" />
-              <text x={x} y={up ? 42 : 202} textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="1.5" fill="var(--red)">
-                {g.n}
-              </text>
-              <text x={x} y={up ? 62 : 222} textAnchor="middle" fontSize="13.5" fontWeight="500" fill="var(--fg)">
+              <text x={x} y={up ? 60 : 194} textAnchor="middle" fontSize="14.5" fontWeight="500" fill="var(--fg)">
                 {g.title}
               </text>
             </g>

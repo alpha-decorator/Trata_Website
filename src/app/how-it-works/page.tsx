@@ -40,7 +40,7 @@ export default function HowItWorksPage() {
         label="Concept, end to end"
         title="From impact to aid,"
         accent="in seven steps."
-        lede="Watch a crash being detected, the location link going out first, help moving in parallel and the cab handing over to the ambulance. Pause it, step through it, or change the vehicle and where it gets hit."
+        lede="Watch a crash being detected, the location link going out first, help moving in parallel and the cab handing over to the ambulance. Then switch to Without TRATA and watch the same crash as it goes today. Pause it, step through it, or change the vehicle and where it gets hit."
         aside={
           <ParticleImage
             src="/detect/sensor-car-clean.png"
