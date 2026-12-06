@@ -165,7 +165,6 @@ export default function MarketPage() {
           <SectionHeader
             eyebrow="Our USP"
             title="Why TRATA is different."
-            lede="Bikes first. Sensors at the pain points. Help in parallel."
           />
           {/* wide screens: the five points ride a cylinder that can be dragged and thrown */}
           <Cylinder

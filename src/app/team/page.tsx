@@ -15,7 +15,7 @@ export default function TeamPage() {
         label="Team and recognition"
         title="The people"
         accent="behind TRATA."
-        lede="Three co-founders and a team member, guided by IIT Madras faculty and pre-incubated at Nirmaan, building a system where every second after impact counts."
+        lede="A team of four, guided by IIT Madras faculty."
       />
 
       {/* RECOGNITION */}

@@ -17,7 +17,7 @@ export default function DiscoveryPage() {
         label="Customer discovery"
         title="We listen"
         accent="before we build."
-        lede="TRATA is in customer discovery. Every interview is logged and analysed in Fieldnotes, the website we built for our own discovery."
+        lede="Every interview is logged and analysed in Fieldnotes, the website we built for our own discovery."
       />
 
       {/* interview targets */}
@@ -26,7 +26,7 @@ export default function DiscoveryPage() {
           <SectionHeader
             eyebrow="Round one"
             title={<>Who we&apos;re <Underline>talking to.</Underline></>}
-            lede="About 20–28 exploratory interviews in total, from the TRATA discovery plan."
+            lede="About 20–28 exploratory interviews in total."
           />
           <ul className="hairline-light divide-y divide-fg/[0.06] rounded-3xl">
             {interviewTargets.map((t, i) => (

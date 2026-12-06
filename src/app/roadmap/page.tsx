@@ -36,7 +36,7 @@ export default function RoadmapPage() {
         label="The whole plan"
         title="From ideation to"
         accent="sales and scale."
-        lede="Six phases, each one gated on evidence. We move on only when the evidence supports it."
+        lede="Six phases. We move on only when the evidence supports it."
         aside={
           <dl className="hairline grid grid-cols-2 overflow-hidden rounded-3xl text-[15px]">
             <div className="col-span-2 border-b border-fg/[0.08] p-6">

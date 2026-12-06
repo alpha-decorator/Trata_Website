@@ -12,21 +12,21 @@ const chapters = [
   {
     n: "01",
     t: "Detect",
-    d: "Sensors at the vehicle's pain points feel the impact. The box decides on the vehicle, offline, whether it was a serious crash, how serious, where it was hit and the rider's probable state.",
+    d: "Sensors at the vehicle's pain points feel the impact. The box decides on the vehicle, offline, whether it was a serious crash.",
     href: "/detect/",
     cta: "Inside detection",
   },
   {
     n: "02",
     t: "Respond in parallel",
-    d: "The alert travels phone → cell tower → TRATA. A live location link goes first to the ambulance, a family member and the nearest verified cab driver, found ring by ring. Then the ambulance and the cab move in parallel.",
+    d: "A live location link goes first to the ambulance, a family member and the nearest verified cab driver. Then the ambulance and the cab move in parallel.",
     href: "/respond/",
     cta: "Inside the response",
   },
   {
     n: "03",
     t: "Care until handover",
-    d: "The cab can reach the victim first and hand over to the ambulance; the cab's link then closes. The ambulance and the family keep the location until a safe handover at the hospital.",
+    d: "The cab can reach the victim first and hand over to the ambulance; its link then closes. The family follows until a safe handover at the hospital.",
     href: "/respond/#care",
     cta: "Inside care",
   },
@@ -40,7 +40,7 @@ export default function HowItWorksPage() {
         label="Concept, end to end"
         title="From impact to aid,"
         accent="in seven steps."
-        lede="Watch a crash being detected, the location link going out first, help moving in parallel and the cab handing over to the ambulance. Then switch to Without TRATA and watch the same crash as it goes today. Pause it, step through it, or change the vehicle and where it gets hit."
+        lede="Watch a crash being detected and help moving in parallel. Then switch to Without TRATA and watch the same crash as it goes today."
         aside={
           <ParticleImage
             src="/detect/sensor-car-clean.png"

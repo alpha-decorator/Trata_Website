@@ -14,7 +14,6 @@ export const recognition: { icon: "incubator" | "award"; tag: string; title: str
     tag: "Pre-incubated",
     title: "Nirmaan, IIT Madras",
     detail: "September 2026 cohort",
-    note: "Nirmaan is IIT Madras's pre-incubator for student-led ventures, offering mentorship, training and workspace.",
   },
   {
     icon: "award",
@@ -45,12 +44,12 @@ export const statsSource =
   "MoRTH, Road Accidents in India 2023, as reported by PTI on 28 Aug 2025 (theweek.in; dtnext.in).";
 
 export const gaps = [
-  { n: "01", title: "Accident goes unnoticed", body: "On an empty road or at night, nobody sees it happen. Help starts only when someone happens to pass." },
-  { n: "02", title: "Location unclear", body: "The caller knows something happened, but not exactly where. Minutes go into describing a spot." },
+  { n: "01", title: "Accident goes unnoticed", body: "On an empty road or at night, nobody sees it happen." },
+  { n: "02", title: "Location unclear", body: "The caller knows something happened, but not exactly where." },
   { n: "03", title: "No network", body: "Highways, ghats and rural stretches drop to no signal right where the crash is." },
   { n: "04", title: "Alert not actionable", body: "A message reaches someone, but without what they need to act: where, how serious, who to send." },
   { n: "05", title: "Transport delay", body: "Even once help is called, the nearest ambulance may be far away." },
-  { n: "06", title: "No early care", body: "Bystanders hesitate. The first minutes pass without anyone stepping in." },
+  { n: "06", title: "No early care", body: "Bystanders hesitate, and the first minutes pass without anyone stepping in." },
   { n: "07", title: "Fragmented handover", body: "Responders, family and the hospital each hold a piece of the story, and nobody holds all of it." },
 ];
 
@@ -76,34 +75,69 @@ export const crashInfo: Record<"without" | "with", string[]> = {
 // Everything the site cites, shown on /sources/ only (linked from the footer). The user
 // asked (Dec 2026) that source lines not sit on the pages themselves: a business site does
 // not print research references beside its figures. Add a figure's source here, not inline.
-export const sources: { topic: string; items: string[] }[] = [
+export type SourceItem = { title: string; by: string; href?: string };
+export const sources: { topic: string; note?: string; items: SourceItem[] }[] = [
   {
     topic: "Road accidents in India",
-    items: ["Ministry of Road Transport and Highways, Road Accidents in India 2023, as reported by PTI on 28 Aug 2025 (theweek.in; dtnext.in)."],
+    items: [
+      {
+        title: "Road Accidents in India 2023",
+        by: "Ministry of Road Transport and Highways, as reported by PTI in The Week, 28 Aug 2025",
+        href: "https://www.theweek.in/wire-updates/business/2025/08/28/del82-biz-road-accidents-report.html",
+      },
+      {
+        title: "1.72 lakh people died in 4.80 lakh road accidents in 2023",
+        by: "PTI in DT Next",
+        href: "https://www.dtnext.in/news/national/172-lakh-people-died-in-480-lakh-road-accidents-in-2023-road-ministry-report-844831",
+      },
+    ],
   },
   {
     topic: "Time to reach care",
+    note: "Both are single-hospital studies, not national figures.",
     items: [
-      "Antony J. et al., Time to reach health-care facility and hospital exit outcome among road traffic accident victims attending a tertiary care hospital, Puducherry. Journal of Education and Health Promotion, 2021. 626 patients, 2017: median 3 hours to reach any health-care facility; 55% within the first hour.",
-      "Gaikwad S.A. et al., Golden Hour in Road Traffic Accident Victims: Hurdles and Impact on Mortality. Cureus, 2025. 315 patients at a hospital in Sangli, 2022: 20.6% within the first hour.",
-      "Both are single-hospital studies, not national figures.",
+      {
+        title: "Time to reach health-care facility and hospital exit outcome among road traffic accident victims, Puducherry",
+        by: "Antony J. et al., Journal of Education and Health Promotion, 2021. 626 patients: median 3 hours to reach any facility; 55% within the first hour",
+        href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8719542/",
+      },
+      {
+        title: "Golden Hour in Road Traffic Accident Victims: Hurdles and Impact on Mortality",
+        by: "Gaikwad S.A. et al., Cureus, 2025. 315 patients in Sangli: 20.6% within the first hour",
+        href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11896012/",
+      },
     ],
   },
   {
     topic: "Market size",
+    note: "TAM and SAM are our sums of SIAM categories. SIAM excludes BMW, Mercedes, JLR, Volvo Auto and Daimler. Annual new sales, not installed base.",
     items: [
-      "SIAM press release, 14 Apr 2026 (siam.in): domestic sales for FY2025-26. TAM and SAM are our sums of SIAM categories. SIAM excludes BMW, Mercedes, JLR, Volvo Auto and Daimler. Annual new sales, not installed base.",
+      {
+        title: "Auto industry performance, FY 2025-26",
+        by: "Society of Indian Automobile Manufacturers, press release, 14 Apr 2026",
+        href: "https://www.siam.in/pressrelease-details.aspx?pid=605",
+      },
     ],
   },
   {
     topic: "Other solutions",
     items: [
-      "Raksha SafeDrive: zeenews.india.com, Oct 2015.",
-      "CrashConnect (CATS): crashconnect.in.",
-      "OEM SOS (Lexus India): autocarpro.in, 30 Jun 2023.",
-      "Google Pixel crash detection: 91mobiles.com.",
-      "State VLTD and panic button: gktoday.in, 20 Jul 2022; vahanbazaar.in.",
-      "ERSS 112 and the 112 India app: 112.gov.in.",
+      // no link: the Zee News and 91mobiles pages no longer open, and 112.gov.in fails its
+      // certificate check (checked Dec 2026). Link them again only after opening the page.
+      { title: "Raksha SafeDrive", by: "Zee News, Oct 2015" },
+      { title: "CrashConnect (CATS)", by: "crashconnect.in", href: "https://crashconnect.in/" },
+      {
+        title: "OEM SOS (Lexus India)",
+        by: "Autocar Professional, 30 Jun 2023",
+        href: "https://www.autocarpro.in/news/lexus-india-launches-mobile-app-offering-automatic-collision-notification-115653",
+      },
+      { title: "Google Pixel crash detection", by: "91mobiles" },
+      {
+        title: "State VLTD and panic button",
+        by: "GKToday, 20 Jul 2022; vahanbazaar.in",
+        href: "https://www.gktoday.in/himachal-pradesh-first-to-connect-all-vltd-vehicles-with-erss/",
+      },
+      { title: "ERSS 112 and the 112 India app", by: "112.gov.in" },
     ],
   },
 ];
@@ -174,7 +208,7 @@ export const careFeatures = [
 export const market = {
   tam: { value: 2.83, label: "Total addressable market", body: "All new motor vehicles sold in a year: cars, bikes, commercial, three-wheelers." },
   sam: { value: 2.63, label: "Serviceable available market", body: "The part we serve first: bikes and cars. 2.17 crore bikes + 46.43 lakh cars." },
-  som: { value: 0.026349, label: "Serviceable obtainable market", body: "Realistic share in 3–5 years, bike-first. To be set after discovery and pilots. 0.1% of SAM ≈ 26,349 vehicles." },
+  som: { value: 0.026349, label: "Serviceable obtainable market", body: "Realistic share in 3–5 years, bike-first. To be set after discovery and pilots." },
   source:
     "SIAM press release, 14 Apr 2026 (siam.in). TAM and SAM are our sums of SIAM categories (SIAM excludes BMW, Mercedes, JLR, Volvo Auto, Daimler). Annual new sales, not installed base.",
   twoWheelers: 21705974,

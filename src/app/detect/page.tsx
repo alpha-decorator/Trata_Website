@@ -115,9 +115,9 @@ export default function DetectPage() {
                 ))}
               </ul>
             </AgentBuild>
-            <AgentBuild delay={0.1} className="rounded-xl border border-dashed border-sub/30 p-5">
+            <AgentBuild delay={0.1} className="bp-card rounded-xl p-5">
               <p className="eyebrow text-sub">Satellite · future study</p>
-              <p className="mt-2 text-[15px] text-fg/70">India availability, provider, antenna, cost. Not committed.</p>
+              <p className="mt-2 text-[15px] text-fg/70">India availability, provider, antenna, cost.</p>
             </AgentBuild>
           </div>
         </Section>
