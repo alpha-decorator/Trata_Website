@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { along, pathD, phase, useStepClock, type Pt } from "./useStepClock";
 import { useCompact } from "./useCompact";
@@ -214,6 +214,9 @@ const IDLE_CABS: Pt[] = [
 ];
 const GUESS: Pt = { x: 470, y: 330 }; // the area the caller describes
 
+// one soft spring for every sheet of glass that moves between choices
+const GLIDE = { type: "spring", stiffness: 150, damping: 24, mass: 1 } as const;
+
 const SEVERITY: Record<Impact, string> = { front: "serious", side: "serious", rear: "moderate" };
 
 export default function HowItWorks() {
@@ -224,6 +227,9 @@ export default function HowItWorks() {
   const [impact, setImpact] = useState<Impact>("front");
   const [mode, setMode] = useState<Mode>("with");
   const compact = useCompact();
+  const reduce = useReducedMotion();
+  // true once the reader has changed story: the first arrival on the page plays no switch motion
+  const [switched, setSwitched] = useState(false);
   const last = STEPS.length - 1;
   const steps = mode === "with" ? STEPS : STEPS_WITHOUT;
   const other: Mode = mode === "with" ? "without" : "with";
@@ -247,6 +253,7 @@ export default function HowItWorks() {
   const switchTo = (m: Mode) => {
     if (m === mode) return;
     place.current[mode] = step;
+    setSwitched(true);
     setMode(m);
     clk.startAt(place.current[m]);
   };
@@ -255,12 +262,14 @@ export default function HowItWorks() {
 
   return (
     <div ref={ref} className="overflow-hidden rounded-3xl scene border border-fg/10 dark:shadow-[0_40px_120px_-50px_rgba(243,146,0,0.2)]">
-      {/* the same crash, two ways */}
-      <div className="flex justify-center border-b border-fg/10 px-3 py-3 sm:px-5">
-        <div className="relative grid w-full max-w-md grid-cols-2 rounded-full bg-fg/[0.07] p-1" role="radiogroup" aria-label="Compare the same crash without and with TRATA">
+      {/* The same crash, two ways. A glass control like the header and the second button: a
+          translucent track with a lit top edge, and a raised sheet of glass that glides to the
+          story on show (the user asked for the site's translucent look here, Dec 2026). */}
+      <div className="flex justify-center border-b border-fg/10 px-3 py-3.5 sm:px-5">
+        <div className="glass-seg relative grid w-full max-w-md grid-cols-2 rounded-full p-1" role="radiogroup" aria-label="Compare the same crash without and with TRATA">
           <span
             aria-hidden
-            className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-fg shadow-sm transition-transform duration-300 ease-out"
+            className="glass-thumb absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
             style={{ transform: mode === "with" ? "translateX(100%)" : "none" }}
           />
           {(["without", "with"] as const).map((m) => (
@@ -270,7 +279,7 @@ export default function HowItWorks() {
               role="radio"
               aria-checked={mode === m}
               onClick={() => switchTo(m)}
-              className={`relative h-11 rounded-full px-3 text-[15px] font-semibold transition-colors duration-300 ${mode === m ? "text-page" : "text-fg/60 hover:text-fg"}`}
+              className={`relative h-11 rounded-full px-3 text-[16px] font-semibold tracking-tight transition-colors duration-300 sm:text-[17px] ${mode === m ? "text-fg" : "text-fg/50 hover:text-fg/80"}`}
             >
               {m === "with" ? "With TRATA" : "Without TRATA"}
             </button>
@@ -286,11 +295,20 @@ export default function HowItWorks() {
             type="button"
             onClick={() => go(i)}
             aria-current={i === step ? "step" : undefined}
-            className={`relative h-10 overflow-hidden whitespace-nowrap rounded-full px-2 text-sm font-medium transition-colors sm:h-8 sm:text-xs ${
-              i === step ? "bg-fg/10 text-fg" : i < step ? "text-fg/70 hover:text-fg" : "text-fg/40 hover:text-fg/70"
+            className={`relative h-10 whitespace-nowrap rounded-full px-2 text-sm font-medium transition-colors duration-500 sm:h-8 sm:text-xs ${
+              i === step ? "text-fg" : i < step ? "text-fg/70 hover:text-fg" : "text-fg/40 hover:text-fg/70"
             }`}
           >
-            {i === step && <span className="absolute inset-y-0 left-0 bg-brand-orange/30" style={{ width: `${p * 100}%` }} />}
+            {/* the glass under the step on show glides to the next one instead of jumping */}
+            {i === step && (
+              <motion.span
+                layoutId={reduce ? undefined : "walk-step"}
+                className="glass-thumb absolute inset-0 overflow-hidden rounded-full"
+                transition={GLIDE}
+              >
+                <span className="absolute inset-y-0 left-0 bg-brand-orange/25" style={{ width: `${p * 100}%` }} />
+              </motion.span>
+            )}
             <span className="relative">
               {i + 1}
               <span className="hidden sm:inline">. {st.short}</span>
@@ -301,26 +319,45 @@ export default function HowItWorks() {
 
       <div className="grid lg:grid-cols-[1fr_330px]">
         {/* SCENE with the pause button up front */}
-        <div className="relative flex flex-col justify-center border-b border-fg/10 pt-14 lg:border-b-0 lg:border-r lg:pt-0">
-          <motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+        <div className="relative flex flex-col justify-center overflow-hidden border-b border-fg/10 pt-14 lg:border-b-0 lg:border-r lg:pt-0">
+          {/* changing story works like the Fieldnotes tabs: the new scene slides in from the side its
+              word is on while fading up, and one band of light crosses it. Opacity and transform only. */}
+          <motion.div
+            key={mode}
+            initial={reduce || !switched ? { opacity: 0 } : { opacity: 0, x: mode === "with" ? "3%" : "-3%" }}
+            animate={{ opacity: 1, x: "0%" }}
+            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          >
             {mode === "with" ? (
               <Scene step={step} p={p} clock={clk.clock} vehicle={vehicle} impact={impact} compact={compact} note={s.note} info={crashInfo.with[step]} />
             ) : (
               <SceneWithout step={step} p={p} clock={clk.clock} vehicle={vehicle} impact={impact} compact={compact} note={s.note} info={crashInfo.without[step]} />
             )}
           </motion.div>
+          {switched && !reduce && (
+            <motion.span
+              key={`band-${mode}`}
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[45%]"
+              style={{ background: "linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%)" }}
+              initial={{ x: mode === "with" ? "330%" : "-110%", opacity: 0 }}
+              animate={{ x: mode === "with" ? "-110%" : "330%", opacity: [0, 1, 1, 0] }}
+              transition={{ duration: 1.5, ease: [0.4, 0, 0.2, 1], delay: 0.05 }}
+            />
+          )}
 
           <div className="absolute left-3 top-3 flex items-center gap-2 sm:left-4 sm:top-4">
             <button
               type="button"
               onClick={toggle}
               aria-label={playing ? "Pause animation" : "Play animation"}
-              className="flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2 text-sm font-semibold text-black shadow-lg shadow-black/40 hover:bg-brand-amber"
+              className="glass-pill glass-tint flex min-h-11 items-center gap-2.5 rounded-full py-1 pl-1.5 pr-4 text-[15px] font-semibold text-fg active:scale-[0.97]"
             >
-              {playing ? <PauseIcon /> : <PlayIcon />}
+              {/* glass, with the one orange mark: the same pairing as the walkthrough button on Home */}
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-orange text-black">{playing ? <PauseIcon /> : <PlayIcon />}</span>
               {playing ? "Pause" : clk.ended ? "Replay" : "Play"}
             </button>
-            <span className="hidden rounded-full bg-page/85 px-3 py-1.5 text-sm text-fg/80 backdrop-blur sm:inline">
+            <span className="glass-pill hidden rounded-full px-3.5 py-2 text-sm text-fg/80 sm:inline">
               Step {step + 1} of {STEPS.length} · {s.title}
             </span>
           </div>
@@ -342,6 +379,7 @@ export default function HowItWorks() {
               type="button"
               onClick={() => {
                 place.current[mode] = step;
+                setSwitched(true);
                 setMode(other);
                 clk.restart();
               }}
@@ -396,10 +434,11 @@ const PlayIcon = () => (
 );
 
 function Toggle({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
+  const reduce = useReducedMotion();
   return (
     <div className="mt-3 flex items-center justify-between gap-3">
       <span className="text-sm text-fg/60">{label}</span>
-      <div className="flex rounded-full bg-fg/5 p-1" role="radiogroup" aria-label={label}>
+      <div className="glass-seg flex rounded-full p-1" role="radiogroup" aria-label={label}>
         {options.map(([v, l]) => (
           <button
             key={v}
@@ -407,9 +446,10 @@ function Toggle({ label, value, options, onChange }: { label: string; value: str
             role="radio"
             aria-checked={value === v}
             onClick={() => onChange(v)}
-            className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${value === v ? "bg-fg text-page" : "text-fg/60 hover:text-fg"}`}
+            className={`relative rounded-full px-3 py-1 text-sm font-medium transition-colors duration-500 ${value === v ? "text-fg" : "text-fg/55 hover:text-fg"}`}
           >
-            {l}
+            {value === v && <motion.span layoutId={reduce ? undefined : `walk-choice-${label}`} className="glass-thumb absolute inset-0 rounded-full" transition={GLIDE} />}
+            <span className="relative">{l}</span>
           </button>
         ))}
       </div>
@@ -424,7 +464,7 @@ function CtrlButton({ onClick, disabled, label, children }: { onClick: () => voi
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="grid h-11 w-11 place-items-center rounded-full border border-fg/15 text-fg/80 transition-colors hover:bg-fg/10 disabled:opacity-30"
+      className="glass-pill grid h-11 w-11 place-items-center rounded-full text-fg/80 active:scale-[0.95] disabled:opacity-30"
     >
       {children}
     </button>

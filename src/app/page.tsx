@@ -125,10 +125,10 @@ export default function Home() {
             <p className="mt-5 text-lg text-fg/55">From impact to handover, in seven steps.</p>
             {/* the full walkthrough lives on /how-it-works/ only; Home points to it */}
             <div className="mt-8 flex justify-center">
-              {/* still one button, only larger: an orange play mark, and a band of light crossing it */}
+              {/* still one button, only larger: glass, an orange play mark, and a band of light crossing it */}
               <Link
                 href="/how-it-works/"
-                className="walk-btn group relative inline-flex min-h-[60px] items-center gap-3.5 overflow-hidden rounded-full bg-cta py-2 pl-2.5 pr-8 text-[19px] font-medium text-cta-ink hover:bg-cta-hover md:min-h-[68px] md:pl-3 md:pr-10 md:text-[21px]"
+                className="walk-btn glass-pill glass-tint group relative inline-flex min-h-[60px] items-center gap-3.5 overflow-hidden rounded-full py-2 pl-2.5 pr-8 text-[19px] font-medium text-fg md:min-h-[68px] md:pl-3 md:pr-10 md:text-[21px]"
               >
                 <span aria-hidden className="walk-btn-mark grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-cta md:h-[50px] md:w-[50px]">
                   <svg viewBox="0 0 24 24" className="h-5 w-5 translate-x-px md:h-6 md:w-6" fill="currentColor">
