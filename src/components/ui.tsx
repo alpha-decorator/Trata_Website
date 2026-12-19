@@ -1,9 +1,9 @@
-import Link from "next/link";
 import PageTrail from "@/components/PageTrail";
 import type { ReactNode } from "react";
 import Reveal from "./Reveal";
 import { BlurWords, Genie } from "./fx";
 import { RiseWords } from "./motion-extras";
+import MagneticLink from "./Magnetic";
 
 /*
   The shared TRATA frame. Every page keeps its own tone (.tone-* in globals.css), but uses the
@@ -107,18 +107,15 @@ type Btn = { href: string; label: string; external?: boolean };
 
 export function Button({ href, label, external, variant = "primary" }: Btn & { variant?: "primary" | "secondary" }) {
   // Two buttons: a solid ink pill, and a glass pill (translucent, with a lit top edge).
+  // Both lean slightly toward the pointer (MagneticLink); their transitions are in .magnet.
   const base =
     variant === "primary"
-      ? "inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-cta-ink transition-colors hover:bg-cta-hover active:scale-[0.98]"
-      : "glass-pill inline-flex min-h-11 items-center justify-center rounded-full px-[22px] py-2 text-[17px] text-fg transition-colors active:scale-[0.98]";
-  return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={base}>
+      ? "inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-cta-ink hover:bg-cta-hover active:scale-[0.98]"
+      : "glass-pill inline-flex min-h-11 items-center justify-center rounded-full px-[22px] py-2 text-[17px] text-fg active:scale-[0.98]";
+  return (
+    <MagneticLink href={href} external={external} className={base}>
       {label}
-    </a>
-  ) : (
-    <Link href={href} className={base}>
-      {label}
-    </Link>
+    </MagneticLink>
   );
 }
 

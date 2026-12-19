@@ -6,6 +6,7 @@ import SensorCar from "@/components/SensorCar";
 import ExplodedBox from "@/components/ExplodedBox";
 import IntelligenceCore from "@/components/IntelligenceCore";
 import SerialMonitor from "@/components/SerialMonitor";
+import { Decode } from "@/components/motion-extras";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import {
   afterV1,
@@ -123,7 +124,7 @@ export default function DetectPage() {
         </Section>
 
         {/* 03 TRATA INTELLIGENCE */}
-        <Section eyebrow="AI / ML" title="TRATA Intelligence." lede="Sensors, software and AI / machine learning, built as one system. Our core IP.">
+        <Section eyebrow="AI / ML" title={<Decode text="TRATA Intelligence." />} lede="Sensors, software and AI / machine learning, built as one system. Our core IP.">
           <AgentBuild>
             <IntelligenceCore />
           </AgentBuild>
@@ -178,7 +179,7 @@ export default function DetectPage() {
   );
 }
 
-function Section({ eyebrow, title, lede, children }: { eyebrow: string; title: string; lede?: string; children: ReactNode }) {
+function Section({ eyebrow, title, lede, children }: { eyebrow: string; title: ReactNode; lede?: string; children: ReactNode }) {
   return (
     <section className="pt-28">
       <SectionHeader eyebrow={eyebrow} title={title} lede={lede} />

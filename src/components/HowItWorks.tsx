@@ -269,8 +269,10 @@ export default function HowItWorks() {
         <div className="glass-seg relative grid w-full max-w-md grid-cols-2 rounded-full p-1" role="radiogroup" aria-label="Compare the same crash without and with TRATA">
           <span
             aria-hidden
-            className="glass-thumb absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-            style={{ transform: mode === "with" ? "translateX(100%)" : "none" }}
+            // .seg-squash: the edge facing the new side leaves first and the other catches up,
+            // so the sheet stretches as it crosses and lands at its own width
+            className="glass-thumb seg-squash absolute inset-y-1 rounded-full"
+            data-side={mode === "with" ? "end" : "start"}
           />
           {(["without", "with"] as const).map((m) => (
             <button

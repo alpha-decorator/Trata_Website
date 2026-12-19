@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import { ProgressLine } from "@/components/motion-extras";
+import { DrawCheck, ProgressLine } from "@/components/motion-extras";
 import { Jelly, ParticleText, RoadCar } from "@/components/fx";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import { expansion, interviewTargets, mustLearn, roadmap } from "@/data/site";
@@ -248,7 +248,8 @@ function Node({ status, n }: { status: "done" | "now" | "next" | "later"; n: num
   return (
     <span className={`relative z-10 grid h-12 w-12 place-items-center rounded-full text-sm font-semibold ${cls}`}>
       {status === "now" && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-brand-orange/40" />}
-      <span className="relative">{status === "done" ? "✓" : `0${n}`}</span>
+      {/* a finished phase: the ring closes and the tick draws itself */}
+      {status === "done" ? <DrawCheck className="relative h-7 w-7" /> : <span className="relative">{`0${n}`}</span>}
     </span>
   );
 }

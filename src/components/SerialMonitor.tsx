@@ -43,6 +43,39 @@ const PLAN = (() => {
 const TOTAL = Math.max(...PLAN.map((q) => q.end));
 const tagOf = (t: string) => t.slice(1, t.indexOf("]"));
 
+/*
+  Under the log, the same ride as a trace drawn in plain characters, scrolling right to left in
+  step with the lines above: road noise, a small bump at the pothole, one tall spike at the
+  impact, then stillness. Illustrative, like the log: a shape, with no scale or values.
+*/
+const COLS = 46;
+const ROWS = 5;
+const PER_COL = 4; // ticks per character column
+const IMPACT = PLAN[5].start;
+// the three cursors type the pothole and impact lines almost together, so on the trace the
+// pothole is simply placed a little earlier in the ride, where it can be told apart
+const POTHOLE = IMPACT - PER_COL * 15;
+// the trace stops a little after the impact, with the spike still in view, until the log rebuilds
+const TRACE_STOP = IMPACT + PER_COL * 12;
+function motionAt(tk: number) {
+  if (tk < 0) return 0.05;
+  if (tk >= IMPACT) {
+    const d = tk - IMPACT;
+    return Math.max(0.03, Math.exp(-d / 6) * (0.55 + 0.45 * Math.abs(Math.cos(d * 0.55))));
+  }
+  const noise = 0.5 + 0.5 * Math.sin(tk * 12.9898) * Math.sin(tk * 4.1414 + 1.3);
+  return Math.min(1, 0.04 + 0.1 * noise + 0.42 * Math.exp(-(((tk - POTHOLE) / 5) ** 2)));
+}
+function trace(now: number) {
+  const base = Math.floor(now / PER_COL) * PER_COL;
+  const levels = Array.from({ length: COLS }, (_, j) => Math.round(motionAt(base - (COLS - 1 - j) * PER_COL) * ROWS * 2));
+  const rows: string[] = [];
+  for (let r = ROWS - 1; r >= 0; r--) {
+    rows.push(levels.map((lv) => (lv >= 2 * r + 2 ? "|" : lv === 2 * r + 1 ? "." : r === 0 ? "_" : " ")).join(""));
+  }
+  return rows.join("\n");
+}
+
 export default function SerialMonitor() {
   const [tick, setTick] = useState(0);
   const [still, setStill] = useState(false);
@@ -113,6 +146,13 @@ export default function SerialMonitor() {
                 </span>
               ),
           )}
+      </div>
+      <div aria-hidden className="flex items-end gap-3 border-t border-sub/22 px-4 py-2.5 text-sub">
+        <span className="shrink-0">motion</span>
+        {/* anchored to the right, so a narrow phone simply shows the most recent part */}
+        <div className="flex min-w-0 flex-1 justify-end overflow-hidden">
+          <pre className="shrink-0 leading-[1.1] text-fg/70">{trace(still ? TRACE_STOP : Math.min(tick, TRACE_STOP))}</pre>
+        </div>
       </div>
       <figcaption className="border-t border-sub/22 px-4 py-2.5 font-sans text-sm text-sub/80">
         Illustrative readout, not recorded device output.

@@ -5,6 +5,8 @@ import Intro from "@/components/Intro";
 import Recognition from "@/components/Recognition";
 import { Hyperspace, Roll3D, Tilt } from "@/components/fx";
 import { RiseWords, Stage3D } from "@/components/motion-extras";
+import { Button } from "@/components/ui";
+import MagneticLink from "@/components/Magnetic";
 import { FIELDNOTES_URL, headlineStats, stages } from "@/data/site";
 
 // Home: formal and calm. Near-black, one warm accent, a product-style console in the hero.
@@ -58,12 +60,7 @@ export default function Home() {
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-3">
-              <Link
-                href="/how-it-works/"
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-cta-ink transition-colors hover:bg-cta-hover active:scale-[0.98]"
-              >
-                See how it works
-              </Link>
+              <Button href="/how-it-works/" label="See how it works" />
               <Link href="/problem/" className="px-3 py-2 text-[17px] text-link hover:underline">
                 Why it matters ›
               </Link>
@@ -126,7 +123,8 @@ export default function Home() {
             {/* the full walkthrough lives on /how-it-works/ only; Home points to it */}
             <div className="mt-8 flex justify-center">
               {/* still one button, only larger: glass, an orange play mark, and a band of light crossing it */}
-              <Link
+              <MagneticLink
+                plain
                 href="/how-it-works/"
                 className="walk-btn glass-pill glass-tint group relative inline-flex min-h-[60px] items-center gap-3.5 overflow-hidden rounded-full py-2 pl-2.5 pr-8 text-[19px] font-medium text-fg md:min-h-[68px] md:pl-3 md:pr-10 md:text-[21px]"
               >
@@ -135,8 +133,8 @@ export default function Home() {
                     <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" />
                   </svg>
                 </span>
-                <span className="relative">Watch the walkthrough</span>
-              </Link>
+                <span className="magnet-label relative">Watch the walkthrough</span>
+              </MagneticLink>
             </div>
           </Reveal>
 
@@ -179,20 +177,8 @@ export default function Home() {
               Every customer interview goes into Fieldnotes, the analysis site we built for our own discovery.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href={FIELDNOTES_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-cta px-[22px] py-2 text-[17px] text-cta-ink transition-colors hover:bg-cta-hover active:scale-[0.98]"
-              >
-                Open Fieldnotes ↗
-              </a>
-              <Link
-                href="/how-it-works/"
-                className="glass-pill inline-flex min-h-11 items-center justify-center rounded-full px-[22px] py-2 text-[17px] text-fg transition-colors active:scale-[0.98]"
-              >
-                See how it works
-              </Link>
+              <Button href={FIELDNOTES_URL} label="Open Fieldnotes ↗" external />
+              <Button href="/how-it-works/" label="See how it works" variant="secondary" />
             </div>
           </div>
         </Reveal>

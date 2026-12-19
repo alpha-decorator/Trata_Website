@@ -1,5 +1,7 @@
+import { Fragment } from "react";
 import Reveal from "@/components/Reveal";
 import { Flip3D } from "@/components/fx";
+import { ToastStack } from "@/components/motion-extras";
 import { NextPanel, PageHero, SectionHeader } from "@/components/ui";
 import ResponderMap from "@/components/ResponderMap";
 import ParallelDemo from "@/components/ParallelDemo";
@@ -95,17 +97,20 @@ function PhoneLink() {
       <div className="mt-3 overflow-hidden rounded-2xl bg-page">
         <ResponderMap className="h-auto w-full" />
       </div>
-      <ul className="mt-4 space-y-2.5">
-        {people.map((p) => (
-          <li key={p.who} className="flex items-center justify-between rounded-xl bg-surface px-3 py-2.5 text-[15px]">
+      {/* the four updates arrive as a pile of notifications that opens into the list */}
+      <ToastStack
+        className="mt-4 space-y-2.5"
+        itemClassName="flex items-center justify-between rounded-xl bg-surface px-3 py-2.5 text-[15px] ring-1 ring-fg/[0.07]"
+        items={people.map((p) => (
+          <Fragment key={p.who}>
             <span className="flex items-center gap-2">
               <span className={`h-2 w-2 rounded-full ${p.dot}`} />
               {p.who}
             </span>
             <span className="text-sm text-fg/60">{p.note}</span>
-          </li>
+          </Fragment>
         ))}
-      </ul>
+      />
     </div>
   );
 }

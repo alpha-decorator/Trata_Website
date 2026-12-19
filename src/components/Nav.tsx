@@ -3,10 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { FIELDNOTES_URL, pages as allPages } from "@/data/site";
 import ModeToggle from "./ModeToggle";
 import { ScrollProgress } from "./fx";
+
+// the header's moving parts share one soft spring, like the glass controls on the walkthrough
+const GLIDE = { type: "spring", stiffness: 190, damping: 28, mass: 1 } as const;
+// where the menu button sits in the phone menu's box: the menu opens out of that point
+const ORIGIN = "calc(100% - 2rem) 0%";
 
 // Discovery is reached from the roadmap and the footer, so the header stays short.
 const pages = allPages.filter((p) => !("header" in p && p.header === false));
@@ -17,6 +23,7 @@ export default function Nav() {
   // The menu belongs to the page it was opened on, so it closes on navigation.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path;
+  const reduce = useReducedMotion();
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-2.5 text-fg sm:px-5">
@@ -34,7 +41,8 @@ export default function Nav() {
           />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        {/* layoutRoot: the header is fixed, so the pill is measured against it, not the scrolled page */}
+        <motion.nav layoutRoot className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {pages.map((p) => {
             const active = norm === p.href;
             return (
@@ -42,11 +50,20 @@ export default function Nav() {
                 key={p.href}
                 href={p.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-xs transition-colors ${
-                  active ? "bg-brand-orange font-semibold text-black" : "text-fg/80 hover:bg-fg/[0.06] hover:text-fg"
+                className={`relative rounded-full px-3 py-1.5 text-xs transition-colors duration-300 ${
+                  active ? "font-semibold text-black" : "text-fg/80 hover:bg-fg/[0.06] hover:text-fg"
                 }`}
               >
-                {p.label}
+                {/* one orange pill for the whole header: it glides to the page being opened */}
+                {active && (
+                  <motion.span
+                    layoutId={reduce ? undefined : "nav-pill"}
+                    aria-hidden
+                    className="absolute inset-0 rounded-full bg-brand-orange"
+                    transition={GLIDE}
+                  />
+                )}
+                <span className="relative">{p.label}</span>
               </Link>
             );
           })}
@@ -59,7 +76,7 @@ export default function Nav() {
             Fieldnotes ↗
           </a>
           <ModeToggle className="ml-1" />
-        </nav>
+        </motion.nav>
 
         <div className="flex items-center gap-2 lg:hidden">
           <ModeToggle />
@@ -71,15 +88,36 @@ export default function Nav() {
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpenOn(open ? null : path)}
           >
-            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
-              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
+            <svg viewBox="0 0 24 24" className={`h-[18px] w-[18px] ${open ? "menu-open" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+              <path className="menu-line" d="M4 8h16" />
+              <path className="menu-line" d="M4 16h16" />
             </svg>
           </button>
         </div>
       </div>
 
+      {/* The phone menu opens out of the button that was pressed: the bar grows downward while
+          the list is uncovered in a circle spreading from the menu button, and it closes back
+          into it. Nothing here is watched for visibility, so the clip cannot hide it for good. */}
+      <AnimatePresence initial={false}>
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-fg/[0.08] px-5 pb-6 pt-2 lg:hidden">
+        <motion.nav
+          id="mobile-nav"
+          key="mobile-nav"
+          aria-label="Main"
+          className="overflow-hidden lg:hidden"
+          initial={reduce ? false : { height: 0 }}
+          animate={{ height: "auto" }}
+          exit={reduce ? { opacity: 0 } : { height: 0 }}
+          transition={GLIDE}
+        >
+        <motion.div
+          className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-fg/[0.08] px-5 pb-6 pt-2"
+          initial={reduce ? false : { clipPath: `circle(0% at ${ORIGIN})`, opacity: 0.3 }}
+          animate={{ clipPath: `circle(160% at ${ORIGIN})`, opacity: 1 }}
+          exit={reduce ? undefined : { clipPath: `circle(0% at ${ORIGIN})`, opacity: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
           <ul className="mx-auto max-w-6xl">
             {pages.map((p) => {
               const active = norm === p.href;
@@ -107,8 +145,10 @@ export default function Nav() {
           >
             Open Fieldnotes ↗
           </a>
-        </nav>
+        </motion.div>
+        </motion.nav>
       )}
+      </AnimatePresence>
       </div>
       <ScrollProgress />
     </header>
