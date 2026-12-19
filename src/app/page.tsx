@@ -61,7 +61,7 @@ export default function Home() {
 
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <Button href="/how-it-works/" label="See how it works" />
-              <Link href="/problem/" className="px-3 py-2 text-[17px] text-link hover:underline">
+              <Link href="/problem/" className="tap inline-flex items-center px-3 py-2 text-[17px] text-link hover:underline">
                 Why it matters ›
               </Link>
             </div>

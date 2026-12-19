@@ -43,7 +43,7 @@ export default function FieldnotesShots() {
             role="tab"
             aria-selected={i === on}
             onClick={() => pick(i)}
-            className={`relative shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${
+            className={`tap relative shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${
               i === on ? "text-white" : "bg-fg/[0.05] text-fg/65 hover:bg-fg/[0.09] hover:text-fg"
             }`}
           >

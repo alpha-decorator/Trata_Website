@@ -77,7 +77,7 @@ export default function SensorCar() {
                 onFocus={() => pick(n.id)}
                 aria-label={n.name}
                 aria-pressed={on}
-                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="tap absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 style={{ left: pct(n.x, W), top: pct(n.y, H) }}
               >
                 <span className={`relative grid place-items-center rounded-full ${big ? "h-9 w-9" : "h-7 w-7"}`}>

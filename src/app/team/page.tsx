@@ -50,7 +50,7 @@ export default function TeamPage() {
                       href={f.profile}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3 inline-flex w-fit items-center gap-1 text-sm text-link hover:underline"
+                      className="tap mt-3 inline-flex w-fit items-center gap-1 text-sm text-link hover:underline"
                     >
                       IIT Madras profile ↗
                     </a>

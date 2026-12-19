@@ -19,7 +19,7 @@ export default function PageTrail() {
   return (
     <nav aria-label="Previous and next page" className="mt-10 flex items-stretch justify-between gap-3 border-t border-fg/[0.08] pt-6 text-left">
       {prev ? (
-        <Link href={prev.href} className="group flex min-w-0 flex-col">
+        <Link href={prev.href} className="press group flex min-w-0 flex-col">
           <span className="text-sm text-fg/50">Previous</span>
           <span className="mt-1 truncate text-[15px] font-medium text-link group-hover:underline sm:text-[17px]">‹ {prev.label}</span>
         </Link>
@@ -27,7 +27,7 @@ export default function PageTrail() {
         <span />
       )}
       {next ? (
-        <Link href={next.href} className="group flex min-w-0 flex-col items-end text-right">
+        <Link href={next.href} className="press group flex min-w-0 flex-col items-end text-right">
           <span className="text-sm text-fg/50">Next</span>
           <span className="mt-1 truncate text-[15px] font-medium text-link group-hover:underline sm:text-[17px]">{next.label} ›</span>
         </Link>

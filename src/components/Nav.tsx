@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FIELDNOTES_URL, pages as allPages } from "@/data/site";
 import ModeToggle from "./ModeToggle";
 import { ScrollProgress } from "./fx";
@@ -25,8 +25,34 @@ export default function Nav() {
   const open = openOn === path;
   const reduce = useReducedMotion();
 
+  // Escape closes the phone menu, like any menu
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenOn(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-2.5 text-fg sm:px-5">
+      {/* While the phone menu is open the page behind is dimmed, so there is one place to look;
+          a tap on the dimmed page closes the menu. It fades in with the menu and out faster.
+          No blur here (phones). The shade is .menu-scrim: deeper in dark mode. */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="scrim"
+            aria-hidden
+            className="menu-scrim pointer-events-auto fixed inset-0 -z-10 lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.2 } }}
+            exit={{ opacity: 0, transition: { duration: 0.14 } }}
+            onClick={() => setOpenOn(null)}
+          />
+        )}
+      </AnimatePresence>
       {/* a bar of glass that floats over the page, as on apple.com; it opens into the phone menu */}
       <div className={`glass-bar pointer-events-auto mx-auto max-w-6xl overflow-hidden transition-[border-radius] duration-300 ${open ? "glass-bar-open rounded-3xl" : "rounded-[26px]"}`}>
       <div className="flex h-12 items-center justify-between pl-5 pr-3">
@@ -51,7 +77,7 @@ export default function Nav() {
                 href={p.href}
                 aria-current={active ? "page" : undefined}
                 className={`relative rounded-full px-3 py-1.5 text-xs transition-colors duration-300 ${
-                  active ? "font-semibold text-black" : "text-fg/80 hover:bg-fg/[0.06] hover:text-fg"
+                  active ? "font-semibold text-black" : "text-fg/80 hover:bg-fg/[0.06] hover:text-fg active:bg-fg/[0.12]"
                 }`}
               >
                 {/* one orange pill for the whole header: it glides to the page being opened */}
@@ -78,11 +104,11 @@ export default function Nav() {
           <ModeToggle className="ml-1" />
         </motion.nav>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <ModeToggle />
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full text-fg/80 transition-colors hover:text-fg"
+            className="press grid h-11 w-11 place-items-center rounded-full text-fg/80 transition-colors hover:text-fg"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -126,7 +152,7 @@ export default function Nav() {
                   <Link
                     href={p.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-4 py-3.5 ${active ? "-mx-3 rounded-2xl bg-brand-orange px-3 text-black" : ""}`}
+                    className={`press flex items-center gap-4 py-3.5 ${active ? "-mx-3 rounded-2xl bg-brand-orange px-3 text-black" : ""}`}
                   >
                     <span className="flex-1 text-[1.35rem] font-semibold tracking-tight">{p.label}</span>
                     <span aria-hidden className={active ? "text-black/70" : "text-fg/30"}>

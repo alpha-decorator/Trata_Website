@@ -86,7 +86,7 @@ export default function ParallelDemo() {
             type="button"
             onClick={() => setStep(i)}
             aria-current={i === step ? "step" : undefined}
-            className={`rounded-full px-4 py-2.5 text-sm font-medium transition-colors sm:py-2 ${
+            className={`tap rounded-full px-4 py-2.5 text-sm font-medium transition-colors sm:py-2 ${
               i === step ? "bg-fg text-page" : "bg-page text-fg/70 hover:text-fg"
             }`}
           >
@@ -96,7 +96,7 @@ export default function ParallelDemo() {
         <button
           type="button"
           onClick={() => setStep(step === last ? 0 : step + 1)}
-          className="col-span-2 rounded-full bg-cta px-5 py-2.5 text-sm text-cta-ink transition-colors hover:bg-cta-hover sm:ml-auto sm:py-2"
+          className="tap col-span-2 rounded-full bg-cta px-5 py-2.5 text-sm text-cta-ink transition-colors hover:bg-cta-hover active:scale-[0.98] sm:ml-auto sm:py-2"
         >
           {step === last ? "↺ Start again" : "Next →"}
         </button>

@@ -18,13 +18,14 @@ export default function SourcesPage() {
             delay={i * 0.06}
             className="grid gap-x-12 gap-y-5 border-t border-fg/[0.1] py-10 md:grid-cols-[15rem_1fr] md:py-12"
           >
-            <h2 className="headline text-2xl md:text-[1.75rem]">{s.topic}</h2>
+            {/* beside a long list the subject stays in view under the header (wide screens) */}
+            <h2 className="headline text-2xl md:sticky md:top-24 md:self-start md:text-[1.75rem]">{s.topic}</h2>
             <div>
               <ul className="-mt-4 divide-y divide-fg/[0.08]">
                 {s.items.map((it) => (
                   <li key={it.title}>
                     {it.href ? (
-                      <a href={it.href} target="_blank" rel="noopener noreferrer" className="group flex items-start justify-between gap-6 py-4">
+                      <a href={it.href} target="_blank" rel="noopener noreferrer" className="press group flex items-start justify-between gap-6 py-4">
                         <span>
                           <span className="block text-[19px] font-medium leading-snug tracking-tight underline-offset-4 group-hover:underline">{it.title}</span>
                           <span className="mt-1.5 block text-[15px] leading-relaxed text-fg/60">{it.by}</span>

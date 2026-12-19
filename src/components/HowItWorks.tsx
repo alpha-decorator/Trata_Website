@@ -297,7 +297,7 @@ export default function HowItWorks() {
             type="button"
             onClick={() => go(i)}
             aria-current={i === step ? "step" : undefined}
-            className={`relative h-10 whitespace-nowrap rounded-full px-2 text-sm font-medium transition-colors duration-500 sm:h-8 sm:text-xs ${
+            className={`tap relative h-11 whitespace-nowrap rounded-full px-2 text-sm font-medium transition-colors duration-500 sm:h-8 sm:text-xs ${
               i === step ? "text-fg" : i < step ? "text-fg/70 hover:text-fg" : "text-fg/40 hover:text-fg/70"
             }`}
           >
@@ -385,13 +385,15 @@ export default function HowItWorks() {
                 setMode(other);
                 clk.restart();
               }}
-              className="mt-4 self-start text-left text-[17px] font-medium text-link"
+              className="tap mt-4 self-start text-left text-[17px] font-medium text-link"
             >
               Now watch the same crash {other === "with" ? "with" : "without"} TRATA ›
             </button>
           )}
 
-          <div className="mt-5 rounded-2xl border border-fg/10 p-4">
+          {/* a plain section under a rule, not a box: the scene is already one box and the record
+              below another, and a third inside them stopped meaning anything */}
+          <div className="mt-5 border-t border-fg/10 pt-4">
             <p className="text-sm font-semibold text-fg/70">Try it</p>
             <Toggle label="Vehicle" value={vehicle} options={[["bike", "Bike"], ["car", "Car"]]} onChange={(v) => setVehicle(v as Vehicle)} />
             <Toggle
@@ -448,7 +450,7 @@ function Toggle({ label, value, options, onChange }: { label: string; value: str
             role="radio"
             aria-checked={value === v}
             onClick={() => onChange(v)}
-            className={`relative rounded-full px-3 py-1 text-sm font-medium transition-colors duration-500 ${value === v ? "text-fg" : "text-fg/55 hover:text-fg"}`}
+            className={`tap relative rounded-full px-3 py-1 text-sm font-medium transition-colors duration-500 ${value === v ? "text-fg" : "text-fg/55 hover:text-fg"}`}
           >
             {value === v && <motion.span layoutId={reduce ? undefined : `walk-choice-${label}`} className="glass-thumb absolute inset-0 rounded-full" transition={GLIDE} />}
             <span className="relative">{l}</span>

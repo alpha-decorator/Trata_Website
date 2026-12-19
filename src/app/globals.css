@@ -876,7 +876,8 @@ html.mode-wipe::view-transition-new(root) { z-index: 2; }
   position: absolute;
   inset: 0;
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--page) 70%, transparent) 50%, transparent 70%);
-  animation: veil-shimmer 1.6s ease-in-out infinite;
+  /* one even band, left to right, the same on every photo */
+  animation: veil-shimmer 1.6s linear infinite;
 }
 /* the band of light on the edge that uncovers the photo */
 .photo-veil::after {
@@ -895,3 +896,18 @@ html.mode-wipe::view-transition-new(root) { z-index: 2; }
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
 }
+
+/* ---- UX pass (phase 2, Dec 2026) ----
+   Touch targets: on a touch device anything tappable is at least 44px in both directions,
+   even where the visible mark is smaller (.tap pads the hit area; the look is unchanged on a
+   mouse). */
+@media (pointer: coarse) {
+  .tap { min-height: 44px; min-width: 44px; }
+}
+/* Press feedback: a link or control answers a press at once (a finger has no hover). No
+   transition is set here, so each element keeps its own colour transitions. */
+.press:active, a.text-link:active, button.text-link:active, .press:active .text-link { opacity: 0.55; }
+/* The shade behind the open phone menu: light pages need little, dark pages need much more,
+   because a dark page barely changes under a thin shade. */
+.menu-scrim { background: rgba(0, 0, 0, 0.32); }
+[data-mode="dark"] .menu-scrim { background: rgba(0, 0, 0, 0.68); }

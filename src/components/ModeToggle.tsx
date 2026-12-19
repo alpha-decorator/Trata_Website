@@ -88,7 +88,7 @@ export default function ModeToggle({ className = "" }: { className?: string }) {
       onClick={flip}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
-      className={`grid h-10 w-10 place-items-center lg:h-8 lg:w-8 rounded-full text-fg/75 transition-colors hover:text-fg ${className}`}
+      className={`press grid h-11 w-11 place-items-center lg:h-8 lg:w-8 rounded-full text-fg/75 transition-colors hover:text-fg ${className}`}
     >
       {mode === "dark" ? (
         // moon

@@ -221,12 +221,16 @@ export function ToastStack({ items, className = "", itemClassName = "", gapRem =
             position: "relative",
             zIndex: items.length - i,
             // rows are the same height, so -100% per row (plus the gap) lands each on the first
-            transform: open ? "none" : `translateY(calc(${-100 * i}% - ${i * gapRem}rem + ${i * 7}px)) scale(${1 - i * 0.045})`,
-            opacity: open || i === 0 ? 1 : Math.max(0.3, 0.85 - i * 0.2),
+            // each older row peeks 10px below the one in front and is 5% smaller
+            transform: open ? "none" : `translateY(calc(${-100 * i}% - ${i * gapRem}rem + ${i * 10}px)) scale(${1 - i * 0.05})`,
+            opacity: open || i === 0 ? 1 : Math.max(0.35, 0.9 - i * 0.2),
             transition: reduce ? undefined : `transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) ${0.3 + i * 0.1}s, opacity 0.6s ease ${0.3 + i * 0.1}s`,
           }}
         >
-          {it}
+          {/* in the pile only the front row shows its words; the others are blank edges */}
+          <span className="contents" style={{ visibility: open || i === 0 ? "visible" : "hidden" }}>
+            {it}
+          </span>
         </li>
       ))}
     </ul>

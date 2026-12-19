@@ -105,6 +105,14 @@ A list of suggested improvements (contact link, link previews, real photos, swit
   - `DrawCheck` (the finished Roadmap phase), `Decode` (the "TRATA Intelligence." heading on Detect, that one place only), `ToastStack` (the status rows on the Respond phone), the character-drawn "motion" trace under the Detect serial log, and `PhotoReveal` on About (a shimmering sheet slides off each photo; the sheet is removed afterwards, because its shimmer flashed on hover).
   - Rejected by the user, keep out: a drag-to-compare divider on the walkthrough ("no utility, a person can just click the other button"), the Home stage cards widening on hover ("annoying"), and a stack of team faces in the About hero.
   - Dev note: Turbopack sometimes kept serving an old stylesheet after `globals.css` was rewritten by a script; saving the file again fixed it.
+- **UX pass (phase 2, Dec 2026):** the user saved a `ux-principles` skill (43 principles; the text was cut there and the user chose to keep it at 43) and approved these changes made from it. Keep them when adding controls:
+  - Touch targets: anything tappable is at least 44px on touch devices. Add the `.tap` class (it only applies under `pointer: coarse`, so nothing changes with a mouse).
+  - Press feedback: links and controls with no hover on touch dim when pressed (`.press`, and any `text-link`).
+  - The phone menu dims the page behind it (`.menu-scrim`: 32% black on light pages, 68% in dark mode), and closes on Escape or a tap on the shade.
+  - On the walkthrough, "Try it" is a plain section under a rule, not a third nested box.
+  - On Sources the topic heading is sticky beside its list (wide screens). The footer logo links Home.
+  - Not applied on purpose: the odometer effect (the user rejected rolling digits).
+  - Phase 1 is kept as git tag `phase-1` and as a built copy in `../phase-1-site`.
 - **Header colour:** the glass header is a clear shade apart from the page in both modes (`--nav-solid`); the user asked for that twice.
 - **Discovery page (`discovery-fx.tsx`):** the user felt this page looked machine-made, so it has hand-made touches: `Underline` (a pen stroke drawn under heading words), `Tally` (marks drawn stroke by stroke), `TickList` (a checklist ticking itself) and `NoteBoard` (the open questions as pinned notes on a dotted board, `.noteboard`/`.note`/`.pin` in `globals.css`).
 - **Exploded box (`ExplodedBox.tsx`, Detect):** drawn in code as an isometric SVG (the old deck cut-out was blurred and had pieces missing). Six layers, the same as the deck and no more detail than that. Each whole part is the control: hover, tap or focus it (or its row in the list) and it slides out and grows smoothly, gets an orange outline and a name tag, while the others step back. No numbered dots. The parts rise apart from a closed box when scrolled into view.
