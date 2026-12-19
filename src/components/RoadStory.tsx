@@ -26,9 +26,13 @@ type Mode = "with" | "without";
 type Vehicle = "bike" | "car";
 
 const N = STEPS.length;
-const PLAY = 0.72; // share of a step's scroll that plays it; the rest holds it finished
+// Share of a step's scroll that plays it; the short rest holds it finished. It was 0.72, and the
+// owner found the 28% hold a dead gap ("I have to scroll a little more, and then the second part
+// comes"), so the picture now moves for almost the whole scroll and one step runs into the next.
+const PLAY = 0.92;
+const REST = (1 + PLAY) / 2; // where in a step a jump lands: finished, and still inside the step
 const STEP_VH = 170; // a long stretch per step, so nothing rushes past (the owner found 95, then 140, too fast)
-const EASE_MS = 320; // how softly the drawing follows the scroll
+const EASE_MS = 420; // how softly the drawing follows the scroll
 const STEP_MS = 2000; // the fastest a step may play, however hard the page is flung
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const GLIDE = { type: "spring", stiffness: 150, damping: 24, mass: 1 } as const;
@@ -43,17 +47,40 @@ export default function RoadStory() {
   const reduce = useReducedMotion();
   const { step, p } = s;
   const steps = mode === "with" ? STEPS : STEPS_WITHOUT;
-  const other: Mode = mode === "with" ? "without" : "with";
   const st = steps[step];
   const info = crashInfo[mode][step];
 
-  const topFor = (i: number) => {
+  // where the page must be scrolled for the story to stand at step f (0 is the start of the ride, 1.5 is half-way through the crash)
+  const topAt = (f: number) => {
     const el = track.current;
     const pin = stage.current;
     if (!el || !pin) return 0;
-    return el.getBoundingClientRect().top + window.scrollY + ((i + PLAY + 0.08) / N) * (el.offsetHeight - pin.offsetHeight);
+    return el.getBoundingClientRect().top + window.scrollY + (f / N) * (el.offsetHeight - pin.offsetHeight);
   };
-  const goTo = (i: number) => window.scrollTo({ top: topFor(i), behavior: reduce ? "auto" : "smooth" });
+  // A step's name along the foot goes to the START of that step, so it can be watched from its
+  // beginning (it used to land on the step already finished; the owner asked for this).
+  const goTo = (i: number) => window.scrollTo({ top: topAt(i + 0.01), behavior: reduce ? "auto" : "smooth" });
+
+  // Each story keeps its own place. A story that has not been watched yet opens at the ride, so
+  // it is seen from the beginning; one that has been watched comes back where it was left.
+  const seen = useRef<Record<Mode, boolean>>({ with: true, without: false });
+  const place = useRef<Record<Mode, number | null>>({ with: null, without: null });
+  const snap = useRef(false);
+  const switchTo = (m: Mode) => {
+    if (m === mode) return;
+    const el = track.current;
+    const pin = stage.current;
+    // only once the story is on the stage; above or below it, the switch just changes the story
+    const pinned = !!el && !!pin && el.getBoundingClientRect().top <= 1 && el.getBoundingClientRect().bottom >= pin.offsetHeight - 1;
+    if (pinned) {
+      place.current[mode] = window.scrollY;
+      const top = seen.current[m] ? (place.current[m] ?? window.scrollY) : topAt(0.01);
+      snap.current = true; // the picture changes story in one fade; it must not rewind through the steps
+      window.scrollTo({ top, behavior: "instant" });
+    }
+    seen.current[m] = true;
+    setMode(m);
+  };
 
   // one loop while the story is on screen: it reads the scroll and eases the drawing toward it
   useEffect(() => {
@@ -75,11 +102,17 @@ export default function RoadStory() {
       last = now;
       const range = Math.max(1, el.offsetHeight - pin.offsetHeight);
       const want = clamp01(-el.getBoundingClientRect().top / range) * N;
-      if (shown < 0 || still) shown = want;
+      if (shown < 0 || still || snap.current) {
+        shown = want;
+        snap.current = false;
+      }
       else {
-        // ease toward the scroll, but never faster than a watchable pace; a long jump may go quicker
+        // Ease toward the scroll, but never faster than a watchable pace. Scrolled hard, the drawing
+        // used to race to catch up and the detection was skipped; now it only hurries a little
+        // (a step in 0.9s at most) and plays everything. Only a jump of several steps goes quicker.
         const d = want - shown;
-        const cap = Math.max(1 / STEP_MS, Math.abs(d) / 1600) * dt;
+        const far = Math.abs(d) > 2.2;
+        const cap = (far ? Math.abs(d) / 1600 : Math.min(1 / 900, Math.max(1 / STEP_MS, Math.abs(d) / 1600))) * dt;
         shown += Math.max(-cap, Math.min(cap, d * (1 - Math.exp(-dt / EASE_MS))));
       }
       if (Math.abs(want - shown) < 0.0004) shown = want;
@@ -106,12 +139,15 @@ export default function RoadStory() {
     const without = q.get("view") === "without";
     if (!n && !without) return;
     const id = window.setTimeout(() => {
-      if (without) setMode("without");
+      if (without) {
+        seen.current.without = true;
+        setMode("without");
+      }
       const el = track.current;
       const pin = stage.current;
       if (n && el && pin) {
         const i = Math.max(0, Math.min(N - 1, n - 1));
-        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ((i + PLAY + 0.08) / N) * (el.offsetHeight - pin.offsetHeight), behavior: "auto" });
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ((i + REST) / N) * (el.offsetHeight - pin.offsetHeight), behavior: "auto" });
       }
     }, 80);
     return () => window.clearTimeout(id);
@@ -130,7 +166,7 @@ export default function RoadStory() {
                 type="button"
                 role="radio"
                 aria-checked={mode === m}
-                onClick={() => setMode(m)}
+                onClick={() => switchTo(m)}
                 className={`relative h-11 rounded-full px-3 text-[16px] font-semibold tracking-tight transition-colors duration-300 sm:text-[17px] ${mode === m ? "text-fg" : "text-fg/50 hover:text-fg/80"}`}
               >
                 {m === "with" ? "With TRATA" : "Without TRATA"}
@@ -154,12 +190,12 @@ export default function RoadStory() {
           </div>
         </div>
 
-        <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-rows-[minmax(0,1fr)_auto] gap-x-12 px-3 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.4fr)] lg:grid-rows-1 lg:items-center">
+        <div className="road-grid mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-rows-[minmax(0,1fr)_auto] sm:max-lg:grid-rows-[minmax(0,1fr)_auto_minmax(0,0.25fr)] gap-x-12 px-3 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.4fr)] lg:grid-rows-1 lg:items-center">
           {/* the words, large, beside the picture */}
-          <div className="order-2 lg:order-1">
+          <div className="road-words order-2 lg:order-1">
             <motion.div
               key={`${mode}-${step}`}
-              className="max-lg:h-[12.5rem] max-lg:overflow-hidden sm:max-lg:h-[11rem]"
+              className="max-lg:h-[13.25rem] max-lg:overflow-hidden max-lg:pt-2 sm:max-lg:h-[11.5rem]"
               initial={{ opacity: 0, y: reduce ? 0 : 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
@@ -188,8 +224,8 @@ export default function RoadStory() {
             </motion.div>
           </div>
 
-          {/* the picture: the road from the side, then the street from above. A tap swaps the story. */}
-          <div className="road-pic relative order-1 grid min-h-0 cursor-pointer self-stretch lg:order-2" onClick={() => setMode(other)}>
+          {/* the picture: one road, seen from the side. It is not a button: a click on it used to swap the story, which the owner reported as a bug. */}
+          <div className="road-pic relative order-1 grid min-h-0 self-stretch lg:order-2">
             <AnimatePresence initial={false}>
               {/* one picture for the whole story; only a change of story fades, into focus */}
               <motion.div
@@ -212,7 +248,7 @@ export default function RoadStory() {
             <div className="h-px bg-fg/15">
               <div className="h-px bg-brand-orange" style={{ width: `${((step + p) / N) * 100}%`, boxShadow: "0 0 0 0.5px var(--accent)" }} />
             </div>
-            <div className="mt-1 hidden grid-cols-7 sm:grid">
+            <div className="road-steps mt-1 hidden grid-cols-7 sm:grid">
               {steps.map((x, i) => (
                 <button
                   key={x.title}

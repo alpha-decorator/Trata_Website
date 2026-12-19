@@ -26,6 +26,21 @@ const OK = "var(--ok)";
 const soft = (pct: number) => `color-mix(in srgb, var(--fg) ${pct}%, transparent)`;
 const tone = (pct: number) => `color-mix(in srgb, var(--fg) ${pct}%, var(--page))`;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lin = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+// a body's pitch over one eased run: it squats as it pulls away, dips as it brakes, level at both ends
+const rock = (x: number) => Math.sin(2 * Math.PI * x);
+// a parabola: up and back down, as a thing thrown or bouncing moves
+const hop = (x: number) => (x <= 0 || x >= 1 ? 0 : 4 * x * (1 - x));
+// one end of a body thrown up by a crash: it rises, falls back under its own weight, bounces twice and lies still
+const tossed = (u: number) => {
+  if (u <= 0 || u >= 1) return 0;
+  if (u < 0.3) return 1 - Math.pow(1 - u / 0.3, 2);
+  if (u < 0.56) return 1 - Math.pow((u - 0.3) / 0.26, 2);
+  if (u < 0.8) return 0.24 * hop((u - 0.56) / 0.24);
+  return 0.07 * hop((u - 0.8) / 0.2);
+};
+// arrives a little past its place and settles
+const backOut = (t: number) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
 
 type Cam = { x: number; z: number };
 const mixCam = (a: Cam, b: Cam, t: number): Cam => ({ x: lerp(a.x, b.x, t), z: a.z * Math.pow(b.z / a.z, t) });
@@ -52,21 +67,21 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
   const H0 = car ? -160 : 40;
   const HEX = compact ? 280 : 300; // one hexagon cell: the declined cab is in ring 1, the verified cab in ring 2
   const L = compact
-    ? { house: H0 - 1440, cab0: H0 - 740, tower: H0 - 520, decl: H0 + 480, meet: 820, mid: 1020, amb0: 1220, hosp: 1760 }
-    : { house: H0 - 1760, cab0: H0 - 940, tower: H0 - 660, decl: H0 + 580, meet: 980, mid: 1330, amb0: 1660, hosp: 2200 };
+    ? { house: H0 - 1440, cab0: H0 - 740, tower: H0 - 520, decl: H0 + 480, meet: 1000, mid: 1700, amb0: 2860, hosp: 3400 }
+    : { house: H0 - 1760, cab0: H0 - 940, tower: H0 - 660, decl: H0 + 580, meet: 1250, mid: 2100, amb0: 3860, hosp: 4400 };
   // the ambulance waits at the hospital and comes from there (the owner asked for this): amb0 = hosp - 540
 
   // ---------------- the vehicle: the ride, then the crash ----------------
   const len = car ? 440 : 300;
   const base = car ? 130 : 170;
   const ride = P(0);
-  const c = 1 - Math.pow(1 - phase(P(1), 0, 0.16), 3); // the stop: sudden, then settling
+  const c = 1 - Math.pow(1 - phase(P(1), 0, 0.2), 3); // the stop: sudden, then settling
   const vl = -len - 26 - RIDE * (1 - ride) + 26 * c; // the vehicle's left edge
   const moving = step === 0 && p > 0.02 && p < 0.99;
   const wheelR = car ? 30 : 36;
   const spin = ((RIDE * ride + 26 * c) / wheelR) * (180 / Math.PI);
   const bob = moving ? Math.sin(clock / 120) * 1.1 : 0;
-  const tilt = car ? -5 * Math.sin(Math.PI * phase(P(1), 0, 0.4)) : 15 * c;
+  const tilt = car ? 9 * tossed(lin(P(1), 0, 0.6)) : 27 * tossed(lin(P(1), 0, 0.52));
   const pivot: [number, number] = car ? [335, 130] : [238, 170];
   // a point on the vehicle, in the world (after its tilt)
   const on = (x: number, y: number) => {
@@ -77,7 +92,7 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
   };
   const nose = { x: vl + (car ? 424 : 274), h: base - (car ? 96 : 134) };
   const boxW = car ? on(251, 84) : on(75, 76);
-  const riderX = vl + len * 0.5 + (len * 0.5 + 12) * c; // the thrown rider (bike)
+  const riderX = vl + len * 0.5 + (len * 0.5 + 12) * c + 28 * (1 - Math.pow(1 - lin(P(1), 0.18, 0.48), 2)); // the thrown rider (bike): lands, bounces once and slides
   const victim = car ? on(215, 70) : { x: riderX + 46, h: 18 };
 
   // ---------------- the camera ----------------
@@ -89,18 +104,25 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
   const capB = compact ? 0.44 : 0.6;
   const crashCam: Cam = { x: -len + (W / 2 - restS) / zr, z: zr };
   // the widest view: room at both ends so the names over the home and under the ambulance are whole
-  const wide = fit(L.house - (compact ? 400 : 360), L.hosp + 300, 1);
-  const hospCam = fit(L.hosp - 760, L.hosp + 270, capB);
+  // The hospital is far down the road, so no view holds everything. `near` holds the home, the cab,
+  // the crash and the cab that declines; `far` is the hospital with the ambulance waiting at it.
+  // In step 4 the camera travels out to `far` and back, which is what makes the distance felt
+  // (fitting it all in one view only made everything small: the owner asked four times for more distance).
+  // On a phone the home is left out of `near` (the family stays in the picture as the small pinned
+  // home), so the cab, the crash and the hexagons are about half as large again and can be read.
+  const near = compact ? fit(L.cab0 - 520, L.decl + 330, 1) : fit(L.house - 560, L.decl + 760, 1);
+  const far = fit(L.amb0 - 1100, L.hosp + 320, 1);
+  const hospCam = compact ? fit(L.hosp - 980, L.hosp + 240, capB) : fit(L.hosp - 760, L.hosp + 270, capB); // on a phone the hospital sits further right, clear of the family's lines
   const ends: Cam[] = withT
-    ? [crashCam, crashCam, fit(L.tower - 150, 270, capA), wide, fit(-len - 60, L.mid + 520, capB), fit(L.meet - 600, L.meet + 620, capB), hospCam]
-    : [crashCam, crashCam, fit(L.tower - 150, 440, capA), fit(L.tower - 90, 580, capA), fit(L.tower - 90, 580, capA), wide, hospCam];
+    ? [crashCam, crashCam, fit(L.tower - 150, 270, capA), near, fit(-len - 60, L.mid + 520, capB), fit(L.meet - 600, L.meet + 620, capB), hospCam]
+    : [crashCam, crashCam, fit(L.tower - 150, 440, capA), fit(L.tower - 90, 580, capA), fit(L.tower - 90, 580, capA), near, hospCam];
   let cam: Cam;
   if (step <= 1) {
     const vs = compact ? restS : 30 + (restS - 30) * ride;
     cam = { x: vl + (W / 2 - vs) / zr, z: zr };
   } else {
     const t = step === 6 ? phase(p, withT ? 0.14 : 0.22, withT ? 0.8 : 0.85) : phase(p, 0, 0.62);
-    cam = mixCam(ends[step - 1], ends[step], t);
+    cam = withT && step === 3 ? mixCam(mixCam(ends[2], far, phase(p, 0, 0.3)), near, phase(p, 0.44, 0.66)) : mixCam(ends[step - 1], ends[step], t);
   }
   const z = cam.z;
   const zrel = z / zr;
@@ -109,8 +131,8 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
   const right = cam.x + W / 2 / z;
 
   // ---------------- step 2: the crash is felt and decided on the vehicle ----------------
-  const feel = withT ? phase(P(1), 0.2, 0.5) : 0;
-  const send = withT ? phase(P(1), 0.5, 0.86) : 0;
+  const feel = withT ? phase(P(1), 0.3, 0.58) : 0;
+  const send = withT ? phase(P(1), 0.58, 0.9) : 0;
   const hush = 1 - 0.5 * phase(P(1), 0.1, 0.5);
   const q1 = step === 1 ? 1 - Math.pow(1 - phase(p, 0, 0.5), 2) : 0;
   const q2 = step === 1 ? 1 - Math.pow(1 - phase(p, 0.08, 0.62), 2) : 0;
@@ -124,14 +146,15 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
   const cloudO = withT ? phase(P(2), 0.3, 0.6) : 0;
   const pin = withT ? phase(P(2), 0.84, 1) : 0;
   const chainO = 1 - 0.72 * phase(P(3), 0, 0.3);
-  const lAmb = phase(P(3), 0.08, 0.4);
-  const lFam = phase(P(3), 0.14, 0.46);
-  const ring1 = phase(P(3), 0.2, 0.42);
-  const declined = phase(P(3), 0.42, 0.5);
-  const ring2 = phase(P(3), 0.5, 0.68);
-  const lCab = phase(P(3), 0.68, 0.9);
-  const found = phase(P(3), 0.64, 0.72);
-  const hexO = (1 - 0.55 * phase(P(3), 0.92, 1)) * (1 - phase(P(4), 0, 0.15)); // the search stays on show, then leaves as help sets off
+  const lAmb = phase(P(3), 0.26, 0.42);
+  const lFam = phase(P(3), 0.62, 0.76);
+  const ring1 = phase(P(3), 0.64, 0.76);
+  const declined = phase(P(3), 0.76, 0.8);
+  const ring2 = phase(P(3), 0.8, 0.88);
+  const lCab = phase(P(3), 0.88, 0.98);
+  const found = phase(P(3), 0.86, 0.9);
+  const famShown = phase(P(3), 0.58, 0.66);
+  const hexO = 1 - phase(P(4), 0, 0.15); // the search stays on show, then leaves as help sets off
   const transfer = phase(P(5), 0.6, 0.76);
   const closed = phase(P(5), 0.78, 0.94);
   const lHosp = phase(P(6), 0.06, 0.36);
@@ -143,7 +166,11 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
   let ambDir = -1;
   let victimO = 1;
   let searching = 0;
+  let cabPitch = 0;
+  let ambPitch = 0;
   if (withT) {
+    cabPitch = -1.3 * rock(lin(P(4), 0.06, 0.78)) - 1.1 * rock(lin(P(5), 0.12, 0.56));
+    ambPitch = -0.7 * (rock(lin(P(4), 0.06, 0.92)) + rock(lin(P(5), 0.12, 0.56)) + rock(lin(P(6), 0.14, 0.8)));
     cabNose = lerp(lerp(L.cab0, cabStop, phase(P(4), 0.06, 0.78)), L.meet, phase(P(5), 0.12, 0.56));
     const toMid = lerp(L.amb0, L.mid, phase(P(4), 0.06, 0.92));
     const toMeet = lerp(toMid, L.meet + 44, phase(P(5), 0.12, 0.56));
@@ -151,6 +178,7 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
     ambMid = lerp(toMeet + 240, L.hosp - 300, phase(P(6), 0.14, 0.8));
     victimO = 1 - phase(P(5), 0, 0.12);
   } else {
+    ambPitch = -0.7 * (rock(lin(P(5), 0.08, 0.4)) + rock(lin(P(5), 0.56, 0.96)) + rock(lin(P(6), 0.22, 0.85)));
     const f = 0.45 * phase(P(5), 0.08, 0.4) + 0.55 * phase(P(5), 0.56, 0.96);
     const stopAt = (car ? 0 : 130) + 200;
     const toVictim = lerp(L.amb0, stopAt, f);
@@ -160,7 +188,11 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
     searching = step === 5 ? Math.sin(Math.PI * phase(p, 0.36, 0.6)) : 0;
   }
   const cabRun = cabNose - L.cab0;
-  const beacon = step >= 4 && Math.floor(clock / 260) % 2 === 0;
+  // the roof light swells and fades instead of switching on and off
+  const beacon = step >= 4 && (withT || step >= 5) ? Math.pow(0.5 + 0.5 * Math.sin(clock / 150), 2) : -1;
+  // the crash is felt by the whole picture, once: a short shake that dies away
+  const jolt = step === 1 ? 12 * Math.pow(1 - lin(p, 0, 0.22), 2) : 0;
+  const shake = jolt > 0.05 ? `translate(${(jolt * Math.sin(p * 135)).toFixed(2)} ${(jolt * 0.55 * Math.cos(p * 160)).toFixed(2)})` : undefined;
 
   // ---------------- without TRATA: time, a passer-by, a call ----------------
   const clockO = withT ? 0 : phase(P(2), 0.1, 0.4);
@@ -174,7 +206,7 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
 
   // ---------------- points in the drawing ----------------
   const drift = phase(P(6), 0, 0.6);
-  const sky = { x: compact ? lerp(300, 150, drift) : lerp(640, 330, drift), y: compact ? 70 : 84 }; // TRATA (or the clock), up in the sky
+  const sky = { x: compact ? lerp(300, 150, drift) : lerp(640, 330, drift), y: (compact ? 70 : 84) + 3 * Math.sin(clock / 1100) }; // TRATA (or the clock), up in the sky
   const box = S(boxW.x, boxW.h);
   const phone = S(victim.x, victim.h + (car ? 0 : 26));
   const tower = S(L.tower, 420);
@@ -189,11 +221,12 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
   // the link still running to it, and one line under its name says what the family has been told.
   const bx = compact ? 52 : 62;
   const by = compact ? 168 : 185;
-  const away = withT && step >= 3 ? phase(60 - houseTop.x, 0, 120) : 0;
+  const away = withT && step >= 3 ? phase(40 - houseTop.x, 0, 50) : 0;
   const famPt = { x: lerp(houseTop.x, bx, away), y: lerp(houseTop.y, by - 31, away) };
-  const famNoteO = phase(P(3), 0.46, 0.56);
+  const famTurn = step === 4 ? Math.min(p, Math.abs(p - 0.78)) : step === 5 ? Math.abs(p - 0.76) : step === 6 ? Math.min(p, Math.abs(p - 0.8)) : 1;
+  const famNoteO = phase(P(3), 0.76, 0.84) * lin(famTurn, 0.004, 0.05);
   const famNote =
-    step <= 3 ? "Location shared" : step === 4 ? (p < 0.78 ? "Help is on the way" : "Cab has reached") : step === 5 ? (transfer < 1 ? "Cab has reached" : "In the ambulance") : phase(p, 0.14, 0.8) < 1 ? "Going to hospital" : "At the hospital";
+    step <= 3 ? "Told: live location" : step === 4 ? (p < 0.78 ? "Told: help is coming" : "Told: cab reached victim") : step === 5 ? (transfer < 1 ? "Told: cab reached victim" : "Told: victim in ambulance") : phase(p, 0.14, 0.8) < 1 ? "Told: going to hospital" : "Told: at the hospital";
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
@@ -212,6 +245,7 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
         </linearGradient>
       </defs>
 
+      <g transform={shake}>
       {/* the step's name, very large and very faint, drifting behind the road */}
       <text x={W / 2 - (p - 0.5) * 60} y={GY - 36} textAnchor="middle" fontSize={compact ? 190 : 300} fontWeight="700" letterSpacing="-10" fill={soft(5)}>
         {word}
@@ -219,6 +253,9 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
 
       {/* a far skyline, slow */}
       <Skyline cam={cam} W={W} GY={GY} zs={Math.pow(zrel, 0.35) * (compact ? 0.8 : 1)} o={hush} />
+
+      {/* a middle layer, between the skyline and the road: it gives the road its depth */}
+      <Trees cam={cam} W={W} GY={GY} zs={Math.pow(zrel, 0.65) * (compact ? 0.8 : 1)} o={hush} />
 
       {/* the road: one line, and lane marks that run past */}
       <line x1="0" y1={GY} x2={W} y2={GY} stroke={soft(55)} strokeWidth="2" />
@@ -262,13 +299,17 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
         {/* the verified cab (it passes behind the crashed vehicle) */}
         <g transform={`translate(${(cabNose - 440).toFixed(2)} -130)`}>
           <ellipse cx="220" cy="134" rx="205" ry="9" fill="url(#rw-shade)" />
-          <CarBody spin={(cabRun / 30) * (180 / Math.PI)} cab grey={!withT} />
+          <g transform={`rotate(${cabPitch.toFixed(2)} 220 130)`}>
+            <CarBody spin={(cabRun / 30) * (180 / Math.PI)} cab grey={!withT} />
+          </g>
         </g>
 
         {/* the ambulance */}
         <g transform={`translate(${ambMid.toFixed(2)} -170) scale(${(Math.abs(ambDir) < 0.06 ? 0.06 : ambDir).toFixed(3)} 1) translate(-240 0)`}>
           <ellipse cx="240" cy="174" rx="228" ry="10" fill="url(#rw-shade)" />
-          <Ambulance spin={(ambMid / 32) * (180 / Math.PI)} beacon={beacon && (withT || step >= 5)} />
+          <g transform={`rotate(${ambPitch.toFixed(2)} 240 170)`}>
+            <Ambulance spin={(ambMid / 32) * (180 / Math.PI)} beacon={beacon} />
+          </g>
         </g>
         {searching > 0 && (
           <g fill="none" stroke={soft(45)} strokeWidth={2 / z} opacity={searching}>
@@ -281,6 +322,13 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
 
         {/* the vehicle: its shadow, the warm patch once it has crashed, its lamp and the wind while it rides */}
         <ellipse cx={vl + len / 2} cy="5" rx={len * 0.52} ry="10" fill="url(#rw-shade)" />
+        {step >= 1 && (
+          <g opacity={c.toFixed(3)}>
+            <path d={`M${(vl - 560).toFixed(1)} 3 L${(vl + len * 0.35).toFixed(1)} 3`} stroke={soft(26)} strokeWidth="6" strokeDasharray="90 10 40 8" strokeLinecap="round" />
+            <path d={`M${(vl - 430).toFixed(1)} 9 L${(vl + len * 0.2).toFixed(1)} 9`} stroke={soft(16)} strokeWidth="5" strokeDasharray="60 14" strokeLinecap="round" />
+            <ellipse cx={(nose.x - 80).toFixed(1)} cy="7" rx={(120 * phase(P(1), 0.3, 0.95)).toFixed(1)} ry={(9 * phase(P(1), 0.3, 0.95)).toFixed(1)} fill={soft(20)} />
+          </g>
+        )}
         {step >= 1 && <ellipse cx={nose.x - 40} cy="6" rx={170 + 12 * Math.sin(clock / 500)} ry="15" fill={ORANGE} opacity={(withT ? 0.18 : 0.09) * c * victimO} />}
         {moving && (
           <g opacity={Math.min(1, p * 8, (1 - p) * 8)}>
@@ -294,11 +342,23 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
           </g>
         )}
         <g transform={`translate(${vl.toFixed(2)} ${(-base + bob).toFixed(2)}) rotate(${tilt.toFixed(2)} ${pivot[0]} ${pivot[1]})`}>
-          {car ? <CarBody spin={spin} hero withT={withT} pulse={pulse} feel={feel} /> : <Bike spin={spin} withT={withT} pulse={pulse} feel={feel} seated={1 - c} />}
+          {car ? <CarBody spin={spin} hero withT={withT} pulse={pulse} feel={feel} broken={c} /> : <Bike spin={spin} withT={withT} pulse={pulse} feel={feel} seated={1 - c} broken={c} />}
         </g>
+        {/* what the crash leaves: pieces thrown onto the road, and smoke rising from the front */}
+        {step >= 1 && (
+          <>
+            <Debris x={nose.x} h={car ? 44 : 92} t={lin(P(1), 0, 0.5)} />
+            <g fill={soft(22)}>
+              {[0, 1, 2, 3, 4].map((i) => {
+                const o = (clock / 3000 + i / 5) % 1;
+                return <circle key={i} cx={(nose.x - (car ? 40 : 50) + 12 * Math.sin(o * 5 + i * 2)).toFixed(1)} cy={(-(car ? 70 : 110) - o * 190).toFixed(1)} r={(10 + o * 34).toFixed(1)} opacity={(0.6 * (1 - o) * Math.min(1, o * 5) * c).toFixed(3)} />;
+              })}
+            </g>
+          </>
+        )}
         {/* the rider, thrown clear of the bike */}
         {!car && c > 0 && victimO > 0 && (
-          <g transform={`translate(${riderX.toFixed(1)} ${(-70 * Math.sin(Math.PI * c)).toFixed(1)}) rotate(${(-40 * (1 - c)).toFixed(1)})`} opacity={c * victimO}>
+          <g transform={`translate(${riderX.toFixed(1)} ${(-70 * Math.sin(Math.PI * c) - 14 * hop(lin(P(1), 0.2, 0.36))).toFixed(1)}) rotate(${(-40 * (1 - c) - 5 * hop(lin(P(1), 0.2, 0.36))).toFixed(1)})`} opacity={c * victimO}>
             <RiderDown />
           </g>
         )}
@@ -361,14 +421,7 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
           <Arc a={{ x: sky.x - 8, y: sky.y + 34 }} b={cabTop} bend={0.1} t={lCab} clock={clock} o={1 - 0.86 * closed} dash={closed > 0.5} />
           {step >= 6 && <Arc a={{ x: sky.x + 52, y: sky.y + 12 }} b={hospTop} bend={-0.12} t={lHosp} clock={clock} />}
           {/* the home, kept in the picture once the camera has left it */}
-          {away > 0 && (
-            <g transform={`translate(${bx} ${by})`} opacity={away}>
-              <path d="M-20 0 V-13 L0 -26 L20 -13 V0 Z" fill={tone(13)} />
-              <path d="M-24 -11 L0 -27 L24 -11" stroke={tone(34)} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              <rect x="-14" y="-12" width="9" height="8" rx="1.5" fill={AMBER} />
-              <rect x="3" y="-11" width="9" height="11" fill={tone(26)} />
-            </g>
-          )}
+          {away > 0 && <HomeBadge x={bx} y={by} o={away * famShown} lit />}
           {/* the victim passes from the cab to the ambulance */}
           {step === 5 && transfer > 0 && transfer < 1 && (
             <circle cx={lerp(S(cabNose - 150, 0).x, S(ambMid - 120, 0).x, transfer)} cy={S(0, 96).y - 26 * Math.sin(Math.PI * transfer)} r="6" fill={ORANGE} stroke={PAGE} strokeWidth="2" />
@@ -377,7 +430,7 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
       )}
 
       {/* the exact spot */}
-      {pin > 0 && victimO > 0 && <Pin at={S(car ? vl + len / 2 : victim.x, (car ? 190 : 120) + 70 * (1 - pin))} o={pin * victimO} />}
+      {pin > 0 && victimO > 0 && <Pin at={S(car ? vl + len / 2 : victim.x, (car ? 190 : 120) + 70 * (1 - Math.min(1, pin / 0.75)))} o={Math.min(1, pin * 2) * victimO} land={lin(pin, 0.75, 1)} />}
 
       {/* TRATA, up in the sky; today there is only time passing */}
       {cloudO > 0 && <Cloud at={sky} o={cloudO} lit={a3} F={F} />}
@@ -396,22 +449,22 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
         {step >= 2 && <Name W={W} at={{ x: tower.x, y: tower.y - 16 }} o={phase(P(2), 0.3, 0.5) * (1 - phase(P(withT ? 3 : 5), 0, 0.3))} text="Cell tower" />}
         {withT ? (
           <>
-            <Name W={W} at={{ x: houseTop.x, y: houseTop.y - 19 - F }} o={phase(P(3), 0, 0.2) * (1 - away)} text="Family member" tick={lFam >= 1} />
+            <Name W={W} at={{ x: houseTop.x, y: houseTop.y - 19 - F }} o={famShown * (1 - away)} text="Family member" tick={lFam >= 1} />
             <Name W={W} at={{ x: houseTop.x, y: houseTop.y - 14 }} o={famNoteO * (1 - away)} text={famNote} />
             {away > 0 && (
-              <g textAnchor="start" opacity={away}>
+              <g textAnchor="start" opacity={away * famShown}>
                 <text x={bx + 30} y={by - 15}>
-                  <tspan fill={OK}>✓ </tspan>Family member
+                  {lFam >= 1 && <tspan fill={OK}>✓ </tspan>}Family member
                 </text>
-                <text x={bx + 30} y={by - 11 + F} fill={ORANGE}>
+                <text x={bx + 30} y={by - 11 + F} fill={ORANGE} opacity={famNoteO}>
                   {famNote}
                 </text>
               </g>
             )}
-            <Name W={W} at={{ x: ambTop.x, y: cap }} o={phase(P(3), 0, 0.2)} text={transfer >= 1 ? "Victim on board" : "Ambulance"} tick={lAmb >= 1} />
-            <Name W={W} at={{ x: cabTop.x, y: cap }} o={phase(P(3), 0.5, 0.68)} text={closed > 0.5 ? "Cab: link closed" : "Cab driver"} tick={lCab >= 1 && closed <= 0.5} />
+            <Name W={W} at={{ x: Math.min(ambTop.x, W - 125), y: lerp(cap, sky.y + (compact ? 64 : 58), lin(ambTop.x, W - 10, W + 60)) }} o={phase(P(3), 0.1, 0.26)} text={transfer >= 1 ? "Victim on board" : ambTop.x > W + 25 ? "Ambulance ›" : "Ambulance"} tick={lAmb >= 1} />
+            <Name W={W} at={{ x: cabTop.x, y: cap }} o={phase(P(3), 0.8, 0.88)} text={closed > 0.5 ? "Cab: link closed" : "Cab driver"} tick={lCab >= 1 && closed <= 0.5} />
             <Name W={W} at={{ x: S(L.decl, 0).x, y: cap }} o={declined * (1 - phase(P(4), 0, 0.2))} text="Declined" />
-            <Name W={W} at={{ x: hospTop.x, y: hospTop.y - 14 }} o={phase(P(3), 0, 0.2)} text={lHosp >= 1 ? "Record received" : "Hospital"} tick={lHosp >= 1} />
+            <Name W={W} at={{ x: hospTop.x, y: hospTop.y - 14 }} o={phase(P(3), 0.1, 0.26)} text={lHosp >= 1 ? "Record received" : "Hospital"} tick={lHosp >= 1} />
           </>
         ) : (
           <>
@@ -420,9 +473,20 @@ export default function RoadWorld({ step, p, clock, vehicle, withT, compact, wor
             <Name W={W} at={{ x: ambTop.x, y: cap }} o={phase(P(5), 0.05, 0.25)} text="Ambulance" />
             <Name W={W} at={{ x: cabTop.x, y: cap }} o={phase(P(5), 0.2, 0.4) * (1 - phase(P(6), 0, 0.2))} text="Never asked" />
             <Name W={W} at={{ x: houseTop.x, y: houseTop.y - 14 }} o={phase(P(5), 0.2, 0.4) * (1 - phase(P(6), 0, 0.2))} text="Family: not told" />
+            {/* on a phone the home is out of this view, so the same small home stands in for it, unlit */}
+            {houseTop.x < 40 && (
+              <g opacity={phase(P(5), 0.2, 0.4) * (1 - phase(P(6), 0, 0.2))}>
+                <HomeBadge x={bx} y={by} o={1} />
+                <text x={bx + 30} y={by - 6} textAnchor="start">
+                  Family: not told
+                </text>
+              </g>
+            )}
             <Name W={W} at={{ x: hospTop.x, y: hospTop.y - 14 }} o={phase(P(6), 0.4, 0.6)} text="No record ahead" />
           </>
         )}
+      </g>
+
       </g>
 
       {/* one sourced line, and one plain sentence: what is happening right now */}
@@ -454,13 +518,32 @@ function Skyline({ cam, W, GY, zs, o }: { cam: Cam; W: number; GY: number; zs: n
   );
 }
 
+const TREES: [number, number, number][] = [[70, 42, 100], [300, 30, 74], [520, 50, 118], [760, 34, 82]];
+const TREE_SPAN = 940;
+function Trees({ cam, W, GY, zs, o }: { cam: Cam; W: number; GY: number; zs: number; o: number }) {
+  const x0 = cam.x * 0.4; // slower than the road, quicker than the skyline
+  const half = W / 2 / zs;
+  return (
+    <g transform={`translate(${(W / 2 - x0 * zs).toFixed(2)} ${GY}) scale(${zs.toFixed(4)})`} fill={soft(5)} opacity={o}>
+      {range(Math.floor((x0 - half) / TREE_SPAN) - 1, Math.floor((x0 + half) / TREE_SPAN)).map((r) =>
+        TREES.map(([x, rad, h]) => (
+          <g key={`${r}-${x}`}>
+            <rect x={x + r * TREE_SPAN - 3} y={-(h - rad)} width="6" height={h - rad} />
+            <circle cx={x + r * TREE_SPAN} cy={-h} r={rad} />
+          </g>
+        )),
+      )}
+    </g>
+  );
+}
+
 /** A name set in the drawing, with a tick once that person has the link. */
 function Name({ at, o, text, tick, W }: { at: { x: number; y: number }; o: number; text: string; tick?: boolean; W: number }) {
   // a name fades as it nears the edge of the picture, so it is never cut in half
   const edge = Math.max(0, Math.min(1, (at.x - 50) / 50, (W - 50 - at.x) / 50));
   if (o * edge <= 0.01) return null;
   return (
-    <text x={at.x} y={at.y} opacity={o * edge}>
+    <text x={at.x} y={at.y + 8 * (1 - Math.min(1, o))} opacity={o * edge}>
       {tick && <tspan fill={OK}>✓ </tspan>}
       {text}
     </text>
@@ -478,7 +561,9 @@ function Arc({ a, b, bend, t, clock, o = 1, grey, dash }: { a: { x: number; y: n
   const col = grey ? soft(45) : ORANGE;
   const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
   const head = at(t);
-  const run = at((clock / 2200) % 1);
+  const u = (clock / 2200) % 1;
+  const live = Math.sin(Math.PI * u);
+  const got = lin(u, 0, 0.3);
   return (
     <g opacity={o}>
       {dash ? (
@@ -487,17 +572,42 @@ function Arc({ a, b, bend, t, clock, o = 1, grey, dash }: { a: { x: number; y: n
       ) : (
         <path d={d} fill="none" stroke={col} strokeWidth="2" strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - t} />
       )}
-      {t < 1 ? <circle cx={head.x} cy={head.y} r="4.5" fill={col} /> : !dash && <circle cx={run.x} cy={run.y} r="4" fill={col} opacity={Math.sin(Math.PI * ((clock / 2200) % 1))} />}
+      {t < 1 ? (
+        <circle cx={head.x} cy={head.y} r="4.5" fill={col} />
+      ) : (
+        !dash &&
+        [3, 2, 1, 0].map((i) => {
+          const q = at(Math.max(0, u - i * 0.016));
+          return <circle key={i} cx={q.x.toFixed(1)} cy={q.y.toFixed(1)} r={4 - i * 0.7} fill={col} opacity={(live * (1 - i / 4)).toFixed(3)} />;
+        })
+      )}
+      {t >= 1 && !dash && got < 1 && <circle cx={b.x} cy={b.y} r={(4 + 11 * got).toFixed(1)} fill="none" stroke={col} strokeWidth="1.5" opacity={(0.7 * (1 - got)).toFixed(3)} />}
       {t >= 1 && <circle cx={b.x} cy={b.y} r="4" fill={PAGE} stroke={col} strokeWidth="2" />}
     </g>
   );
 }
 
-function Pin({ at, o }: { at: { x: number; y: number }; o: number }) {
+/** A small home pinned in the picture while the real one is out of view; its window is lit when the family has the link. */
+function HomeBadge({ x, y, o, lit }: { x: number; y: number; o: number; lit?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={o} stroke="none">
+      <path d="M-20 0 V-13 L0 -26 L20 -13 V0 Z" fill={tone(13)} />
+      <path d="M-24 -11 L0 -27 L24 -11" stroke={tone(34)} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="-14" y="-12" width="9" height="8" rx="1.5" fill={lit ? AMBER : PAGE} />
+      <rect x="3" y="-11" width="9" height="11" fill={tone(26)} />
+    </g>
+  );
+}
+
+function Pin({ at, o, land }: { at: { x: number; y: number }; o: number; land: number }) {
+  const sq = Math.sin(Math.PI * land);
   return (
     <g transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`} opacity={o}>
-      <path d="M0 0 C-14 -18 -17 -26 -17 -33 A17 17 0 1 1 17 -33 C17 -26 14 -18 0 0 Z" fill={ORANGE} stroke={PAGE} strokeWidth="2.5" />
-      <circle cy="-33" r="6" fill={PAGE} />
+      {land > 0 && land < 1 && <ellipse rx={(6 + 30 * land).toFixed(1)} ry={((6 + 30 * land) * 0.3).toFixed(1)} fill="none" stroke={ORANGE} strokeWidth="1.6" opacity={(1 - land).toFixed(3)} />}
+      <g transform={`scale(${(1 + 0.1 * sq).toFixed(3)} ${(1 - 0.14 * sq).toFixed(3)})`}>
+        <path d="M0 0 C-14 -18 -17 -26 -17 -33 A17 17 0 1 1 17 -33 C17 -26 14 -18 0 0 Z" fill={ORANGE} stroke={PAGE} strokeWidth="2.5" />
+        <circle cy="-33" r="6" fill={PAGE} />
+      </g>
     </g>
   );
 }
@@ -552,9 +662,10 @@ function Honey({ x, R, r1, r2, bad, found, z, o }: { x: number; R: number; r1: n
         if (t <= 0) return null;
         const cx = x + R * Math.sqrt(3) * (q + r / 2);
         const cy = 1.5 * R * r;
+        const g = R * (0.8 + 0.2 * backOut(t));
         const pts = [0, 1, 2, 3, 4, 5].map((k) => {
           const a = ((30 + 60 * k) * Math.PI) / 180;
-          return `${(cx + R * Math.cos(a)).toFixed(1)},${(30 + (cy + R * Math.sin(a)) * Q).toFixed(1)}`;
+          return `${(cx + g * Math.cos(a)).toFixed(1)},${(30 + (cy + g * Math.sin(a)) * Q).toFixed(1)}`;
         });
         const no = q === 1 && r === 0 ? bad : 0; // the cab here declines
         const yes = q === -2 && r === 0 ? found : 0; // the cab here is the one
@@ -597,6 +708,33 @@ function Wheel({ cx, cy, r, spin, grey, moto }: { cx: number; cy: number; r: num
   );
 }
 
+// pieces broken off in the crash: [how far, how high, width, height, turns, kind]; kind 1 is lamp glass, 2 is window glass
+const BITS: [number, number, number, number, number, number][] = [
+  [150, 70, 16, 7, 220, 0], [240, 110, 10, 10, 400, 1], [90, 40, 22, 5, -160, 0], [310, 60, 8, 6, 520, 0],
+  [-70, 50, 12, 6, -300, 0], [200, 30, 7, 7, 260, 2], [380, 90, 9, 5, 640, 0], [40, 90, 6, 6, 300, 2],
+  [120, 130, 30, 9, 150, 0], [270, 80, 24, 6, -420, 0], [450, 120, 12, 7, 700, 0], [-140, 70, 18, 6, 380, 0],
+  [340, 40, 9, 9, -260, 2], [70, 60, 9, 8, 440, 1], [520, 70, 7, 5, 800, 0], [170, 150, 10, 10, -500, 2],
+];
+function Debris({ x, h, t }: { x: number; h: number; t: number }) {
+  if (t <= 0) return null;
+  const e = 1 - Math.pow(1 - Math.min(1, t / 0.7), 3); // thrown fast, landing on the road
+  const again = hop((t - 0.7) / 0.3); // and bouncing once more
+  return (
+    <g opacity={Math.min(1, t * 8).toFixed(3)}>
+      {BITS.map(([dx, up, w, ht, rot, kind], i) => (
+        <polygon
+          key={i}
+          points={`${-w / 2},${ht / 2} ${w / 2},${ht / 3} ${w / 4},${-ht / 2}`}
+          transform={`translate(${(x + dx * (e + 0.07 * lin(t, 0.7, 1))).toFixed(1)} ${(-lerp(h, 3, e * e) - up * Math.sin(Math.PI * e) - up * 0.16 * again).toFixed(1)}) rotate(${(rot * (e + 0.1 * lin(t, 0.7, 1))).toFixed(1)})`}
+          fill={kind === 1 ? "#ffe2a6" : kind === 2 ? PAGE : tone(70)}
+          stroke={kind === 2 ? tone(60) : "none"}
+          strokeWidth="1.2"
+        />
+      ))}
+    </g>
+  );
+}
+
 // a sensor point: the one orange, with a ring that spreads once the crash is felt
 function Dot({ x, y, pulse }: { x: number; y: number; pulse: number }) {
   return (
@@ -627,7 +765,7 @@ function BoxGlow({ x, y, feel }: { x: number; y: number; feel: number }) {
  * tinted glass, a light along the shoulder and alloy wheels. `hero` is the crashed car (with a
  * driver and, with TRATA, the box and sensor points); `cab` adds a roof sign and a belt line.
  */
-function CarBody({ spin, hero, cab, grey, withT, pulse = 0, feel = 0 }: { spin: number; hero?: boolean; cab?: boolean; grey?: boolean; withT?: boolean; pulse?: number; feel?: number }) {
+function CarBody({ spin, hero, cab, grey, withT, pulse = 0, feel = 0, broken = 0 }: { spin: number; hero?: boolean; cab?: boolean; grey?: boolean; withT?: boolean; pulse?: number; feel?: number; broken?: number }) {
   const ink = grey ? tone(55) : INK;
   return (
     <g>
@@ -658,10 +796,27 @@ function CarBody({ spin, hero, cab, grey, withT, pulse = 0, feel = 0 }: { spin: 
       <path d="M408 103 L426 103" stroke={PAGE} strokeOpacity="0.3" strokeWidth="2" strokeLinecap="round" />
       {cab && <path d="M148 88 L292 87" stroke={grey ? tone(40) : AMBER} strokeWidth="5" strokeLinecap="round" />}
       {/* lamps */}
-      <path fill="#ffe2a6" d="M400 77 C411 79 421 84 426 91 L409 90 C405 86 402 82 400 77 Z" opacity={grey ? 0.5 : 1} />
+      <path fill="#ffe2a6" d="M400 77 C411 79 421 84 426 91 L409 90 C405 86 402 82 400 77 Z" opacity={(grey ? 0.5 : 1) * (1 - 0.85 * broken)} />
+      {/* the crash: the bonnet buckles up, the nose is torn, the screen cracks, the bumper hangs */}
+      {broken > 0 && (
+        <g>
+          <path d="M336 64 C368 66 398 72 414 80 L409 86 C392 78 364 72 337 70 Z" fill={ink} transform={`rotate(${(-19 * broken).toFixed(2)} 336 66)`} />
+          <path d="M432 78 L408 86 L420 92 L402 98 L416 104 L404 109 L432 111 Z" fill={PAGE} opacity={broken.toFixed(3)} />
+          {/* the screen shatters, the side glass cracks, the airbag fills the window */}
+          <path d="M270 44 L262 36 M270 44 L258 48 M270 44 L266 58 M230 40 L222 50 M230 40 L240 46 M300 52 L312 50 M286 56 L280 60" stroke={ink} strokeWidth="1.2" strokeLinecap="round" fill="none" opacity={broken.toFixed(3)} />
+          <circle cx="274" cy="52" r={(12 * broken).toFixed(1)} fill={PAGE} stroke={ink} strokeWidth="1.5" />
+          {/* a dent pressed into the front wing */}
+          <path d="M372 78 C384 84 392 92 394 102" stroke={PAGE} strokeOpacity="0.5" strokeWidth="2" fill="none" strokeLinecap="round" opacity={broken.toFixed(3)} />
+          <path d="M300 52 L288 44 M300 52 L286 56 M300 52 L296 40 M300 52 L308 58 M292 47 L284 50" stroke={ink} strokeWidth="1.3" strokeLinecap="round" fill="none" opacity={broken.toFixed(3)} />
+          <path d="M398 104 L430 106 L428 113 L400 112 Z" fill={ink} transform={`rotate(${(34 * broken).toFixed(2)} 398 108)`} />
+        </g>
+      )}
       <path fill={RED} d="M20 81 L33 69 C36 70 38 71 39 73 L27 86 C23 86 20 84 20 81 Z" opacity={grey ? 0.5 : 1} />
       <Wheel cx={105} cy={100} r={30} spin={spin} grey={grey} />
-      <Wheel cx={335} cy={100} r={30} spin={spin} grey={grey} />
+      {/* the front wheel is driven back into its arch */}
+      <g transform={`translate(${(-9 * broken).toFixed(2)} ${(3 * broken).toFixed(2)}) translate(335 100) scale(${(1 - 0.1 * broken).toFixed(3)} 1) translate(-335 -100)`}>
+        <Wheel cx={335} cy={100} r={30} spin={spin} grey={grey} />
+      </g>
       {/* sensor points at the vehicle's pain points, and the box (with TRATA only) */}
       {hero && withT && (
         <>
@@ -679,17 +834,20 @@ function CarBody({ spin, hero, cab, grey, withT, pulse = 0, feel = 0 }: { spin: 
 }
 
 /** A motorcycle and its rider from the side, 300 x 170, standing on y = 170 and facing right. */
-function Bike({ spin, withT, pulse, seated, feel }: { spin: number; withT: boolean; pulse: number; seated: number; feel: number }) {
+function Bike({ spin, withT, pulse, seated, feel, broken }: { spin: number; withT: boolean; pulse: number; seated: number; feel: number; broken: number }) {
   return (
     <g>
       <Wheel cx={62} cy={134} r={36} spin={spin} moto />
-      <Wheel cx={238} cy={134} r={36} spin={spin} moto />
+      {/* the crash buckles the front wheel and bends the guard and the bars; the lamp and the mirror are lost */}
+      <g transform={`translate(238 134) rotate(${(-17 * broken).toFixed(2)}) scale(${(1 - 0.3 * broken).toFixed(3)} 1) translate(-238 -134)`}>
+        <Wheel cx={238} cy={134} r={36} spin={spin} moto />
+      </g>
       {/* over the wheels: swingarm, rear shock, both guards, the fork and its lower leg */}
       <g strokeLinecap="round" strokeLinejoin="round" fill="none">
         <path d="M134 122 L62 134" stroke={INK} strokeWidth="7" />
         <path d="M102 88 L78 124" stroke={tone(50)} strokeWidth="4.5" />
         <path d="M28.4 110.5 A41 41 0 0 1 76 95.5" stroke={INK} strokeWidth="5" />
-        <path d="M203.6 110 A42 42 0 0 1 274.4 113" stroke={INK} strokeWidth="6" />
+        <path d="M203.6 110 A42 42 0 0 1 274.4 113" stroke={INK} strokeWidth="6" transform={`rotate(${(-30 * broken).toFixed(2)} 238 134)`} />
         <path d="M205 64 L238 134" stroke={INK} strokeWidth="6" />
         <path d="M225 107 L238 134" stroke={tone(45)} strokeWidth="10" />
         {/* the frame under the tank and the seat */}
@@ -713,14 +871,23 @@ function Bike({ spin, withT, pulse, seated, feel }: { spin: number; withT: boole
       <path fill={INK} d="M146 76 C150 56 172 44 194 48 C208 51 215 62 211 76 C207 86 197 92 184 94 L150 93 Z" />
       <path d="M156 69 C164 57 180 51 196 56" stroke={PAGE} strokeOpacity="0.32" strokeWidth="2" fill="none" strokeLinecap="round" />
       {/* the bars and a mirror, the small screen, the headlamp and the tail lamp */}
-      <g stroke={INK} strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <g stroke={INK} strokeLinecap="round" strokeLinejoin="round" fill="none" transform={`rotate(${(32 * broken).toFixed(2)} 204 62)`}>
         <path d="M204 62 L200 51 L215 46" strokeWidth="5" />
-        <path d="M210 47 L213 37" strokeWidth="2.5" />
+        <path d="M210 47 L213 37" strokeWidth="2.5" opacity={(1 - broken).toFixed(3)} />
+        <ellipse cx="214.5" cy="33.5" rx="6" ry="4.5" fill={INK} stroke="none" opacity={(1 - broken).toFixed(3)} />
       </g>
-      <ellipse cx="214.5" cy="33.5" rx="6" ry="4.5" fill={INK} />
       <path d="M211 58 L222 45 L226.5 47 L219 60 Z" fill={tone(50)} />
       <ellipse cx="221" cy="69" rx="12" ry="14" fill={INK} />
-      <path fill="#ffe2a6" d="M226 58 C234 62 235 77 226 81 Z" />
+      <path fill="#ffe2a6" d="M226 58 C234 62 235 77 226 81 Z" opacity={(1 - 0.85 * broken).toFixed(3)} />
+      {/* the tank is scraped and dented, the seat is knocked loose */}
+      {broken > 0 && (
+        <g opacity={broken.toFixed(3)} fill="none" strokeLinecap="round">
+          <path d="M160 62 L182 56 M164 70 L192 62 M172 78 L196 72" stroke={PAGE} strokeOpacity="0.55" strokeWidth="1.6" />
+          <path d="M196 60 C190 66 190 74 198 80" stroke={PAGE} strokeOpacity="0.6" strokeWidth="2" />
+          <path d="M70 64 L118 58" stroke={tone(66)} strokeWidth="6" />
+        </g>
+      )}
+      {broken > 0 && <path d="M212 62 L222 68 L214 72 L224 78" stroke={PAGE} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={broken.toFixed(3)} />}
       <rect x="21" y="78" width="9" height="7" rx="2" fill={RED} />
       {/* the rider, until the crash throws them clear */}
       {seated > 0.02 && (
@@ -764,13 +931,18 @@ function RiderDown() {
 }
 
 /** An ambulance from the side, 480 x 170, standing on y = 170 and facing right. */
-function Ambulance({ spin, beacon }: { spin: number; beacon: boolean }) {
+function Ambulance({ spin, beacon }: { spin: number; beacon: number }) {
   const body = tone(6);
   return (
     <g>
       {/* the light on the roof */}
-      <rect x="300" y="26" width="34" height="14" rx="5" fill={beacon ? RED : tone(40)} />
-      {beacon && <circle cx="317" cy="33" r="26" fill={RED} opacity="0.16" />}
+      <rect x="300" y="26" width="34" height="14" rx="5" fill={tone(40)} />
+      {beacon >= 0 && (
+        <>
+          <rect x="300" y="26" width="34" height="14" rx="5" fill={RED} opacity={(0.25 + 0.75 * beacon).toFixed(3)} />
+          <circle cx="317" cy="33" r={(22 + 8 * beacon).toFixed(1)} fill={RED} opacity={(0.2 * beacon).toFixed(3)} />
+        </>
+      )}
       <path
         d="M12 150 L12 58 C12 46 22 38 34 38 L334 38 C356 38 376 50 394 72 L444 96 C460 102 468 112 468 126 L468 150 L426 150 A40 40 0 0 0 346 150 L150 150 A40 40 0 0 0 70 150 Z"
         fill={body}
