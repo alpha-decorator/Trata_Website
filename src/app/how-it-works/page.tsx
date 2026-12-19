@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ClipReveal, Tilt } from "@/components/fx";
+import { Tilt } from "@/components/fx";
 import ParticleImage from "@/components/ParticleImage";
 import Reveal from "@/components/Reveal";
 import { NextPanel, PageHero } from "@/components/ui";
-import HowItWorks from "@/components/HowItWorks";
+import RoadStory from "@/components/RoadStory";
 
 export const metadata = { title: "How it works" };
 
@@ -40,7 +40,7 @@ export default function HowItWorksPage() {
         label="Concept, end to end"
         title="From impact to aid,"
         accent="in seven steps."
-        lede="Watch a crash being detected and help moving in parallel. Then switch to Without TRATA and watch the same crash as it goes today."
+        lede="Scroll through one crash, from the ride to the hospital. At any step, switch to Without TRATA to see the same moment as it goes today."
         aside={
           <ParticleImage
             src="/detect/sensor-car-clean.png"
@@ -54,13 +54,8 @@ export default function HowItWorksPage() {
         }
       />
 
-      <section className="px-3 pb-20 sm:px-5">
-        <div className="mx-auto max-w-6xl">
-          <ClipReveal className="max-sm:-mx-2.5">
-            <HowItWorks />
-          </ClipReveal>
-        </div>
-      </section>
+      {/* pinned while the page scrolls: nothing above it may clip or transform it */}
+      <RoadStory />
 
       <section className="border-t border-fg/[0.07] px-5 py-20">
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">

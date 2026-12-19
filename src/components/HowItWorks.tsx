@@ -23,7 +23,7 @@ const STEP_MS = 6000;
 // page (`gaps` in site.ts). The gaps are hypotheses in the project documents, so they are
 // worded as "can" and "may"; the two study findings quoted here are sourced in
 // `sources` (site.ts, shown on /sources/). Same number of steps as the TRATA story, to compare step for step.
-const STEPS_WITHOUT: Step[] = [
+export const STEPS_WITHOUT: Step[] = [
   {
     tag: "Without TRATA",
     title: "The same ride",
@@ -75,7 +75,7 @@ const STEPS_WITHOUT: Step[] = [
   },
 ];
 
-const STEPS: Step[] = [
+export const STEPS: Step[] = [
   {
     tag: "Detect",
     title: "The ride",
@@ -482,7 +482,7 @@ function CtrlButton({ onClick, disabled, label, children }: { onClick: () => voi
   );
 }
 
-function IncidentRecord({ step, vehicle, impact }: { step: number; vehicle: Vehicle; impact: Impact }) {
+function IncidentRecord({ step, vehicle, impact, max }: { step: number; vehicle: Vehicle; impact: Impact; max?: number }) {
   const status = ["riding · logging", "crash detected", "incident open", "link shared", "help on the way", "handover", "to hospital"][step];
   const rows: [string, string, number][] = [
     ["status", status, 0],
@@ -497,11 +497,11 @@ function IncidentRecord({ step, vehicle, impact }: { step: number; vehicle: Vehi
     ["cab link", "closed · location removed", 5],
     ["hospital", "record received", 6],
   ];
-  return <RecordBox name="incident_record" rows={rows} step={step} />;
+  return <RecordBox name="incident_record" rows={rows} step={step} max={max} />;
 }
 
 // the other story: what anyone actually knows, step by step
-function KnownRecord({ step }: { step: number }) {
+function KnownRecord({ step, max }: { step: number; max?: number }) {
   const status = ["riding", "crashed · unnoticed", "waiting for a passer-by", "bystander stopped", "call made", "ambulance searching", "at the hospital"][step];
   const rows: [string, string, number][] = [
     ["status", status, 0],
@@ -512,16 +512,18 @@ function KnownRecord({ step }: { step: number }) {
     ["family", "not told", 1],
     ["hospital", step >= 6 ? "no record ahead" : "not told", step >= 6 ? 6 : 1],
   ];
-  return <RecordBox name="what_is_known" rows={rows} step={step} />;
+  return <RecordBox name="what_is_known" rows={rows} step={step} max={max} />;
 }
 
-function RecordBox({ name, rows, step }: { name: string; rows: [string, string, number][]; step: number }) {
+function RecordBox({ name, rows, step, max }: { name: string; rows: [string, string, number][]; step: number; max?: number }) {
+  // with `max` the record is a short log: the status line and the newest lines, so it never
+  // outgrows a pinned panel
+  const live = rows.filter(([, , at]) => step >= at);
+  const shown = max && live.length > max ? [live[0], ...live.slice(live.length - (max - 1))] : live;
   return (
     <div className="mt-4 rounded-2xl bg-fg/[0.06] p-4 font-mono text-[13px] leading-[1.6]">
       <p className="mb-1 text-fg/40">{name}</p>
-      {rows
-        .filter(([, , at]) => step >= at)
-        .map(([k, v, at]) => (
+      {shown.map(([k, v, at]) => (
           <p key={k} className="flex gap-2">
             <span className="w-20 shrink-0 text-fg/40">{k}</span>
             {/* keyed by its text: a value that changes, or a row that arrives, flips in (.flap) */}
@@ -538,7 +540,7 @@ function RecordBox({ name, rows, step }: { name: string; rows: [string, string, 
 
 type SceneProps = { step: number; p: number; clock: number; vehicle: Vehicle; impact: Impact; compact: boolean; note: string; info: string };
 
-function Scene({ step, p, clock, vehicle, impact, compact, note, info }: SceneProps) {
+export function Scene({ step, p, clock, vehicle, impact, compact, note, info }: SceneProps) {
   // progress of step k: finished steps are 1, future steps 0
   const P = (k: number) => (k < step ? 1 : k > step ? 0 : p);
   const loop = (period: number, offset = 0) => ((clock + offset) % period) / period;
@@ -889,7 +891,7 @@ function Person({ pos, label, k, children }: { pos: Pt; label: string; k: number
 
 // ---------------- the same crash without TRATA: also a pure function of (step, p, clock) ----------------
 
-function SceneWithout({ step, p, clock, vehicle, impact, compact, note, info }: SceneProps) {
+export function SceneWithout({ step, p, clock, vehicle, impact, compact, note, info }: SceneProps) {
   const P = (k: number) => (k < step ? 1 : k > step ? 0 : p);
   const loop = (period: number, offset = 0) => ((clock + offset) % period) / period;
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
