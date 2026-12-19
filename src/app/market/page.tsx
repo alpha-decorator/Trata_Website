@@ -142,7 +142,8 @@ export default function MarketPage() {
                   <th scope="col" className="px-5 py-4 font-semibold">Gap TRATA targets</th>
                 </tr>
               </thead>
-              <tbody>
+              {/* the row being read stays as it is and the others step back (.stage-focus) */}
+              <tbody className="stage-focus">
                 {competitors.map((c) => (
                   <tr key={c.name} className="border-t border-fg/10 align-top hover:bg-fg/[0.03]">
                     <th scope="row" className="px-5 py-4 font-normal">

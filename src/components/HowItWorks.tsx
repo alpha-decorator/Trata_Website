@@ -356,7 +356,14 @@ export default function HowItWorks() {
               className="glass-pill glass-tint flex min-h-11 items-center gap-2.5 rounded-full py-1 pl-1.5 pr-4 text-[15px] font-semibold text-fg active:scale-[0.97]"
             >
               {/* glass, with the one orange mark: the same pairing as the walkthrough button on Home */}
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-orange text-black">{playing ? <PauseIcon /> : <PlayIcon />}</span>
+              <span className="icon-x h-8 w-8 rounded-full bg-brand-orange text-black">
+                <span data-off={playing ? undefined : ""}>
+                  <PauseIcon />
+                </span>
+                <span data-off={playing ? "" : undefined}>
+                  <PlayIcon />
+                </span>
+              </span>
               {playing ? "Pause" : clk.ended ? "Replay" : "Play"}
             </button>
             <span className="glass-pill hidden rounded-full px-3.5 py-2 text-sm text-fg/80 sm:inline">
@@ -517,7 +524,10 @@ function RecordBox({ name, rows, step }: { name: string; rows: [string, string, 
         .map(([k, v, at]) => (
           <p key={k} className="flex gap-2">
             <span className="w-20 shrink-0 text-fg/40">{k}</span>
-            <span className={at === step && step > 0 ? "text-accent" : "text-fg/80"}>{v}</span>
+            {/* keyed by its text: a value that changes, or a row that arrives, flips in (.flap) */}
+            <span key={v} className={`flap ${at === step && step > 0 ? "text-accent" : "text-fg/80"}`}>
+              {v}
+            </span>
           </p>
         ))}
     </div>

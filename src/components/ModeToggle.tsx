@@ -90,18 +90,17 @@ export default function ModeToggle({ className = "" }: { className?: string }) {
       title={`Switch to ${next} mode`}
       className={`press grid h-11 w-11 place-items-center lg:h-8 lg:w-8 rounded-full text-fg/75 transition-colors hover:text-fg ${className}`}
     >
-      {mode === "dark" ? (
-        // moon
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {/* both marks are always there; the one not in use is small, blurred and clear, so a
+          switch is a soft crossfade instead of one icon replacing the other (.icon-x) */}
+      <span className="icon-x">
+        <svg data-off={mode === "dark" ? undefined : ""} viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
         </svg>
-      ) : (
-        // sun
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+        <svg data-off={mode === "dark" ? "" : undefined} viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
         </svg>
-      )}
+      </span>
     </button>
   );
 }

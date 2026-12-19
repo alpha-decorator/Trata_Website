@@ -119,6 +119,7 @@ export function DrawCheck({ className = "" }: { className?: string }) {
     <motion.svg
       viewBox="0 0 24 24"
       className={className}
+      style={{ overflow: "visible" }}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.9"
@@ -138,6 +139,18 @@ export function DrawCheck({ className = "" }: { className?: string }) {
         transition={{ duration: 0.9, delay: 0.25, ease: EASE }}
       />
       <motion.path d="M7.6 12.4l3 3 5.8-6.2" variants={{ off: from, on: to }} transition={{ duration: 0.55, delay: 1, ease: EASE }} />
+      {/* once the tick is drawn, one ring spreads out and fades: the "done" is confirmed */}
+      {!reduce && (
+        <motion.circle
+          cx="12"
+          cy="12"
+          r="12"
+          strokeWidth="1.4"
+          style={{ transformOrigin: "12px 12px", color: "var(--fg)" }}
+          variants={{ off: { scale: 1, opacity: 0 }, on: { scale: [1, 1.9], opacity: [0.5, 0] } }}
+          transition={{ duration: 0.9, delay: 1.5, ease: "easeOut" }}
+        />
+      )}
     </motion.svg>
   );
 }
