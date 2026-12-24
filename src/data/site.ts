@@ -6,6 +6,10 @@
 
 export const FIELDNOTES_URL = "https://fieldnote-eosin-tau.vercel.app";
 
+// Where "Talk to us" (header, footer, Discovery) writes to. Public, chosen by the founders (24 Dec 2026).
+export const CONTACT_EMAIL = "contact@thetrata.com";
+export const CONTACT_HREF = `mailto:${CONTACT_EMAIL}`;
+
 // Recognition, as confirmed by the founders (1 Dec 2026). Add the organiser, rank or prize
 // only once the founders confirm the wording.
 export const recognition: { icon: "incubator" | "award"; tag: string; title: string; detail: string; note?: string }[] = [
@@ -271,4 +275,32 @@ export const fieldnotesFeatures = [
   { t: "Topics", d: "What people keep coming back to, pulled out of every interview." },
   { t: "Reports", d: "One PDF report per customer group, ready to share with the team." },
   { t: "Two languages", d: "English and Hindi, for interviews, transcripts and the interface." },
+];
+
+// How it works, the questions at the end. Every answer repeats something the site already says
+// elsewhere; ask the founders before adding a new claim here.
+export const faq = [
+  { q: "Does the rider have to do anything after a crash?", a: "No. The box detects the crash by itself. No one has to press a button or hold a phone." },
+  { q: "What happens where there is no network?", a: "The decision is made on the vehicle, offline. The box keeps its log, even after power loss, and sends the alert when a route appears." },
+  { q: "Is it for bikes or cars?", a: "Both, with different sensor placement for each. The prototype is for bikes first; cars follow." },
+  { q: "Does TRATA replace 112 or 108?", a: "No. TRATA is not a 112 / 108 integration." },
+  { q: "Can I buy it today?", a: "Not yet. We are in customer discovery, and the prototype is the next phase." },
+];
+
+// Discovery, the invitation at the end: who we want to hear from (the groups in interviewTargets).
+export const takePart = [
+  {
+    title: "Ride, drive or run a fleet?",
+    line: "Tell us what happens today.",
+    body: "We are talking to riders, drivers, households and fleet teams before we build.",
+    cta: "Take part in an interview",
+    subject: "Taking part in a TRATA interview",
+  },
+  {
+    title: "Work in emergency care or vehicles?",
+    line: "Tell us what we are missing.",
+    body: "We want to hear from automotive, emergency and healthcare experts.",
+    cta: "Talk to the team",
+    subject: "Talking to the TRATA team",
+  },
 ];

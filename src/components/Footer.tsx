@@ -1,6 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FIELDNOTES_URL, pages } from "@/data/site";
+import { CONTACT_EMAIL, CONTACT_HREF, FIELDNOTES_URL, pages } from "@/data/site";
+
+// The pages in three short groups, so the list can be read at a glance.
+const GROUPS = [
+  { t: "The system", hrefs: ["/how-it-works/", "/detect/", "/respond/"] },
+  { t: "The case", hrefs: ["/problem/", "/market/", "/roadmap/"] },
+  { t: "TRATA", hrefs: ["/team/", "/discovery/"] },
+];
+const link = "tap press flex items-center py-1.5 text-[15px] text-fg/75 transition-colors hover:text-fg";
 
 export default function Footer() {
   return (
@@ -15,17 +23,29 @@ export default function Footer() {
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-fg/55">
               Every second after impact matters. Detect. Respond in parallel. Care until handover.
             </p>
+            <a href={CONTACT_HREF} className="tap press mt-4 inline-flex items-center text-[15px] font-medium text-link hover:underline">
+              {CONTACT_EMAIL}
+            </a>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-0 text-sm sm:grid-cols-3">
-            {pages.map((p) => (
-              <Link key={p.href} href={p.href} className="tap press flex items-center py-1.5 text-fg/60 transition-colors hover:text-fg">
-                {p.label}
-              </Link>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-9 sm:grid-cols-3">
+            {GROUPS.map((g) => (
+              <div key={g.t}>
+                <p className="mb-1.5 text-sm text-fg/45">{g.t}</p>
+                {pages
+                  .filter((p) => g.hrefs.includes(p.href))
+                  .map((p) => (
+                    <Link key={p.href} href={p.href} className={link}>
+                      {p.label}
+                    </Link>
+                  ))}
+                {g.t === "TRATA" && (
+                  <a href={FIELDNOTES_URL} target="_blank" rel="noopener noreferrer" className={link}>
+                    Fieldnotes ↗
+                  </a>
+                )}
+              </div>
             ))}
-            <a href={FIELDNOTES_URL} target="_blank" rel="noopener noreferrer" className="tap press flex items-center py-1.5 text-fg/60 transition-colors hover:text-fg">
-              Fieldnotes ↗
-            </a>
           </nav>
         </div>
 

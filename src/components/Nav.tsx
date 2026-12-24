@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { FIELDNOTES_URL, pages as allPages } from "@/data/site";
+import { CONTACT_HREF, pages as allPages } from "@/data/site";
 import ModeToggle from "./ModeToggle";
 import { ScrollProgress } from "./fx";
 
@@ -14,7 +14,8 @@ const GLIDE = { type: "spring", stiffness: 190, damping: 28, mass: 1 } as const;
 // where the menu button sits in the phone menu's box: the menu opens out of that point
 const ORIGIN = "calc(100% - 2rem) 0%";
 
-// Discovery is reached from the roadmap and the footer, so the header stays short.
+// Discovery is reached from the roadmap and the footer, so the header stays short. Fieldnotes is not
+// here either: it is shown on Roadmap and Discovery.
 const pages = allPages.filter((p) => !("header" in p && p.header === false));
 
 export default function Nav() {
@@ -93,18 +94,17 @@ export default function Nav() {
               </Link>
             );
           })}
-          <a
-            href={FIELDNOTES_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-3 rounded-full bg-cta px-3 py-1 text-xs text-cta-ink transition-colors hover:bg-cta-hover"
-          >
-            Fieldnotes ↗
+          {/* the one solid button in the header, always in reach */}
+          <a href={CONTACT_HREF} className="press ml-2 rounded-full bg-cta px-3.5 py-1.5 text-xs font-medium text-cta-ink transition-colors hover:bg-cta-hover">
+            Talk to us
           </a>
           <ModeToggle className="ml-1" />
         </motion.nav>
 
         <div className="flex items-center gap-1 lg:hidden">
+          <a href={CONTACT_HREF} className="tap press grid place-items-center">
+            <span className="rounded-full bg-cta px-3.5 py-1.5 text-[13px] font-medium text-cta-ink">Talk to us</span>
+          </a>
           <ModeToggle />
           <button
             type="button"
@@ -163,14 +163,6 @@ export default function Nav() {
               );
             })}
           </ul>
-          <a
-            href={FIELDNOTES_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mx-auto mt-5 flex min-h-12 max-w-6xl items-center justify-center rounded-full bg-cta px-6 text-[17px] text-cta-ink"
-          >
-            Open Fieldnotes ↗
-          </a>
         </motion.div>
         </motion.nav>
       )}

@@ -1,10 +1,8 @@
-"use client";
-
-import { useReducedMotion } from "framer-motion";
+import DotCore, { type Curve } from "./DotCore";
 
 /*
-  TRATA Intelligence, drawn as one calm picture: three inputs flow into a glowing core
-  and four answers flow out. Deliberately high level: no model internals.
+  TRATA Intelligence, drawn as one calm picture: three inputs flow into a globe of dots and four
+  answers flow out (DotCore draws the dots). Deliberately high level: no model internals.
 */
 
 const INPUTS = ["Pain-point sensors", "Vehicle OBD-II / CAN", "GNSS location"];
@@ -16,78 +14,19 @@ const OUT_X = 730; // left edge of the output pills
 const inY = (i: number) => 120 + i * 100;
 const outY = (i: number) => 70 + i * 100;
 
-const inPath = (i: number) => `M${IN_X} ${inY(i)} C ${IN_X + 90} ${inY(i)}, ${CORE.x - 160} ${CORE.y}, ${CORE.x - 70} ${CORE.y}`;
-const outPath = (i: number) => `M${CORE.x + 70} ${CORE.y} C ${CORE.x + 160} ${CORE.y}, ${OUT_X - 90} ${outY(i)}, ${OUT_X} ${outY(i)}`;
+const IN: Curve[] = INPUTS.map((_, i) => [IN_X, inY(i), IN_X + 90, inY(i), CORE.x - 160, CORE.y, CORE.x - 88, CORE.y]);
+const OUT: Curve[] = OUTPUTS.map((_, i) => [CORE.x + 92, CORE.y, CORE.x + 160, CORE.y, OUT_X - 90, outY(i), OUT_X, outY(i)]);
 
 const NOTES = ["Decides on the vehicle, offline", "Trained on our own Indian-road data", "Learns from every new event"];
 
 export default function IntelligenceCore() {
-  const still = useReducedMotion();
-
   return (
     <div className="overflow-hidden rounded-3xl border border-fg/10 bg-surface/50 px-4 py-6 backdrop-blur-md md:px-8 md:py-10">
       {/* desktop: the full picture */}
       <div className="relative hidden lg:block">
         <svg viewBox="0 0 1000 440" className="h-auto w-full" role="img" aria-label="Pain-point sensors, vehicle data and GNSS location flow into TRATA Intelligence, which answers: accident, severity, impact points and victim state.">
-          <defs>
-            <radialGradient id="ic-core" cx="40%" cy="35%" r="75%">
-              <stop offset="0%" stopColor="#ffd38a" />
-              <stop offset="45%" stopColor="#f39200" />
-              <stop offset="100%" stopColor="#b8320f" />
-            </radialGradient>
-            <radialGradient id="ic-halo" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#f39200" stopOpacity="0.35" />
-              <stop offset="60%" stopColor="#f39200" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#f39200" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="ic-in" x1="0" x2="1">
-              <stop offset="0%" stopColor="var(--sub)" stopOpacity="0.15" />
-              <stop offset="100%" stopColor="var(--sub)" stopOpacity="0.8" />
-            </linearGradient>
-            <linearGradient id="ic-out" x1="0" x2="1">
-              <stop offset="0%" stopColor="#f39200" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#f39200" stopOpacity="0.25" />
-            </linearGradient>
-          </defs>
-
-          {/* halo */}
-          <circle cx={CORE.x} cy={CORE.y} r="200" fill="url(#ic-halo)" className="breathe" />
-
-          {/* flows in and out */}
-          {INPUTS.map((_, i) => (
-            <g key={`in${i}`}>
-              <path d={inPath(i)} fill="none" stroke="url(#ic-in)" strokeWidth="1.5" />
-              <path d={inPath(i)} fill="none" stroke="var(--sub)" strokeWidth="1.5" className="trace-flow" opacity="0.6" />
-              {!still && (
-                <circle r="3.5" fill="var(--sub)">
-                  <animateMotion dur={`${2.6 + i * 0.3}s`} repeatCount="indefinite" path={inPath(i)} />
-                </circle>
-              )}
-            </g>
-          ))}
-          {OUTPUTS.map((_, i) => (
-            <g key={`out${i}`}>
-              <path d={outPath(i)} fill="none" stroke="url(#ic-out)" strokeWidth="1.5" />
-              {!still && (
-                <circle r="3.5" fill="#ffc861">
-                  <animateMotion dur={`${2.4 + i * 0.25}s`} begin={`${0.4 + i * 0.3}s`} repeatCount="indefinite" path={outPath(i)} />
-                </circle>
-              )}
-            </g>
-          ))}
-
-          {/* rings */}
-          <circle cx={CORE.x} cy={CORE.y} r="118" fill="none" stroke="#f39200" strokeOpacity="0.25" strokeDasharray="2 10" className="spin-slow" />
-          <circle cx={CORE.x} cy={CORE.y} r="94" fill="none" stroke="var(--sub)" strokeOpacity="0.25" strokeDasharray="30 12" className="spin-slow-rev" />
-          <circle cx={CORE.x} cy={CORE.y} r="76" fill="none" stroke="var(--fg)" strokeOpacity="0.12" />
-
-          {/* core */}
-          <circle cx={CORE.x} cy={CORE.y} r="64" fill="url(#ic-core)" style={{ filter: "drop-shadow(0 0 40px rgba(243,146,0,0.55))" }} />
-          <text x={CORE.x} y={CORE.y - 4} textAnchor="middle" fontSize="17" fontWeight="700" letterSpacing="2" fill="#1a0b02">
-            TRATA
-          </text>
-          <text x={CORE.x} y={CORE.y + 17} textAnchor="middle" fontSize="14" fontWeight="600" fill="#1a0b02" opacity="0.8">
-            Intelligence
+          <text x={CORE.x} y={CORE.y + 146} textAnchor="middle" fontSize="17" fontWeight="600" fill="var(--fg)">
+            TRATA Intelligence
           </text>
 
           {/* input pills */}
@@ -111,6 +50,7 @@ export default function IntelligenceCore() {
             </g>
           ))}
         </svg>
+        <DotCore ins={IN} outs={OUT} cx={CORE.x} cy={CORE.y} r={92} wide={1000} className="absolute inset-0 h-full w-full" />
       </div>
 
       {/* mobile: the same story, stacked */}
@@ -122,13 +62,8 @@ export default function IntelligenceCore() {
             </li>
           ))}
         </ul>
-        <div className="mx-auto my-6 grid h-32 w-32 place-items-center rounded-full bg-[radial-gradient(circle_at_40%_35%,#ffd38a,#f39200_45%,#b8320f)] text-center shadow-[0_0_60px_rgba(243,146,0,0.5)]">
-          <span className="text-sm font-bold tracking-[0.15em] text-[#1a0b02]">
-            TRATA
-            <br />
-            <span className="text-sm font-semibold tracking-normal opacity-80">Intelligence</span>
-          </span>
-        </div>
+        <DotCore cx={50} cy={50} r={41} wide={100} className="mx-auto mt-3 block h-52 w-52" />
+        <p className="mb-5 text-center font-semibold">TRATA Intelligence</p>
         <ul className="grid grid-cols-2 gap-2">
           {OUTPUTS.map((t) => (
             <li key={t} className="rounded-full border border-brand-orange/50 bg-brand-orange/10 px-3 py-1.5 text-center text-sm font-semibold text-accent">

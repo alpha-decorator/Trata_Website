@@ -1,3 +1,4 @@
+import FieldnotesBand from "@/components/FieldnotesBand";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import { DrawCheck, ProgressLine } from "@/components/motion-extras";
@@ -167,7 +168,7 @@ export default function RoadmapPage() {
               <div className="flex flex-col p-7 md:p-11">
                 <h3 className="headline text-[1.75rem] leading-tight md:text-4xl">Prototype groundwork</h3>
                 <p className="mt-3 text-[17px] text-fg/60">
-                  <span className="font-medium text-fg">In progress.</span> Cars first for the prototype; two-wheelers follow.
+                  <span className="font-medium text-fg">In progress.</span> Bikes first for the prototype; cars follow.
                 </p>
                 <ul className="mt-9 border-t border-fg/[0.08]">
                   {workstreams.map((w) => (
@@ -186,6 +187,7 @@ export default function RoadmapPage() {
               </div>
             </div>
           </Reveal>
+          <FieldnotesBand />
         </div>
       </section>
 

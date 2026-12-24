@@ -24,7 +24,7 @@ const RED = "#e5412d";
 const AMBER = "#f2b632";
 const OK = "var(--ok)";
 const soft = (pct: number) => `color-mix(in srgb, var(--fg) ${pct}%, transparent)`;
-const tone = (pct: number) => `color-mix(in srgb, var(--fg) ${pct}%, var(--page))`;
+export const tone = (pct: number) => `color-mix(in srgb, var(--fg) ${pct}%, var(--page))`;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lin = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 // a body's pitch over one eased run: it squats as it pulls away, dips as it brakes, level at both ends
@@ -686,7 +686,7 @@ function Honey({ x, R, r1, r2, bad, found, z, o }: { x: number; R: number; r1: n
 }
 
 /** A wheel: tyre, an alloy rim with five split spokes that turn, a brake disc, a hub. */
-function Wheel({ cx, cy, r, spin, grey, moto }: { cx: number; cy: number; r: number; spin: number; grey?: boolean; moto?: boolean }) {
+export function Wheel({ cx, cy, r, spin, grey, moto }: { cx: number; cy: number; r: number; spin: number; grey?: boolean; moto?: boolean }) {
   const ink = grey ? tone(55) : INK;
   const rim = r * (moto ? 0.74 : 0.66);
   const at = (rad: number, deg: number) => `${(rad * Math.cos((deg * Math.PI) / 180)).toFixed(2)} ${(rad * Math.sin((deg * Math.PI) / 180)).toFixed(2)}`;
@@ -765,7 +765,7 @@ function BoxGlow({ x, y, feel }: { x: number; y: number; feel: number }) {
  * tinted glass, a light along the shoulder and alloy wheels. `hero` is the crashed car (with a
  * driver and, with TRATA, the box and sensor points); `cab` adds a roof sign and a belt line.
  */
-function CarBody({ spin, hero, cab, grey, withT, pulse = 0, feel = 0, broken = 0 }: { spin: number; hero?: boolean; cab?: boolean; grey?: boolean; withT?: boolean; pulse?: number; feel?: number; broken?: number }) {
+export function CarBody({ spin, hero, cab, grey, withT, pulse = 0, feel = 0, broken = 0 }: { spin: number; hero?: boolean; cab?: boolean; grey?: boolean; withT?: boolean; pulse?: number; feel?: number; broken?: number }) {
   const ink = grey ? tone(55) : INK;
   return (
     <g>
@@ -834,7 +834,7 @@ function CarBody({ spin, hero, cab, grey, withT, pulse = 0, feel = 0, broken = 0
 }
 
 /** A motorcycle and its rider from the side, 300 x 170, standing on y = 170 and facing right. */
-function Bike({ spin, withT, pulse, seated, feel, broken }: { spin: number; withT: boolean; pulse: number; seated: number; feel: number; broken: number }) {
+export function Bike({ spin, withT, pulse, seated, feel, broken }: { spin: number; withT: boolean; pulse: number; seated: number; feel: number; broken: number }) {
   return (
     <g>
       <Wheel cx={62} cy={134} r={36} spin={spin} moto />
@@ -931,7 +931,7 @@ function RiderDown() {
 }
 
 /** An ambulance from the side, 480 x 170, standing on y = 170 and facing right. */
-function Ambulance({ spin, beacon }: { spin: number; beacon: number }) {
+export function Ambulance({ spin, beacon }: { spin: number; beacon: number }) {
   const body = tone(6);
   return (
     <g>

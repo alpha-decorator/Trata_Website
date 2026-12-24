@@ -1,13 +1,14 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import HeroConsole from "@/components/HeroConsole";
+import HexCity from "@/components/HexCity";
 import Intro from "@/components/Intro";
 import Recognition from "@/components/Recognition";
-import { Hyperspace, Roll3D, Tilt } from "@/components/fx";
+import { Roll3D } from "@/components/fx";
 import { RiseWords, Stage3D } from "@/components/motion-extras";
 import { Button } from "@/components/ui";
 import MagneticLink from "@/components/Magnetic";
-import { FIELDNOTES_URL, headlineStats, stages } from "@/data/site";
+import { FIELDNOTES_URL, headlineStats } from "@/data/site";
 
 // Home: formal and calm. Near-black, one warm accent, a product-style console in the hero.
 
@@ -55,7 +56,7 @@ export default function Home() {
               <RiseWords text="Every second after impact" /> <RiseWords text="matters." className="text-gradient-orange" delay={0.24} />
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-fg/60 md:text-xl">
-              TRATA detects a vehicle crash on its own and starts help at once: a live location link to the ambulance,
+              <span className="text-fg">TRATA detects a vehicle crash on its own and starts help at once:</span> a live location link to the ambulance,
               the nearest cab driver and family, then help moving in parallel.
             </p>
 
@@ -138,28 +139,8 @@ export default function Home() {
             </div>
           </Reveal>
 
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {stages.map((s, i) => (
-              <Reveal key={s.n} delay={i * 0.08}>
-                <Tilt className="h-full">
-                <Link
-                  href={s.href}
-                  className="hairline group flex h-full flex-col rounded-3xl p-6"
-                >
-                  <span className="text-accent [&>svg]:h-7 [&>svg]:w-7">
-                    {PILLAR_ICONS[i]}
-                  </span>
-                  <h3 className="mt-5 text-xl font-semibold tracking-tight">{s.name}</h3>
-                  <p className="mt-2 flex-1 text-[15px] leading-relaxed text-fg/55">{s.line}</p>
-                  <span className="mt-6 flex items-center justify-between border-t border-fg/[0.07] pt-4 text-[15px] text-fg/55">
-                    {s.status}
-                    <span className="text-base text-link transition-transform group-hover:translate-x-1">›</span>
-                  </span>
-                </Link>
-                </Tilt>
-              </Reveal>
-            ))}
-          </div>
+          {/* the three stages, acted out in a neighbourhood of dots */}
+          <HexCity icons={PILLAR_ICONS} />
         </div>
       </section>
 
@@ -174,7 +155,7 @@ export default function Home() {
               <span className="text-gradient">We listen before we build.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-lg text-fg/55">
-              Every customer interview goes into Fieldnotes, the analysis site we built for our own discovery.
+              <span className="text-fg">Every customer interview goes into Fieldnotes,</span> the analysis site we built for our own discovery.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <Button href={FIELDNOTES_URL} label="Open Fieldnotes ↗" external />
@@ -182,15 +163,6 @@ export default function Home() {
             </div>
           </div>
         </Reveal>
-      </section>
-      {/* the tagline, once: a small glass tile where light rushes outward, faster as you scroll */}
-      <section className="px-5 pb-20">
-        <div className="relative mx-auto grid h-28 max-w-2xl place-items-center overflow-hidden rounded-[22px] border border-fg/10 bg-fg/[0.04] backdrop-blur-md md:h-32">
-          <Hyperspace className="absolute inset-0 h-full w-full text-fg" />
-          <p className="headline relative text-center text-xl text-fg md:text-2xl">
-            From impact <span className="text-gradient-orange">to aid.</span>
-          </p>
-        </div>
       </section>
     </div>
   );

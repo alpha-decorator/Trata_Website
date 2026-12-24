@@ -25,7 +25,7 @@ export default function MarketPage() {
         label="Sizing · FY2025–26"
         title="Crores of new vehicles"
         accent="every year."
-        lede="2.63 crore new bikes and cars were sold in India in FY2025–26. That is our serviceable market."
+        lede={<><span className="text-fg">2.63 crore new bikes and cars were sold in India in FY2025–26.</span> That is our serviceable market.</>}
       />
       <div className="mx-auto max-w-6xl px-5">
 

@@ -1,4 +1,5 @@
 import FieldnotesShots from "@/components/FieldnotesShots";
+import TakePart from "@/components/TakePart";
 import Reveal from "@/components/Reveal";
 import { NoteBoard, Tally, TickList, Underline } from "@/components/discovery-fx";
 import { Jelly, ParticleText, ScrollWords } from "@/components/fx";
@@ -18,7 +19,12 @@ export default function DiscoveryPage() {
         title="We listen"
         accent="before we build."
         lede="Every interview is logged and analysed in Fieldnotes, the website we built for our own discovery."
-      />
+      >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button href={FIELDNOTES_URL} label="Open Fieldnotes ↗" external />
+          <Button href="#fieldnotes" label="See inside" variant="secondary" />
+        </div>
+      </PageHero>
 
       {/* interview targets */}
       <section className="px-5 pb-24">
@@ -42,40 +48,8 @@ export default function DiscoveryPage() {
         </div>
       </section>
 
-      {/* what we must learn */}
-      <section className="px-5 pb-24">
-        <Reveal className="relative mx-auto max-w-6xl">
-          <div className="hairline-light relative rounded-3xl p-8 md:p-12">
-            <span className="tape -top-3 left-10 -rotate-3" />
-            <span className="tape -top-3 right-10 rotate-3" />
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
-              <div>
-                <p className="eyebrow text-accent">The goal of discovery</p>
-                <h2 className="headline mt-4 text-3xl md:text-4xl">What we <Underline>must learn.</Underline></h2>
-                <p className="mt-4 text-lg text-fg/65">Segment, buyer, problem. Then we build.</p>
-              </div>
-              <TickList items={mustLearn} />
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* open questions as sticky notes */}
-      <section className="px-5 pb-24">
-        <div className="mx-auto max-w-6xl">
-          <SectionHeader
-            eyebrow="Open questions"
-            title={<>Questions <Underline>on the wall.</Underline></>}
-            lede="What the engineering work can't answer on its own. Each one goes into the interviews."
-          />
-          <Jelly className="mt-12">
-            <NoteBoard notes={openQuestions} />
-          </Jelly>
-        </div>
-      </section>
-
       {/* Fieldnotes */}
-      <section className="px-5 pb-12">
+      <section id="fieldnotes" className="scroll-mt-24 px-5 pb-24">
         <div className="mx-auto max-w-6xl">
           <SectionHeader eyebrow="Our tool for this" title="Fieldnotes." />
           <Reveal className="mt-10">
@@ -115,6 +89,40 @@ export default function DiscoveryPage() {
           </Reveal>
         </div>
       </section>
+
+      {/* what we must learn */}
+      <section className="px-5 pb-24">
+        <Reveal className="relative mx-auto max-w-6xl">
+          <div className="hairline-light relative rounded-3xl p-8 md:p-12">
+            <span className="tape -top-3 left-10 -rotate-3" />
+            <span className="tape -top-3 right-10 rotate-3" />
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+              <div>
+                <p className="eyebrow text-accent">The goal of discovery</p>
+                <h2 className="headline mt-4 text-3xl md:text-4xl">What we <Underline>must learn.</Underline></h2>
+                <p className="mt-4 text-lg text-fg/65">Segment, buyer, problem. Then we build.</p>
+              </div>
+              <TickList items={mustLearn} />
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* open questions as sticky notes */}
+      <section className="px-5 pb-24">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeader
+            eyebrow="Open questions"
+            title={<>Questions <Underline>on the wall.</Underline></>}
+            lede="What the engineering work can't answer on its own. Each one goes into the interviews."
+          />
+          <Jelly className="mt-12">
+            <NoteBoard notes={openQuestions} />
+          </Jelly>
+        </div>
+      </section>
+
+      <TakePart />
 
       <NextPanel
         eyebrow="Next · Roadmap"

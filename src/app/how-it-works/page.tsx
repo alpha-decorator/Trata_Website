@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Tilt } from "@/components/fx";
+import Faq from "@/components/Faq";
 import ParticleImage from "@/components/ParticleImage";
 import Reveal from "@/components/Reveal";
 import { NextPanel, PageHero } from "@/components/ui";
@@ -74,6 +75,8 @@ export default function HowItWorksPage() {
           ))}
         </div>
       </section>
+
+      <Faq />
 
       <NextPanel
         eyebrow="Go deeper"

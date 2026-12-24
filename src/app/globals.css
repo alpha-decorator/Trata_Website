@@ -978,3 +978,64 @@ html.mode-wipe::view-transition-new(root) { z-index: 2; }
   .road-pic svg { align-self: center; }
   .road-steps { display: none !important; } /* the progress line above it stays */
 }
+
+/* ---- Ideas adapted from smallest.ai (24 Dec 2026) ---- */
+/* the dot neighbourhood on Home (HexCity) runs the width of the page and fades out at its edges */
+.hex-town {
+  --m: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 20%, #000 82%, transparent);
+  -webkit-mask-image: var(--m);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--m);
+  mask-composite: intersect;
+}
+@media (max-width: 639px) { .hex-town { --m: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 86%, transparent); } }
+/* questions (Faq): the answer fades in as it opens */
+.faq summary::-webkit-details-marker { display: none; }
+.faq[open] > p { animation: faq-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .faq[open] > p { animation: none; } }
+
+
+/* the road from crash to care (GapLine, on Problem): two lanes of quiet traffic, a kerb in black and
+   white blocks, and kilometre stones along the verge */
+.gapline { --gl-a: #f1f1f4; --gl-b: #ffffff; --gl-c: #e6e6eb; }
+[data-mode="dark"] .gapline { --gl-a: #cfcfd5; --gl-b: #ececf0; --gl-c: #bcbcc4; }
+.gapline-road {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+/* the tarmac, its broken middle line and the painted kerb */
+.gapline-road::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40px;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 78%, var(--page)) 0 22px, color-mix(in srgb, var(--fg) 8%, var(--page)) 22px 44px) bottom / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 34%, transparent) 0 26px, transparent 26px 52px) 0 13px / 100% 1.5px no-repeat,
+    color-mix(in srgb, var(--fg) 7%, transparent);
+}
+.gapline-lane { position: absolute; left: 0; display: flex; will-change: transform; animation-play-state: paused; }
+.gapline[data-seen="true"] .gapline-lane { animation-play-state: running; }
+.gapline-far { bottom: 29px; opacity: 0.2; animation: gl-steady 95s linear infinite; }
+.gapline-near { bottom: 9px; animation: gl-stop-go 88s infinite; }
+/* left-hand traffic: the far lane goes right, the near lane goes left */
+@keyframes gl-steady { from { transform: translateX(-50%); } to { transform: none; } }
+/* stop and go: it gathers way, slows, and stands for a moment */
+@keyframes gl-stop-go {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+  15%, 18% { transform: translateX(-9%); animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+  38%, 42% { transform: translateX(-21%); animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+  57%, 60% { transform: translateX(-30%); animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+  79%, 82% { transform: translateX(-42%); animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+  97%, 100% { transform: translateX(-50%); }
+}
+.gapline-item { opacity: 0; translate: 0 14px; transition: opacity 0.8s ease var(--at), translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--at); }
+.gapline[data-on="true"] .gapline-item { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) { .gapline-lane { animation: none; } .gapline-item { transition: none; } }
+
+
+
